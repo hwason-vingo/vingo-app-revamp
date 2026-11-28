@@ -1,7 +1,6 @@
-// Home page — Figma page "Home page": search, feed tabs (Home / Events / Picks for you / New finds)
-// and a category row beneath, with a header colour per feed tab.
+// Home page — header: Figma "Home header · round 2" (Airbnb raised pills); feeds below follow the selected promo.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Screen } from '../components/Screen';
@@ -11,6 +10,7 @@ import { C, elevation, prim } from '../theme/tokens';
 import { IMG } from '../data/images';
 import { L, LISTINGS } from '../data/listings';
 import { useTopInset } from '../components/chrome';
+import { AirbnbHeader, HEADER_CATS } from '../components/AirbnbHeader';
 
 type Feed = { key: string; label: string; icon: string; grad: [string, string]; dark: boolean; suggestions: string[] };
 const FEEDS: Feed[] = [
@@ -34,43 +34,33 @@ const CATS = [
 const open = (id: string) => router.push(`/listing/${id}`);
 const NATIVE = Platform.OS !== 'web';
 
+const CAT_IDS: Record<string, string[]> = {
+  gaming: ['console', 'console2'],
+  watches: ['watch', 'watch2'],
+  electronics: ['phone', 'laptop', 'camera', 'headphones'],
+  collectibles: ['guitar', 'sneakers', 'camera2'],
+};
+
 export default function Home() {
-  const [feed, setFeed] = useState(0);
+  const [promo, setPromo] = useState(0);
   const [cat, setCat] = useState(0);
-  const f = FEEDS[feed];
-  const top = useTopInset();
-  const tabsRef = useRef<any>(null);
-  const tabX = useRef<number[]>([]);
-
-  const selectFeed = (i: number) => {
-    setFeed(i);
-    setCat(0);
-    const x = tabX.current[i] ?? 0;
-    tabsRef.current?.scrollTo({ x: Math.max(0, x - 16 - (i >= 2 ? 120 : 0)), animated: true });
+  // Airbnb-style content hand-off: fade + slight rise whenever the promo or category changes
+  const fade = useRef(new Animated.Value(1)).current;
+  const swap = (fn: () => void) => {
+    Animated.timing(fade, { toValue: 0, duration: 120, useNativeDriver: NATIVE }).start(() => {
+      fn();
+      Animated.timing(fade, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }).start();
+    });
   };
-
-  const fg = f.dark ? '#ffffff' : C.text.primary;
+  const c = HEADER_CATS[cat];
   return (
-    <Screen tab="explore" padTop={false} statusStyle={f.dark ? 'light' : 'dark'}>
-      <LinearGradient colors={f.grad} style={{ paddingTop: top, paddingBottom: 6, gap: 14 }}>
-        <View style={{ paddingHorizontal: 16, paddingTop: 6 }}>
-          <HomeSearch suggestions={f.suggestions} />
-        </View>
-        <ScrollView ref={tabsRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
-          {FEEDS.map((t, i) => (
-            <View key={t.key} onLayout={(e) => (tabX.current[i] = e.nativeEvent.layout.x)}>
-              <FeedTab label={t.label} icon={t.icon} selected={i === feed} dark={f.dark} onPress={() => selectFeed(i)} />
-            </View>
-          ))}
-        </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, gap: 2 }}>
-          {CATS.map((c, i) => (
-            <SubCategory key={c.label} label={c.label} icon={c.icon} selected={i === cat} fg={fg} onPress={() => setCat(i)} />
-          ))}
-        </ScrollView>
-      </LinearGradient>
-
-      {cat !== 0 ? <CategoryResults label={CATS[cat].label} ids={CATS[cat].ids} onAll={() => setCat(0)} /> : feed === 0 ? <HomeFeed /> : feed === 1 ? <EventsFeed /> : feed === 2 ? <PicksFeed /> : <NewFindsFeed />}
+    <Screen tab="explore" padTop={false} statusStyle="dark">
+      <AirbnbHeader promo={promo} onPromo={(i) => i !== promo && swap(() => { setPromo(i); setCat(0); })} cat={cat} onCat={(i) => i !== cat && swap(() => setCat(i))} />
+      <Animated.View style={{ opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
+        {cat !== 0 ? (
+          <CategoryResults label={c.label} ids={CAT_IDS[c.key]} onAll={() => swap(() => setCat(0))} />
+        ) : promo === 0 ? <HomeFeed /> : promo === 1 ? <NewFindsFeed /> : <EventsFeed />}
+      </Animated.View>
     </Screen>
   );
 }

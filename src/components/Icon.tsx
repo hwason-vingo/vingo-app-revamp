@@ -14,8 +14,8 @@ export function Icon({ name, size = 24, color = C.icon.primary, strokeWidth }: P
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       {paths.map((d, i) =>
-        d.startsWith('f:') ? (
-          <Path key={i} d={d.slice(2)} fill={color} />
+        d.startsWith('f:') || d.startsWith('e:') ? (
+          <Path key={i} d={d.slice(2)} fill={color} fillRule={d.startsWith('e:') ? 'evenodd' : 'nonzero'} />
         ) : (
           <Path key={i} d={d} stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         ),
