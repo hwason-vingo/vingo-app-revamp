@@ -178,8 +178,50 @@ function PromoPill({ promo, selected, onPress }: { promo: Promo; selected: boole
   );
 }
 
+// Subtle one-shot cue for the selected category icon — stays within a few px of its place.
+type CatMotion = 'hop' | 'dance' | 'wobble' | 'pop' | 'bounce';
+const CAT_MOTION: Record<string, CatMotion> = {
+  'solid-foryou': 'hop',
+  'solid-gaming': 'dance',
+  'solid-watches': 'wobble',
+  'solid-electronics': 'pop',
+  'solid-collectibles': 'bounce',
+};
+function catTransform(m: CatMotion, t: Animated.Value) {
+  const k = (input: number[], output: (number | string)[]) => t.interpolate({ inputRange: input, outputRange: output as any });
+  switch (m) {
+    case 'hop':
+      return [{ translateY: k([0, 0.35, 0.7, 1], [0, -2.5, 0.4, 0]) }, { scale: k([0, 0.35, 0.7, 1], [1, 1.06, 0.98, 1]) }];
+    case 'dance':
+      return [
+        { rotate: k([0, 0.2, 0.4, 0.6, 0.8, 1], ['0deg', '-9deg', '8deg', '-5deg', '2deg', '0deg']) },
+        { translateY: k([0, 0.2, 0.4, 0.6, 0.8, 1], [0, -1.5, 0, -1, 0, 0]) },
+      ];
+    case 'wobble':
+      return [{ rotate: k([0, 0.22, 0.46, 0.7, 0.88, 1], ['0deg', '10deg', '-7deg', '4deg', '-1.5deg', '0deg']) }];
+    case 'pop':
+      return [{ scale: k([0, 0.3, 0.62, 1], [1, 1.1, 0.97, 1]) }, { rotate: k([0, 0.3, 0.62, 1], ['0deg', '-4deg', '1deg', '0deg']) }];
+    case 'bounce':
+      return [
+        { translateY: k([0, 0.25, 0.5, 0.72, 1], [0, -3, 0, -1.2, 0]) },
+        { scaleY: k([0, 0.25, 0.5, 0.56, 0.72, 1], [1, 1.03, 0.94, 0.98, 1.01, 1]) },
+      ];
+  }
+}
+const CAT_ORIGIN: Record<CatMotion, string> = { hop: '50% 100%', dance: '50% 70%', wobble: '50% 8%', pop: '50% 60%', bounce: '50% 100%' };
+
 function CatChip({ label, icon, selected, onPress }: { label: string; icon: string; selected: boolean; onPress: () => void }) {
   const press = useRef(new Animated.Value(1)).current;
+  const t = useRef(new Animated.Value(1)).current;
+  const first = useRef(true);
+  const motion = CAT_MOTION[icon] ?? 'hop';
+  useEffect(() => {
+    if (selected && !first.current) {
+      t.setValue(0);
+      Animated.timing(t, { toValue: 1, duration: motion === 'dance' || motion === 'wobble' ? 720 : 560, easing: Easing.bezier(0.33, 0, 0.2, 1), useNativeDriver: NATIVE }).start();
+    }
+    first.current = false;
+  }, [selected]);
   return (
     <Animated.View style={{ transform: [{ scale: press }] }}>
       <Pressable
@@ -190,7 +232,9 @@ function CatChip({ label, icon, selected, onPress }: { label: string; icon: stri
         onPressOut={() => Animated.spring(press, { toValue: 1, useNativeDriver: NATIVE, speed: 16, bounciness: 6 }).start()}
         style={[s.chip, selected ? { backgroundColor: INK, borderColor: INK } : null, WEB && ({ transitionProperty: 'background-color, border-color', transitionDuration: '200ms' } as ViewStyle)]}
       >
-        <Icon name={icon} size={18} color={selected ? '#ffffff' : INK} />
+        <Animated.View style={[{ transformOrigin: CAT_ORIGIN[motion] } as any, { transform: catTransform(motion, t) }]}>
+          <Icon name={icon} size={18} color={selected ? '#ffffff' : INK} />
+        </Animated.View>
         <Text style={[s.chipText, { color: selected ? '#ffffff' : INK }]}>{label}</Text>
       </Pressable>
     </Animated.View>
