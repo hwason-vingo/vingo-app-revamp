@@ -324,7 +324,7 @@ const hf = StyleSheet.create({
 const ev = StyleSheet.create({
   card: { padding: 20, gap: 10, borderRadius: 20, backgroundColor: C.bg.inverse, overflow: 'hidden' },
   time: { width: 50, height: 52, borderRadius: 12, backgroundColor: prim.white16, alignItems: 'center', justifyContent: 'center' },
-  watch: { position: 'absolute', left: 234, top: 20, width: 100, height: 112, borderRadius: 16 },
+  watch: { position: 'absolute', left: 234, top: 20, width: 100, height: 112, borderRadius: 16, backgroundColor: '#ffffff' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
   date: { width: 52, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
 });
