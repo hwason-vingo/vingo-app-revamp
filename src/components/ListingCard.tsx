@@ -99,7 +99,7 @@ export function ListingCard({
   return (
     <Pressable onPress={onPress} style={[full ? styles.full : styles.rail, style]}>
       <View style={[styles.photo, full ? styles.photoFull : styles.photoRail]}>
-        <Image source={photos[image]} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <Image source={photos[image]} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" />
         {badgeType ? (
           <View style={{ position: 'absolute', left: inset, top: inset }}>
             <Badge type={badgeType} label={label} />

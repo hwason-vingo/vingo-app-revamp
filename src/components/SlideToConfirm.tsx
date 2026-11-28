@@ -83,9 +83,9 @@ export function SlideToConfirm({
 
 const styles = StyleSheet.create({
   root: { height: HEIGHT, borderRadius: radius.full, overflow: 'hidden', alignSelf: 'stretch' },
-  // Label is centred in the track to the right of the resting thumb.
+  // Label is centred across the whole track (Figma 17:310).
   labelWrap: {
-    ...StyleSheet.absoluteFill, paddingLeft: PAD + THUMB, alignItems: 'center', justifyContent: 'center',
+    ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center',
   },
   thumb: {
     position: 'absolute', left: PAD, top: PAD, width: THUMB, height: THUMB, borderRadius: 26,

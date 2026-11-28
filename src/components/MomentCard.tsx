@@ -41,7 +41,7 @@ export interface MomentCardProps {
 export function MomentCard({ theme = 'Student budget', title, promise, width = 156, onPress, style }: MomentCardProps) {
   const { colors } = useTheme();
   const t = THEMES[theme];
-  const dx = width - 156; // keep the object cluster anchored to the right edge on wider cards
+  const dx = 0; // Figma keeps the title/promise width (128) and object cluster positions on the wider 171 hub cards
   return (
     <Pressable
       onPress={onPress}

@@ -30,7 +30,7 @@ export function Badge({ type = 'Verified', label, style }: BadgeProps) {
   const elevated = type === 'Verified' || type === 'Ending';
   return (
     <View style={[styles.base, { backgroundColor: bg }, elevated && shadow('card'), style]}>
-      {type === 'Live' ? <Icon name={'live-dot' as any} size={12} color={colors.iconInverse} /> : null}
+      {type === 'Live' ? <Icon name={'live-dot' as any} size={12} color={colors.textOnBrand} /> : null}
       {type === 'Ending' ? <Icon name={'clock' as any} size={14} color={colors.iconLive} /> : null}
       <Text variant="captionStrong" color={TEXT[type]}>{label ?? DEFAULT_LABEL[type]}</Text>
     </View>

@@ -34,6 +34,7 @@ export function Shell() {
           <TabBar
             mode={mode === 'buying' ? 'Buying' : 'Selling'}
             active={tab}
+            badges={mode === 'buying' ? { bids: true } : { offers: true }}
             showHomeIndicator={FAKE_CHROME}
             onTabPress={(id) => nav.goTab(id)}
             onProfileLongPress={() => nav.go('quick-switch')}
@@ -58,7 +59,7 @@ export function Shell() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  abs: { ...StyleSheet.absoluteFill },
+  abs: { ...StyleSheet.absoluteFill, zIndex: 10 },
   statusBar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 5 },
   tabBar: { position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 5 },
 });
