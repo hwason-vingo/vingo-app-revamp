@@ -1,6 +1,6 @@
 // Vingo design-system components, mirrored from the Figma "Components" page.
 import React from 'react';
-import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle, StyleProp } from 'react-native';
+import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, TextProps, TextStyle, useWindowDimensions, View, ViewStyle, StyleProp } from 'react-native';
 import { C, elevation, prim, type } from '../theme/tokens';
 import { Icon } from './Icon';
 import { IMG, ImgKey } from '../data/images';
@@ -124,11 +124,14 @@ export function Toast({ label, icon = 'verified', style }: { label: string; icon
 export type Listing = { id: string; img: ImgKey; title: string; meta: string; price: string; note: string; live?: string; rating?: string };
 export function ListingCard({ item, size = 'rail', onPress, width }: { item: Listing; size?: 'rail' | 'full'; onPress?: () => void; width?: number }) {
   const full = size === 'full';
-  const w = width ?? (full ? undefined : 164);
+  const win = useWindowDimensions();
+  // NB: react-native-web needs numeric image sizes (percentages get replaced by the intrinsic size)
+  const w = width ?? (full ? Math.min(win.width, 430) - 48 : 164);
+  const h = full ? Math.round((w * 336) / 354) : w;
   return (
-    <Pressable onPress={onPress} style={{ width: w, alignSelf: full ? 'stretch' : undefined, gap: full ? 12 : 10 }}>
-      <View style={{ width: '100%', aspectRatio: full ? 354 / 336 : 1, borderRadius: full ? 20 : 16, overflow: 'hidden' }}>
-        <Image source={IMG[item.img]} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+    <Pressable onPress={onPress} style={{ width: w, gap: full ? 12 : 10 }}>
+      <View style={{ width: w, height: h, borderRadius: full ? 20 : 16, overflow: 'hidden' }}>
+        <Image source={IMG[item.img]} style={{ width: w, height: h }} resizeMode="cover" />
         <Badge label={item.live ?? 'Vingo verified'} kind={item.live ? 'live' : 'verified'} style={{ position: 'absolute', left: full ? 14 : 10, top: full ? 14 : 10 }} />
         <View style={{ position: 'absolute', right: full ? 14 : 10, top: full ? 14 : 10, filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))' } as ViewStyle}>
           <Icon name="heart" size={full ? 26 : 22} color={C.icon.inverse} />
