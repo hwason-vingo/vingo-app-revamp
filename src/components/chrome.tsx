@@ -43,7 +43,7 @@ export function PhoneStatusBar({ style = 'dark', absolute = true }: { style?: 'd
   );
 }
 const sb = StyleSheet.create({
-  wrap: { height: STATUS_H, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 50, paddingRight: 32, paddingTop: 4, zIndex: 50 },
+  wrap: { height: STATUS_H, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 50, paddingRight: 32, paddingBottom: 2, zIndex: 50 },
   abs: { position: 'absolute', top: 0, left: 0, right: 0 },
   time: { fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 17, lineHeight: 22 },
 });
@@ -120,6 +120,6 @@ const tb = StyleSheet.create({
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.bg.primary, borderTopWidth: 1, borderTopColor: C.border.subtle, paddingTop: 6 },
   row: { height: 52, flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 12 },
   item: { width: 72, height: 52, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  dot: { position: 'absolute', top: -2, right: -22, width: 8, height: 8, borderRadius: 4, backgroundColor: C.bg.live },
+  dot: { position: 'absolute', top: -2, right: -13, width: 8, height: 8, borderRadius: 4, backgroundColor: C.bg.live },
   ring: { position: 'absolute', top: -4, left: -4, width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: C.border.brand },
 });

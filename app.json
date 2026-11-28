@@ -27,7 +27,12 @@
     },
     "plugins": [
       "expo-font",
-      "expo-router"
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false
+        }
+      ]
     ],
     "scheme": "vingo"
   }

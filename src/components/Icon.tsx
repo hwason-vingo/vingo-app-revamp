@@ -9,7 +9,8 @@ type Props = { name: IconName | string; size?: number; color?: string; strokeWid
 export function Icon({ name, size = 24, color = C.icon.primary, strokeWidth }: Props) {
   const paths = ICONS[name as IconName];
   if (!paths) return null;
-  const sw = strokeWidth ?? (String(name).startsWith('cat-') ? 1.6 : 1.75);
+  // Figma keeps strokes at an absolute width when icons are resized, so convert px → viewBox units.
+  const sw = ((strokeWidth ?? (String(name).startsWith('cat-') ? 1.6 : 1.75)) * 24) / size;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       {paths.map((d, i) =>

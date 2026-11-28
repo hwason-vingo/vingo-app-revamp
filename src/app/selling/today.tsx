@@ -5,19 +5,22 @@ import { router } from 'expo-router';
 import { Screen } from '../../components/Screen';
 import { Icon } from '../../components/Icon';
 import { Button, Chip, T } from '../../components/ui';
-import { Glow, TaskCard, counterFor, counterOffer, inr, useOffers } from '../../components/sellParts';
+import { Glow, TaskCard, counterFor, counterOffer, inr, useOffers, useSellingMode } from '../../components/sellParts';
 import { C } from '../../theme/tokens';
 
 // weekly payout bars (left, height) — the 6th (today) is solid white
 const BARS = [18, 30, 22, 44, 36, 52, 40];
 
 export default function SellingToday() {
+  useSellingMode();
   const [tab, setTab] = useState(0);
   const offers = useOffers();
   const meera = offers.find((o) => o.id === 'meera')!;
   const waiting = offers.filter((o) => o.status === 'waiting');
   const best = waiting.reduce((a, b) => (b.amount > (a?.amount ?? 0) ? b : a), waiting[0]);
   const needs = 2 + (waiting.length ? 1 : 0);
+  // the card counts today's new offers (older ones still live on the Offers tab)
+  const shown = waiting.filter((o) => o.fresh).length || waiting.length;
 
   return (
     <Screen tab="today">
@@ -48,7 +51,7 @@ export default function SellingToday() {
         {tab === 0 ? (
           <>
             {waiting.length ? (
-              <TaskCard img="phone" kicker="OFFERS" title={`${waiting.length} offer${waiting.length > 1 ? 's' : ''} on iPhone 15 Pro`} body={`Best ${inr(best.amount)} from ${best.name} · you asked ₹62,000`}>
+              <TaskCard img="phone" kicker="OFFERS" title={`${shown} offer${shown > 1 ? 's' : ''} on iPhone 15 Pro`} body={`Best ${inr(best.amount)} from ${best.name} · you asked ₹62,000`}>
                 <Button label="Review offers" variant="dark" size="small" onPress={() => router.push('/selling/offers')} />
                 {meera.status === 'waiting' ? (
                   <Button label={`Counter ${inr(counterFor(meera.amount))}`} variant="secondary" size="small" onPress={() => counterOffer('meera')} />

@@ -80,7 +80,8 @@ function ModeRow({ icon, title, sub, subColor = C.text.secondary, on, onPress }:
       </View>
       <View style={{ flex: 1 }}>
         <T v="bodyMediumStrong">{title}</T>
-        <T v="caption" c={subColor} numberOfLines={1}>{sub}</T>
+        {/* Figma lets the subtitle run under the check column (fixed 178pt text box) */}
+        <T v="caption" c={subColor} style={{ width: 178 }}>{sub}</T>
       </View>
       {on ? <Icon name="check" size={20} color={C.icon.brand} /> : <View style={{ width: 20 }} />}
     </Pressable>

@@ -1,12 +1,19 @@
 // Sell & switch building blocks — Figma "List Row" (11:105), "Seller Card" (11:40), the selling
 // task card, and a tiny shared offers store used by Selling · Today and Selling · Offers.
-import React, { useSyncExternalStore } from 'react';
+import React, { useEffect, useSyncExternalStore } from 'react';
 import { Image, Platform, Pressable, StyleProp, View, ViewStyle } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { C, elevation } from '../theme/tokens';
 import { IMG, ImgKey } from '../data/images';
 import { Icon } from './Icon';
 import { T } from './ui';
+import { useMode } from './chrome';
+
+/** Selling routes put the app in selling mode (so deep links get the selling tab bar). */
+export function useSellingMode() {
+  const { mode, setMode } = useMode();
+  useEffect(() => { if (mode !== 'selling') setMode('selling'); }, [mode]);
+}
 
 // ---------- List Row (354×64, bottom hairline) ----------
 export function ListRow({ icon, label, onPress, last }: { icon: string; label: string; onPress?: () => void; last?: boolean }) {
@@ -57,8 +64,9 @@ export function SellerCard({ img, name, sub, stats, verified = true, style }: { 
 
 // ---------- Selling task card (bordered, r20, 16 padding) ----------
 export function TaskCard({ img, kicker, kickerColor = C.text.brand, title, body, children, onPress }: { img: ImgKey; kicker: string; kickerColor?: string; title: string; body: string; children?: React.ReactNode; onPress?: () => void }) {
+  const Box: any = onPress ? Pressable : View;
   return (
-    <Pressable onPress={onPress} disabled={!onPress} style={{ borderWidth: 1, borderColor: C.border.default, borderRadius: 20, padding: 16, gap: 14 }}>
+    <Box onPress={onPress} style={{ borderWidth: 1, borderColor: C.border.default, borderRadius: 20, padding: 16, gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Image source={IMG[img]} style={{ width: 56, height: 56, borderRadius: 12 }} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -68,7 +76,7 @@ export function TaskCard({ img, kicker, kickerColor = C.text.brand, title, body,
         </View>
       </View>
       {children ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{children}</View> : null}
-    </Pressable>
+    </Box>
   );
 }
 
@@ -96,15 +104,15 @@ export function Glow({ size = 200, color = '#5a2ef5', opacity = 0.6, style }: { 
 
 // ---------- Offers store (shared by Today & Offers) ----------
 export type OfferStatus = 'waiting' | 'countered' | 'accepted' | 'declined';
-export type Offer = { id: string; name: string; avatar: ImgKey; amount: number; ago: string; expires: string; note?: string; status: OfferStatus; counter?: number };
+export type Offer = { id: string; name: string; avatar: ImgKey; amount: number; ago: string; expires: string; note?: string; status: OfferStatus; counter?: number; fresh?: boolean };
 export const ASK = 62000;
 export const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
 /** One counter, half-way to the ask, rounded down to ₹500 (₹58,000 → ₹60,000). */
 export const counterFor = (amount: number) => Math.floor((amount + (ASK - amount) / 2) / 500) * 500;
 
 let offers: Offer[] = [
-  { id: 'meera', name: 'Meera', avatar: 'meera', amount: 58000, ago: '2h ago', expires: 'expires in 22h', note: '“Can pick a slot any day this week.”', status: 'waiting' },
-  { id: 'kabir', name: 'Kabir', avatar: 'kabir', amount: 56500, ago: '5h ago', expires: 'expires in 19h', status: 'waiting' },
+  { id: 'meera', name: 'Meera', avatar: 'meera', amount: 58000, ago: '2h ago', expires: 'expires in 22h', note: '“Can pick a slot any day this week.”', status: 'waiting', fresh: true },
+  { id: 'kabir', name: 'Kabir', avatar: 'kabir', amount: 56500, ago: '5h ago', expires: 'expires in 19h', status: 'waiting', fresh: true },
   { id: 'priya', name: 'Priya', avatar: 'priya', amount: 55000, ago: 'yesterday', expires: 'expires in 6h', status: 'waiting' },
 ];
 const subs = new Set<() => void>();

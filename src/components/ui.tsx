@@ -215,7 +215,7 @@ export function MomentCard({ theme, width = 156, onPress }: { theme: MomentName;
         <T v="titleSmall">{theme}</T>
         <T v="caption" c={C.text.secondary}>{m.sub}</T>
       </View>
-      <Image source={IMG[m.back]} style={{ position: 'absolute', left: width - 92, top: 92, width: 104, height: 117 }} resizeMode="contain" />
+      <Image source={IMG[m.back]} style={{ position: 'absolute', left: 64, top: 92, width: 104, height: 117 }} resizeMode="contain" />
       <Image source={IMG[m.front]} style={{ position: 'absolute', left: 8, top: 112, width: 76, height: 85 }} resizeMode="contain" />
     </Pressable>
   );
@@ -272,7 +272,7 @@ export function ModeSwitch({ label = 'Switch to selling', onPress, style }: { la
 // ---------- Sheet Header ----------
 export function SheetHeader({ title, onClose }: { title: string; onClose?: () => void }) {
   return (
-    <View style={{ paddingTop: 8, gap: 10, alignItems: 'center', backgroundColor: C.bg.primary, borderTopLeftRadius: 32, borderTopRightRadius: 32 }}>
+    <View style={{ height: 72, paddingTop: 8, gap: 10, alignItems: 'center', backgroundColor: C.bg.primary, borderTopLeftRadius: 32, borderTopRightRadius: 32 }}>
       <View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: C.bg.tertiary }} />
       <View style={{ alignSelf: 'stretch', height: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24 }}>
         <Pressable onPress={onClose} hitSlop={10}><Icon name="close" size={20} /></Pressable>
@@ -320,7 +320,7 @@ export function Avatar({ img, size = 40, verified, style }: { img: ImgKey; size?
       <Image source={IMG[img]} style={{ width: size, height: size, borderRadius: size / 2 }} />
       {verified ? (
         <View style={{ position: 'absolute', right: -2, bottom: -2, width: size * 0.32, height: size * 0.32, borderRadius: size, backgroundColor: C.bg.brand, borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="check" size={size * 0.18} color="#fff" strokeWidth={3} />
+          <Icon name="check" size={size * 0.18} color="#fff" strokeWidth={1.4} />
         </View>
       ) : null}
     </View>
@@ -340,7 +340,7 @@ const s = StyleSheet.create({
   badge: { height: 28, paddingHorizontal: 12, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   search: { height: 60, borderRadius: 999, backgroundColor: C.bg.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   filter: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.border.default, alignItems: 'center', justifyContent: 'center' },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 40, overflow: 'visible' },
   arrow: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.bg.tertiary, alignItems: 'center', justifyContent: 'center' },
   toast: { height: 48, borderRadius: 999, backgroundColor: C.bg.primary, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 20, alignSelf: 'center' },
   round36: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.bg.primary, alignItems: 'center', justifyContent: 'center' },
