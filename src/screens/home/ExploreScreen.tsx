@@ -50,6 +50,7 @@ function Header({ feed, onFeed, top }: { feed: FeedId; onFeed: (f: FeedId) => vo
   const tabsRef = useRef<ScrollViewInstance>(null);
   const [tabsW, setTabsW] = useState(0);
   const [contentW, setContentW] = useState(0);
+  const theme = data.feedHeader[feed];
 
   // Figma scrolls the feed tab row to its end for Picks / New finds.
   useEffect(() => {
@@ -58,10 +59,10 @@ function Header({ feed, onFeed, top }: { feed: FeedId; onFeed: (f: FeedId) => vo
   }, [feed, contentW, tabsW]);
 
   return (
-    <ThemeProvider initial="dark">
-      <LinearGradient colors={[lightColors.bgBrand, darkColors.borderBrand]} style={[styles.header, { paddingTop: top }]}>
+    <ThemeProvider initial={theme.dark ? 'dark' : 'light'}>
+      <LinearGradient colors={theme.gradient ?? [lightColors.bgBrand, darkColors.borderBrand]} style={[styles.header, { paddingTop: top }]}>
         <View style={styles.searchWrap}>
-          <HomeSearch style={{ flex: 1, width: undefined }} onPress={() => nav.go('search-results')} />
+          <HomeSearch placeholder={`Search for "${theme.search}"`} style={{ flex: 1, width: undefined }} onPress={() => nav.go('search-results')} />
         </View>
         <ScrollView
           ref={tabsRef}
@@ -147,7 +148,7 @@ function HomeFeed() {
             </View>
           </View>
           <View style={styles.promoImg}>
-            <Image source={objects3d.phone} resizeMode="contain" style={StyleSheet.absoluteFill} />
+            <Image source={objects3d.phone} resizeMode="contain" style={{ width: 112, height: 126 }} />
           </View>
         </View>
         <View style={styles.pager}>
@@ -177,6 +178,7 @@ function HomeFeed() {
 
       <Section top={32} title="Fresh near you" subtitle="Listed in the last 24 hours within 5 km" />
       <Rail items={data.freshNearYou} />
+      <View style={{ height: 2 }} />
     </View>
   );
 }
@@ -244,7 +246,7 @@ function EventsFeed() {
               <Text variant="bodyMediumStrong" numberOfLines={1}>{e.title}</Text>
               <Text variant="captionRegular" color="textSecondary">{e.sub}</Text>
             </View>
-            <Button label="Remind me" variant="Secondary" size="Small" />
+            <Button label="Remind me" variant="Secondary" size="Small" style={{ alignSelf: 'center' }} />
           </View>
         ))}
       </View>
@@ -330,7 +332,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl, overflow: 'hidden',
   },
   promoCopy: { flex: 1, minWidth: 1, gap: 6, alignItems: 'flex-start' },
-  promoImg: { width: 112, height: 126, mixBlendMode: 'multiply' },
+  promoImg: { width: 112, height: 126, overflow: 'hidden', mixBlendMode: 'multiply' },
   pager: { flexDirection: 'row', gap: 6, justifyContent: 'center', alignItems: 'center' },
   hero: { borderRadius: radius.xl, padding: 20, gap: 10, overflow: 'hidden', height: 296 },
   countdown: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 6, height: 106 },

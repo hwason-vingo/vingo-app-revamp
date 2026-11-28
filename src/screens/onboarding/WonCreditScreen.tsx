@@ -14,11 +14,11 @@ import { BottomBlock, TextLink, usePos } from './parts';
 
 export function WonCreditScreen() {
   const nav = useNav();
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { y } = usePos();
   const { max, paid } = flow.practice;
-  // Sell / Both -> new-listing (Product rules "Sellers"); Buy -> Explore.
-  const exit = () => nav.go(flow.intent === 'buy' ? 'explore' : 'new-listing');
+  // Figma 03 says "A bit of both" = "Start in buying", so only Sell lands in new-listing; Buy / Both -> Explore.
+  const exit = () => nav.go(flow.intent === 'sell' ? 'new-listing' : 'explore');
 
   const confetti: { x: number; y: number; w: number; h: number; rot: number; c: string }[] = [
     { x: 60, y: 150, w: 10, h: 18, rot: 0, c: colors.bgBrand },
@@ -37,7 +37,7 @@ export function WonCreditScreen() {
         <View key={i} pointerEvents="none" style={{ position: 'absolute', left: c.x, top: y(c.y), width: c.w, height: c.h, borderRadius: 3, backgroundColor: c.c, transform: [{ rotate: `${c.rot}deg` }] }} />
       ))}
       <View style={{ position: 'absolute', left: 111, top: y(150), width: 180, height: 180, borderRadius: 90, overflow: 'hidden', backgroundColor: colors.surfaceSun }}>
-        <Image source={objects3d.headphones} resizeMode="contain" style={{ position: 'absolute', left: 20, top: 12, width: 140, height: 157.5, mixBlendMode: isDark ? 'normal' : 'multiply' }} />
+        <Image source={objects3d.headphones} resizeMode="contain" style={{ position: 'absolute', left: 20, top: 12, width: 140, height: 157.5, mixBlendMode: 'multiply' }} />
       </View>
 
       <View style={{ position: 'absolute', left: 24, right: 24, top: y(356), alignItems: 'center', gap: 10 }}>

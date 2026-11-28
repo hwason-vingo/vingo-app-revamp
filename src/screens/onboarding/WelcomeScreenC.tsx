@@ -9,7 +9,7 @@ import { useNav } from '../../app/nav';
 import { ScreenFrame } from '../../app/chrome';
 import { Button, Text } from '../../components';
 import { photos } from '../../assets/images';
-import { useTheme } from '../../theme';
+import { fontFamilyExtraBold, useTheme } from '../../theme';
 import { BottomBlock, TextLink } from './parts';
 
 interface CardSpec { left: number; top: number; w: number; h: number; r: number; pillFont: number; pillPadX: number; pillPadY: number; pillInset: number }
@@ -41,7 +41,7 @@ export function WelcomeScreenC() {
 
       <BottomBlock bottomEdge={808}>
         <View style={{ gap: 12 }}>
-          <Text variant="displayLarge" color="textBrand" style={{ fontSize: 36, lineHeight: 40, letterSpacing: -1.5 }}>vingo</Text>
+          <Text variant="displayLarge" color="textBrand" style={{ fontFamily: fontFamilyExtraBold, fontSize: 36, lineHeight: 40, letterSpacing: -1.5 }}>vingo</Text>
           <Text variant="titleXL">{'Pre-owned. Re-verified.\nAt your door tomorrow.'}</Text>
           <Text variant="bodyMedium" color="textSecondary" style={{ width: 340 }}>
             Bid, buy or sell phones, watches, cameras and more with people near you. Vingo checks every item before it ships.

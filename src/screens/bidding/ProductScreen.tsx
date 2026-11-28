@@ -31,12 +31,18 @@ export function ProductScreen() {
   const chrome = useChrome();
   const { colors } = useTheme();
   const [saved, setSaved] = useState(false);
+  // Status bar is light over the photo; flip to dark once the white sheet scrolls under it.
+  const [pastGallery, setPastGallery] = useState(false);
   const left = useEndsIn(AUCTION.endsInMs);
   const open = () => nav.go('bid-sheet');
 
   return (
-    <ScreenFrame statusBar="Light" homeIndicator style={styles.top}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+    <ScreenFrame statusBar={pastGallery ? 'Dark' : 'Light'} homeIndicator style={styles.top}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={32}
+        onScroll={(e) => setPastGallery(e.nativeEvent.contentOffset.y > 340)}
+      >
         <View style={styles.gallery}>
           <Image source={photos.watch} style={styles.galleryImg} resizeMode="cover" />
           <View style={styles.counter}>
@@ -129,9 +135,15 @@ export function ProductScreen() {
         </View>
       </ScrollView>
 
-      <View style={[styles.topBar, { top: chrome.top - 4 }]}>
-        <TopBar type="Overlay" onBack={nav.back} favorited={saved} onFavorite={() => setSaved((s) => !s)} />
-      </View>
+      {pastGallery && !nav.state.layer ? (
+        <View pointerEvents="none" style={[styles.statusBackdrop, { height: chrome.top, backgroundColor: colors.bgPrimary }]} />
+      ) : null}
+      {/* Figma's bid-sheet frame shows the bare gallery behind the scrim (no top bar). */}
+      {nav.state.layer ? null : (
+        <View style={[styles.topBar, { top: chrome.top - 4 }]}>
+          <TopBar type="Overlay" onBack={nav.back} favorited={saved} onFavorite={() => setSaved((s) => !s)} />
+        </View>
+      )}
       <View style={styles.footer}>
         <ActionFooter
           type="Auction" price={rupees(AUCTION.currentBid)} note={`Current bid · ${AUCTION.bids} bids`}
@@ -161,6 +173,7 @@ const styles = StyleSheet.create({
   auction: { alignSelf: 'stretch', borderWidth: 1, borderRadius: radius.xl, paddingHorizontal: 20, paddingVertical: 18, gap: 14 },
   buyNow: { borderTopWidth: 1, paddingTop: 12 },
   underline: { textDecorationLine: 'underline' },
+  statusBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 15 },
   topBar: { position: 'absolute', left: 0, right: 0, zIndex: 20 },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 20 },
 });

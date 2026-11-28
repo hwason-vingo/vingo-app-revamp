@@ -60,5 +60,5 @@ const styles = StyleSheet.create({
   },
   texts: { gap: 2 },
   underline: { textDecorationLine: 'underline' },
-  cta: { minWidth: 148 },
+  cta: { minWidth: 148, alignSelf: 'center' },
 });

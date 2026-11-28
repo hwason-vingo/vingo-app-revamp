@@ -37,6 +37,14 @@ export const feedTabs: { id: FeedId; label: string; icon: 'home' | 'today' | 'sp
   { id: 'new', label: 'New finds', icon: 'bolt' },
 ];
 
+/** Per-feed header (Figma Header 46:… / 48:267 / 48:5xx / 49:6xx): gradient, search placeholder, theme of the chips. */
+export const feedHeader: Record<FeedId, { gradient: readonly [string, string] | null; search: string; dark: boolean }> = {
+  home: { gradient: null, search: 'iPhone 15 Pro', dark: true },
+  events: { gradient: ['#f5a524', '#ffe3a6'], search: 'Watch night auction', dark: false },
+  picks: { gradient: ['#ff9db6', '#ffe9ef'], search: 'Mechanical watches', dark: false },
+  new: { gradient: ['#8fd9a8', '#e3f5ea'], search: 'Film cameras', dark: false },
+};
+
 export const categories = ['All', 'Phones', 'Laptops', 'Watches', 'Cameras', 'Audio', 'Gaming', 'Sneakers', 'Music'] as const;
 
 export const moments = ['Student budget', 'Creator kit', 'Game night', 'Gift it'] as const;

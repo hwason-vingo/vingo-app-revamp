@@ -190,7 +190,11 @@ export interface IconProps {
   strokeWidth?: number;
 }
 
-export function Icon({ name, size = 24, color = '#222222', strokeWidth = STROKE_WIDTH }: IconProps) {
+/**
+ * `strokeWidth` is in 24-grid units. Default keeps the Figma behaviour: resizing an icon instance does NOT
+ * scale its stroke, so the stroke stays 1.75px on screen at any size (12px check, 20px chevron...).
+ */
+export function Icon({ name, size = 24, color = '#222222', strokeWidth = (STROKE_WIDTH * 24) / size }: IconProps) {
   const paths = iconPaths[name] as readonly IconPath[];
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

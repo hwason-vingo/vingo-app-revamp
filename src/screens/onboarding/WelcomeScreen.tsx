@@ -6,7 +6,7 @@ import { useNav } from '../../app/nav';
 import { ScreenFrame } from '../../app/chrome';
 import { Button, Text } from '../../components';
 import { photos } from '../../assets/images';
-import { radius, spacing, useTheme } from '../../theme';
+import { fontFamilyExtraBold, radius, spacing, useTheme } from '../../theme';
 import { WALL_COLUMNS, type WallColumn } from './data';
 import { BottomBlock, TextLink, transparent } from './parts';
 
@@ -95,5 +95,5 @@ const styles = StyleSheet.create({
     position: 'absolute', left: 8, bottom: 8, paddingHorizontal: spacing[8], paddingVertical: spacing[4],
     borderRadius: radius.full, justifyContent: 'center',
   },
-  wordmark: { fontSize: 36, lineHeight: 40, letterSpacing: -1.5 },
+  wordmark: { fontFamily: fontFamilyExtraBold, fontSize: 36, lineHeight: 40, letterSpacing: -1.5 },
 });

@@ -81,7 +81,7 @@ export function RatingTrio({
         </Text>
         <Laurel side="R" color={colors.iconPrimary} />
       </View>
-      <View style={styles.side}>
+      <View style={[styles.side, { gap: 0 }]}>
         <Text variant="titleMedium">{count}</Text>
         <Text variant="captionStrong">{countLabel}</Text>
       </View>

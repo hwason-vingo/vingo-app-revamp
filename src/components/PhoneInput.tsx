@@ -66,7 +66,14 @@ export function PhoneInput({
           <Icon name="chevron-down" size={20} color={colors.iconPrimary} />
         </Pressable>
         <View style={{ height: 1, backgroundColor: colors.borderDefault }} />
-        <View style={[styles.row, { alignItems: 'flex-start', flexDirection: 'column' }]}>
+        <View
+          style={[
+            styles.row,
+            { alignItems: 'flex-start', flexDirection: 'column' },
+            // Figma Focused: 2px border sits inside the field, in addition to the 10px padding (frame is 64 tall)
+            current === 'Focused' && { borderWidth: 2, borderColor: colors.borderStrong },
+          ]}
+        >
           <Text variant="captionRegular" color="textSecondary">
             Phone number
           </Text>
@@ -96,12 +103,6 @@ export function PhoneInput({
               lineHeight: t.lineHeight,
             }}
           />
-          {current === 'Focused' ? (
-            <View
-              pointerEvents="none"
-              style={[StyleSheet.absoluteFill, { borderWidth: 2, borderColor: colors.borderStrong }]}
-            />
-          ) : null}
         </View>
       </View>
       <Text variant="captionRegular" color={current === 'Error' ? 'textError' : 'textSecondary'}>
@@ -113,6 +114,7 @@ export function PhoneInput({
 
 const styles = StyleSheet.create({
   root: { width: 354, gap: 8 },
-  field: { borderWidth: 1, borderRadius: radius.md, overflow: 'hidden' },
+  // no overflow clip: in Figma the Focused 2px frame keeps square corners over the rounded 1px field border
+  field: { borderWidth: 1, borderRadius: radius.md },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
 });
