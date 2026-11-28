@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { createContext, useContext } from 'react';
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HomeIndicator, StatusBar, type StatusBarStyle } from '../components';
@@ -33,10 +33,17 @@ interface ScreenFrameProps {
   style?: ViewStyle;
 }
 
+/** When a screen is rendered inside a multi-step flow (onboarding C) the flow owns background + chrome. */
+const EmbeddedCtx = createContext(false);
+export const EmbeddedProvider = EmbeddedCtx.Provider;
+export const useEmbedded = () => useContext(EmbeddedCtx);
+
 /** Full-screen page wrapper: background + status bar + home indicator. Children fill the frame
  *  and should add `useChrome().top` / `.bottom` padding themselves where Figma content starts below the bar. */
 export function ScreenFrame({ children, statusBar = 'Dark', background = 'bgPrimary', homeIndicator = true, style }: ScreenFrameProps) {
   const { colors } = useTheme();
+  const embedded = useEmbedded();
+  if (embedded) return <View style={[styles.fill, style]}>{children}</View>;
   return (
     <View style={[styles.fill, { backgroundColor: colors[background] }, style]}>
       {children}

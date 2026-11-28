@@ -50,3 +50,7 @@ Open any screen on web with `/?screen=<id>`; the in-app gallery lists the same t
 - Onboarding frames `41:176` (older C welcome) and `71:352`, `71:393`, `71:410` (older 393×852 set): superseded.
 - Watchlist / Messages / Listings tabs: no Figma frame (placeholders).
 - Illustration style page (60:4…60:13): reference only, not used by any frame yet.
+
+## Latest additions
+- Onboarding C is one continuous flow (`OnboardingFlowC`): the 4 frames share one tile layer and animate 700ms between steps (notes 47:705 / 47:711 / 47:717).
+- Home header = "Home header · round 2" `145:766`, option 2 (Airbnb raised pills) with the tint following the selected promo/category (`149:899`, `149:968`, `149:1041`, `149:1114`, `149:1192`, `149:1269`) — `src/screens/home/HomeHeader.tsx`.

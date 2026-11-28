@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { Image, Pressable, TextInput, View, Platform, type ViewStyle } from 'react-native';
 import Svg, { Ellipse, G, Rect } from 'react-native-svg';
 import { useNav } from '../../app/nav';
-import { ScreenFrame } from '../../app/chrome';
+import { ScreenFrame, useEmbedded } from '../../app/chrome';
+import { useStepNav } from './flowContext';
 import { Button, Text } from '../../components';
 import { photos, type PhotoName } from '../../assets/images';
 import { Icon } from '../../icons/Icon';
@@ -107,6 +108,8 @@ const PINS: Pin[] = [
 
 export function AreaScreenC() {
   const nav = useNav();
+  const step = useStepNav();
+  const embedded = useEmbedded();
   const { colors } = useTheme();
   const { y } = usePos();
   const [pin, setPin] = useState(PINCODE_DEFAULT);
@@ -114,7 +117,7 @@ export function AreaScreenC() {
   const abs = (left: number, top: number): ViewStyle => ({ position: 'absolute', left, top: y(top) });
   return (
     <ScreenFrame statusBar="Dark">
-      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => nav.go('interests-c')} hitSlop={12} style={abs(24, 74)}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => step('interests-c')} hitSlop={12} style={abs(24, 74)}>
         <Icon name="arrow-left" size={24} color={colors.iconPrimary} />
       </Pressable>
       <View style={{ position: 'absolute', left: 72, top: y(84), width: 258, flexDirection: 'row', gap: 4 }}>
@@ -139,7 +142,7 @@ export function AreaScreenC() {
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: 91, top: y(266), width: 220, height: 220, borderRadius: 110, backgroundColor: colors.bgBrand, opacity: 0.12 }} />
       <Image source={onboardingAssets.areaRing} style={{ position: 'absolute', left: 91, top: y(266), width: 220, height: 220 }} />
-      {PINS.map((p) => (
+      {!embedded && PINS.map((p) => (
         <View key={p.photo} style={[abs(p.x, p.y), { width: p.size, height: p.size, borderRadius: p.size / 2, borderWidth: 3, borderColor: colors.bgPrimary, overflow: 'hidden', opacity: p.size === 32 ? 0.75 : 1 }, shadow('card')]}>
           <Image source={photos[p.photo]} resizeMode="cover" style={{ width: p.size - 6, height: p.size - 6 }} />
         </View>

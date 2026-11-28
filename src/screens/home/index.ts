@@ -2,7 +2,7 @@ import type { ScreenDef } from '../../app/types';
 import { ExploreScreen } from './ExploreScreen';
 
 /** Figma page "Home page" (43:2): the live Explore tab and its four feeds. */
-const base = { group: 'Home page', kind: 'tab', mode: 'buying', tab: 'explore', statusBar: 'Light', component: ExploreScreen } as const;
+const base = { group: 'Home page', kind: 'tab', mode: 'buying', tab: 'explore', statusBar: 'Dark', component: ExploreScreen } as const;
 
 export const screens: ScreenDef[] = [
   { ...base, id: 'explore', title: 'Home · Home', figmaFrame: 'Home · Home', figmaNodeId: '46:607', props: { initialFeed: 'home' } },

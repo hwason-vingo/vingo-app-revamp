@@ -26,6 +26,13 @@ npm start            # Expo dev server — press i (iOS simulator), a (Android e
 | **Browser** | `npm run web` — shows the app in a 402 × 874 device frame. |
 | **Share with designers** | Push to `main` → the **Deploy web preview** workflow publishes it to GitHub Pages (Settings → Pages → Source: GitHub Actions). Send them the URL. |
 
+### Preview on your iPhone (Expo Go)
+
+1. Install **Expo Go** from the App Store.
+2. On your computer: `git pull && npm install && npx expo start` (add `--tunnel` if the phone is on a different network).
+3. Scan the QR code with the iPhone **Camera** app and open it in Expo Go. The app launches straight into the variant-C onboarding
+   (Welcome → Log in → Pick interests → Your area → Home) with the Figma Smart Animate transitions; shake the phone for the *Screen gallery*.
+
 On launch you land on the **Screen gallery**: every Figma frame, its node id, a "Figma ↗" link, a dark-mode switch,
 and **Run the app from the start**. On device, shake → *Screen gallery* reopens it; on web use the button beside the phone.
 

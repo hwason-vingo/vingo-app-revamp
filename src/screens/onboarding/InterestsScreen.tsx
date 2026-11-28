@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { useNav } from '../../app/nav';
-import { ScreenFrame, useChrome } from '../../app/chrome';
+import { ScreenFrame, useChrome, useEmbedded } from '../../app/chrome';
+import { useFlow, useStepNav } from './flowContext';
 import { Button, Text } from '../../components';
 import { objects3d, photos } from '../../assets/images';
 import { Icon } from '../../icons/Icon';
@@ -12,9 +13,10 @@ import { INTERESTS, INTERESTS_MIN, INTERESTS_PICKED_DEFAULT } from './data';
 import { BottomBlock, Heading, StepHeader, usePos } from './parts';
 
 function useSelection() {
+  const flow = useFlow();
   const [picked, setPicked] = useState<string[]>(INTERESTS_PICKED_DEFAULT);
   const toggle = (k: string) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
-  return { picked, toggle };
+  return flow ? { picked: flow.picked, toggle: flow.toggle } : { picked, toggle };
 }
 
 function Check({ size, icon, left, top }: { size: number; icon: number; left: number; top: number }) {
@@ -78,13 +80,15 @@ export function InterestsScreen() {
 /** Variant C: photo tiles. Figma only draws 8 tiles + "More", same as A. */
 export function InterestsScreenC() {
   const nav = useNav();
+  const step = useStepNav();
+  const embedded = useEmbedded();
   const { colors } = useTheme();
   const { y } = usePos();
   const { picked, toggle } = useSelection();
-  const go = () => nav.go('area-c');
+  const go = () => step('area-c');
   return (
     <ScreenFrame statusBar="Dark">
-      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => nav.go('login-c')} hitSlop={12} style={{ position: 'absolute', left: 24, top: y(74) }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => step('login-c')} hitSlop={12} style={{ position: 'absolute', left: 24, top: y(74) }}>
         <Icon name="arrow-left" size={24} color={colors.iconPrimary} />
       </Pressable>
       <View style={{ position: 'absolute', left: 72, top: y(84), width: 258, flexDirection: 'row', gap: 4 }}>
@@ -102,9 +106,9 @@ export function InterestsScreenC() {
           <Pressable key={it.key} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => toggle(it.key)}
             style={{ position: 'absolute', left: 24 + col * 122, top: y(208 + row * 146), width: 110, alignItems: 'center' }}>
             <View style={{ width: 110, height: 110, borderRadius: 20, overflow: 'hidden' }}>
-              <Image source={photos[it.photo]} resizeMode="cover" style={{ width: 110, height: 110 }} />
-              {on && <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: 20, borderWidth: 2.5, borderColor: colors.borderBrand }} />}
-              {on && <Check size={22} icon={12} left={82} top={6} />}
+              {!embedded && <Image source={photos[it.photo]} resizeMode="cover" style={{ width: 110, height: 110 }} />}
+              {!embedded && on && <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: 20, borderWidth: 2.5, borderColor: colors.borderBrand }} />}
+              {!embedded && on && <Check size={22} icon={12} left={82} top={6} />}
             </View>
             <Text variant="bodySmallStrong" style={{ marginTop: 8 }}>{it.label}</Text>
           </Pressable>

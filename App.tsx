@@ -27,7 +27,7 @@ function Main() {
   }, []);
 
   const open = useCallback((id: ScreenId) => { nav.reset(id); setGalleryOpen(false); }, [nav]);
-  const run = useCallback(() => { nav.reset('welcome'); setGalleryOpen(false); }, [nav]);
+  const run = useCallback(() => { nav.reset('welcome-c'); setGalleryOpen(false); }, [nav]);
 
   const side = (
     <div
@@ -57,7 +57,7 @@ function Themed() {
   const params = useMemo(readParams, []);
   const lookup = useCallback((id: ScreenId) => getScreen(id), []);
   const wanted = params.screen as ScreenId | undefined;
-  const initial: ScreenId = wanted && SCREENS.some((s) => s.id === wanted) ? wanted : 'welcome';
+  const initial: ScreenId = wanted && SCREENS.some((s) => s.id === wanted) ? wanted : 'welcome-c';
   return (
     <NavProvider lookup={lookup} initial={initial}>
       <Main />

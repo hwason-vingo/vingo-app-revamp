@@ -14,6 +14,7 @@ import {
 } from '../../components';
 import { Icon } from '../../icons/Icon';
 import { ThemeProvider, darkColors, lightColors, radius, useTheme, type ColorTokens } from '../../theme';
+import { HomeHeader } from './HomeHeader';
 import * as data from './data';
 import type { FeedId } from './data';
 
@@ -32,7 +33,7 @@ export function ExploreScreen({ initialFeed = 'home' }: ExploreScreenProps) {
   return (
     <View style={[styles.fill, { backgroundColor: colors.bgPrimary }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: chrome.tabBar + 37 }}>
-        <Header feed={feed} onFeed={setFeed} top={chrome.top} />
+        <HomeHeader top={chrome.top} />
         {feed === 'home' && <HomeFeed />}
         {feed === 'events' && <EventsFeed />}
         {feed === 'picks' && <PicksFeed />}
@@ -43,55 +44,6 @@ export function ExploreScreen({ initialFeed = 'home' }: ExploreScreenProps) {
 }
 
 /* ───────────────────────── Header ───────────────────────── */
-
-function Header({ feed, onFeed, top }: { feed: FeedId; onFeed: (f: FeedId) => void; top: number }) {
-  const nav = useNav();
-  const [category, setCategory] = useState<string>('All');
-  const tabsRef = useRef<ScrollViewInstance>(null);
-  const [tabsW, setTabsW] = useState(0);
-  const [contentW, setContentW] = useState(0);
-  const theme = data.feedHeader[feed];
-
-  // Figma scrolls the feed tab row to its end for Picks / New finds.
-  useEffect(() => {
-    const toEnd = feed === 'picks' || feed === 'new';
-    tabsRef.current?.scrollTo({ x: toEnd ? Math.max(0, contentW - tabsW) : 0, animated: false });
-  }, [feed, contentW, tabsW]);
-
-  return (
-    <ThemeProvider initial={theme.dark ? 'dark' : 'light'}>
-      <LinearGradient colors={theme.gradient ?? [lightColors.bgBrand, darkColors.borderBrand]} style={[styles.header, { paddingTop: top }]}>
-        <View style={styles.searchWrap}>
-          <HomeSearch placeholder={`Search for "${theme.search}"`} style={{ flex: 1, width: undefined }} onPress={() => nav.go('search-results')} />
-        </View>
-        <ScrollView
-          ref={tabsRef}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          onLayout={(e) => setTabsW(e.nativeEvent.layout.width)}
-          onContentSizeChange={(w) => setContentW(w)}
-          style={styles.tabsRow}
-          contentContainerStyle={styles.feedTabs}
-        >
-          {data.feedTabs.map((t) => (
-            <HomeTab
-              key={t.id}
-              label={t.label}
-              state={feed === t.id ? 'Selected' : 'Default'}
-              icon={<Icon name={t.icon} size={16} color={lightColors.iconPrimary} />}
-              onPress={() => onFeed(t.id)}
-            />
-          ))}
-        </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.catRow} contentContainerStyle={styles.categories}>
-          {data.categories.map((c) => (
-            <HomeCategory key={c} category={c} selected={category === c} onPress={() => setCategory(c)} />
-          ))}
-        </ScrollView>
-      </LinearGradient>
-    </ThemeProvider>
-  );
-}
 
 /* ───────────────────────── Shared pieces ───────────────────────── */
 

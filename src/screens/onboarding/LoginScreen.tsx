@@ -8,15 +8,17 @@ import { Button, PhoneInput, Text } from '../../components';
 import { Icon } from '../../icons/Icon';
 import { useTheme } from '../../theme';
 import { usePos } from './parts';
+import { useStepNav } from './flowContext';
 
 export function LoginScreen({ variant = 'A' }: { variant?: 'A' | 'C' }) {
   const nav = useNav();
+  const step = useStepNav();
   const { colors } = useTheme();
   const { y, b } = usePos();
   const c = variant === 'C';
   const [phone, setPhone] = useState('98450 12345');
-  const next = () => nav.go(c ? 'interests-c' : 'intent');
-  const close = () => nav.go(c ? 'welcome-c' : 'welcome');
+  const next = () => (c ? step('interests-c') : nav.go('intent'));
+  const close = () => (c ? step('welcome-c') : nav.go('welcome'));
   return (
     <ScreenFrame statusBar="Dark">
       {/* header: close + "Log in or sign up" */}
