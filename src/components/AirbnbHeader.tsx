@@ -34,6 +34,13 @@ export const HEADER_CATS = [
 export function AirbnbHeader({ promo, onPromo, cat, onCat }: { promo: number; onPromo: (i: number) => void; cat: number; onCat: (i: number) => void }) {
   const top = useTopInset();
   const [fontOk] = useFonts({ PlusJakartaSans_800ExtraBold });
+  // keep the selected promo fully in view (scrolls the row, never the page)
+  const promoRef = useRef<any>(null);
+  const promoX = useRef<{ x: number; width: number }[]>([]);
+  useEffect(() => {
+    const l = promoX.current[promo];
+    if (l) promoRef.current?.scrollTo({ x: Math.max(0, l.x - 16 - (promo === PROMOS.length - 1 ? 40 : 0)), animated: true });
+  }, [promo]);
   return (
     <LinearGradient colors={['#f7f7f7', '#efefef']} style={{ paddingTop: top }}>
       {/* brand + location | sign in */}
@@ -60,8 +67,12 @@ export function AirbnbHeader({ promo, onPromo, cat, onCat }: { promo: number; on
       </View>
 
       {/* promo tabs */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 6, gap: 10 }} style={{ overflow: 'visible' } as ViewStyle}>
-        {PROMOS.map((p, i) => <PromoPill key={p.key} promo={p} selected={i === promo} onPress={() => onPromo(i)} />)}
+      <ScrollView ref={promoRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 6, gap: 10 }}>
+        {PROMOS.map((p, i) => (
+          <View key={p.key} onLayout={(e) => { promoX.current[i] = e.nativeEvent.layout; }}>
+            <PromoPill promo={p} selected={i === promo} onPress={() => onPromo(i)} />
+          </View>
+        ))}
       </ScrollView>
 
       {/* categories */}
