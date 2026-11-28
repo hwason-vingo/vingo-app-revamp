@@ -40,7 +40,7 @@ function PickFooter({ count, onContinue, height, textTop, btnTop }: { count: num
 
 export function InterestsScreen() {
   const nav = useNav();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { y } = usePos();
   const { picked, toggle } = useSelection();
   const go = () => nav.go('area');
@@ -55,7 +55,7 @@ export function InterestsScreen() {
           <Pressable key={it.key} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => toggle(it.key)}
             style={{ position: 'absolute', left: 24 + col * 122, top: y(230 + row * 150), width: 110, alignItems: 'center' }}>
             <View style={{ width: 110, height: 104, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors[it.surface] }}>
-              <Image source={objects3d[it.art]} resizeMode="contain" style={{ position: 'absolute', left: 15, top: 6, width: 80, height: 90, mixBlendMode: 'multiply' }} />
+              <Image source={objects3d[it.art]} resizeMode="contain" style={{ position: 'absolute', left: 15, top: 6, width: 80, height: 90, mixBlendMode: isDark ? 'normal' : 'multiply' }} />
               {on && <Check size={22} icon={12} left={82} top={6} />}
               {on && <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.borderStrong }} />}
             </View>

@@ -30,7 +30,8 @@ export function WelcomeScreenC() {
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         {CARDS.map((c, i) => (
           <View key={i} style={{ position: 'absolute', left: c.left, top: c.top, width: c.w, height: c.h, borderRadius: c.r, overflow: 'hidden' }}>
-            <Image source={photos.console} resizeMode="cover" style={StyleSheet.absoluteFill} />
+            <Image source={photos.console} resizeMode="cover" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
+            {i > 0 && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.bgBrandSubtle, opacity: 0.3 }]} />}
             <View style={{ position: 'absolute', left: c.pillInset, bottom: c.pillInset, paddingHorizontal: c.pillPadX, paddingVertical: c.pillPadY, borderRadius: 999, backgroundColor: colors.bgPrimary }}>
               <Text variant="captionBadge" style={{ fontSize: c.pillFont, lineHeight: c.pillFont * 1.273, letterSpacing: c.pillFont * 0.0091 }}>₹31,500</Text>
             </View>

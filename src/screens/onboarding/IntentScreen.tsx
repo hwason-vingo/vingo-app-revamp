@@ -13,7 +13,7 @@ import { BottomBlock, Heading, StepHeader, usePos } from './parts';
 
 export function IntentScreen() {
   const nav = useNav();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { y } = usePos();
   const [intent, setIntent] = useState<Intent>(flow.intent);
   const choose = (k: Intent) => { flow.intent = k; setIntent(k); };
@@ -33,8 +33,8 @@ export function IntentScreen() {
               </View>
               <Text variant="bodySmall" color="textSecondary" style={{ position: 'absolute', left: 20, top: 52, width: 190 }}>{o.body}</Text>
               <View style={{ position: 'absolute', left: 234, top: 8, width: 112, height: 112, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors[o.surface] }}>
-                <Image source={objects3d[o.art[0]]} resizeMode="contain" style={{ position: 'absolute', left: 4, top: 20, width: 76, height: 85.5, mixBlendMode: 'multiply' }} />
-                <Image source={objects3d[o.art[1]]} resizeMode="contain" style={{ position: 'absolute', left: 48, top: 40, width: 64, height: 72, mixBlendMode: 'multiply' }} />
+                <Image source={objects3d[o.art[0]]} resizeMode="contain" style={{ position: 'absolute', left: 4, top: 20, width: 76, height: 85.5, mixBlendMode: isDark ? 'normal' : 'multiply' }} />
+                <Image source={objects3d[o.art[1]]} resizeMode="contain" style={{ position: 'absolute', left: 48, top: 40, width: 64, height: 72, mixBlendMode: isDark ? 'normal' : 'multiply' }} />
               </View>
               {on && (
                 <View style={{ position: 'absolute', left: 314, top: 16, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.bgInverse, alignItems: 'center', justifyContent: 'center' }}>

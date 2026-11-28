@@ -15,7 +15,7 @@ const TILE_H = 150;
 const STRIDE = TILE_H + 10;       // 160
 const CYCLE = STRIDE * 3;          // 3 distinct tiles per column
 /** Set false to freeze the wall (used for pixel comparison against the Figma frame). */
-const ANIMATE = false;
+const ANIMATE = true;
 
 /** One column of price-tagged photos drifting vertically in a seamless loop. */
 function WallColumnView({ col, direction, seconds, still }: { col: WallColumn; direction: 1 | -1; seconds: number; still: boolean }) {
