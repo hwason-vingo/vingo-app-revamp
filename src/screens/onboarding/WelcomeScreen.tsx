@@ -15,7 +15,7 @@ const TILE_H = 150;
 const STRIDE = TILE_H + 10;       // 160
 const CYCLE = STRIDE * 3;          // 3 distinct tiles per column
 /** Set false to freeze the wall (used for pixel comparison against the Figma frame). */
-const ANIMATE = true;
+const ANIMATE = false;
 
 /** One column of price-tagged photos drifting vertically in a seamless loop. */
 function WallColumnView({ col, direction, seconds, still }: { col: WallColumn; direction: 1 | -1; seconds: number; still: boolean }) {
@@ -37,7 +37,7 @@ function WallColumnView({ col, direction, seconds, still }: { col: WallColumn; d
         const tile = col.tiles[((i % 3) + 3) % 3];
         return (
           <View key={i} style={[styles.tile, { top: i * STRIDE }]}>
-            <Image source={photos[tile.photo]} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            <Image source={photos[tile.photo]} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" />
             <View style={[styles.price, { backgroundColor: tile.live ? colors.bgLive : colors.bgPrimary }]}>
               <Text variant="captionBadge" color={tile.live ? 'textOnBrand' : 'textPrimary'}>{tile.price}</Text>
             </View>
