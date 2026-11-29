@@ -70,7 +70,7 @@ export function AirbnbHeader({ promo, onPromo, cat, onCat }: { promo: number; on
   const win = useWindowDimensions();
   const rowW = Math.min(win.width, 430) - 32;
   const [labelW, setLabelW] = useState<number[]>([]);
-  const [catStyle, setCatStyle] = useState<'small' | 'stacked'>(() => (WEB && typeof window !== 'undefined' && /cats=stacked/.test(window.location.search) ? 'stacked' : 'small'));
+  const [catStyle, setCatStyle] = useState<'small' | 'stacked'>(() => (WEB && typeof window !== 'undefined' && /cats=small/.test(window.location.search) ? 'small' : 'stacked'));
   const promoRef = useRef<any>(null);
 
   return (
