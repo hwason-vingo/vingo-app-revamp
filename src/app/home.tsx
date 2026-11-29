@@ -11,7 +11,7 @@ import { IMG } from '../data/images';
 import { L, LISTINGS } from '../data/listings';
 import { useTopInset } from '../components/chrome';
 import { AirbnbHeader, HEADER_CATS } from '../components/AirbnbHeader';
-import { FreebieStack } from '../components/FreebieStack';
+import { FreebieCollectible } from '../components/FreebieCollectible';
 
 type Feed = { key: string; label: string; icon: string; grad: [string, string]; dark: boolean; suggestions: string[] };
 const FEEDS: Feed[] = [
@@ -60,7 +60,7 @@ export default function Home() {
       <Animated.View style={{ opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
         {cat !== 0 ? (
           <CategoryResults label={c.label} ids={CAT_IDS[c.key]} onAll={() => swap(() => setCat(0))} />
-        ) : promo === 0 ? <HomeFeed /> : promo === 1 ? <FreebieStack /> : <EventsFeed />}
+        ) : promo === 0 ? <HomeFeed /> : promo === 1 ? <FreebieCollectible /> : <EventsFeed />}
       </Animated.View>
     </Screen>
   );
