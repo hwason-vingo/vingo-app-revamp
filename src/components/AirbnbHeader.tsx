@@ -112,7 +112,7 @@ export function AirbnbHeader({ promo, onPromo, cat, onCat }: { promo: number; on
             ? PROMOS.map((p, i) => <PromoItem key={p.key} promo={p} index={i} selected={i === promo} x={x} labelW={labelW[i]} expandedW={rowW / PROMOS.length} onPress={() => onPromo(i)} />)
             : null}
         </ScrollView>
-        <Animated.View pointerEvents="none" style={{ height: 1, marginHorizontal: 0, backgroundColor: 'rgba(0,0,0,0.08)', opacity: x }} />
+        <Animated.View pointerEvents="none" style={{ height: 1, marginTop: -8, marginBottom: 7, zIndex: -1, backgroundColor: 'rgba(0,0,0,0.08)', opacity: x }} />
 
         {/* categories only belong to Freebie Fridays: fold away for Top Deals / Top Bids */}
         <Animated.View pointerEvents={expanded ? 'none' : 'auto'} style={{ height: x.interpolate({ inputRange: [0, 1], outputRange: [catStyle === 'stacked' ? 98 : 64, 14] }), opacity: x.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0, 0] }), overflow: 'hidden' }}>
