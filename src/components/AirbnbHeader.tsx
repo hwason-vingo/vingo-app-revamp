@@ -76,7 +76,8 @@ export function AirbnbHeader({ promo, onPromo, cat, onCat }: { promo: number; on
   return (
     <Animated.View style={[s.bar, { backgroundColor: bg }]}>
       {/* the tint is strongest under the status bar and melts toward white at the feed */}
-      <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.35)', 'rgba(255,255,255,0.78)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+      {/* tint is strongest under the status bar and dissolves into the white page below the last row (no hard edge) */}
+      <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.3)', 'rgba(255,255,255,0.55)', 'rgba(255,255,255,0.86)', '#ffffff']} locations={[0, 0.45, 0.7, 0.88, 1]} style={StyleSheet.absoluteFill} />
       <View style={{ paddingTop: top }}>
         <View style={s.topBar}>
           <View style={{ gap: 6 }}>
@@ -125,6 +126,7 @@ export function AirbnbHeader({ promo, onPromo, cat, onCat }: { promo: number; on
             </ScrollView>
           )}
         </Animated.View>
+        <View style={{ height: 28 }} />
       </View>
     </Animated.View>
   );
@@ -321,7 +323,7 @@ function CatTile({ label, icon, selected, onPress }: { label: string; icon: stri
 }
 
 const s = StyleSheet.create({
-  bar: { borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' },
+  bar: { overflow: 'hidden' },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 4 },
   loc: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   locText: { fontFamily: F.semibold, fontSize: 14, lineHeight: 20, color: INK },
