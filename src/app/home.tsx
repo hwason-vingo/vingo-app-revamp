@@ -11,7 +11,7 @@ import { IMG } from '../data/images';
 import { L, LISTINGS } from '../data/listings';
 import { useTopInset } from '../components/chrome';
 import { AirbnbHeader, HEADER_CATS } from '../components/AirbnbHeader';
-import { FreebieCollectible } from '../components/FreebieCollectible';
+import { FreebieTrips, TripDetail, Rect } from '../components/FreebieTrips';
 
 type Feed = { key: string; label: string; icon: string; grad: [string, string]; dark: boolean; suggestions: string[] };
 const FEEDS: Feed[] = [
@@ -45,6 +45,7 @@ const CAT_IDS: Record<string, string[]> = {
 export default function Home() {
   const [promo, setPromo] = useState(0);
   const [cat, setCat] = useState(0);
+  const [trip, setTrip] = useState<{ i: number; r: Rect } | null>(null);
   // Airbnb-style content hand-off: fade + slight rise whenever the promo or category changes
   const fade = useRef(new Animated.Value(1)).current;
   const swap = (fn: () => void) => {
@@ -55,12 +56,12 @@ export default function Home() {
   };
   const c = HEADER_CATS[cat];
   return (
-    <Screen tab="explore" padTop={false} statusStyle="dark">
+    <Screen tab="explore" padTop={false} statusStyle="dark" overlay={trip ? <TripDetail index={trip.i} from={trip.r} onClosed={() => setTrip(null)} /> : null}>
       <AirbnbHeader promo={promo} onPromo={(i) => i !== promo && swap(() => { setPromo(i); setCat(0); })} cat={cat} onCat={(i) => i !== cat && swap(() => setCat(i))} />
       <Animated.View style={{ opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
         {cat !== 0 ? (
           <CategoryResults label={c.label} ids={CAT_IDS[c.key]} onAll={() => swap(() => setCat(0))} />
-        ) : promo === 0 ? <HomeFeed /> : promo === 1 ? <FreebieCollectible /> : <EventsFeed />}
+        ) : promo === 0 ? <HomeFeed /> : promo === 1 ? <FreebieTrips onOpen={(i, r) => setTrip({ i, r })} /> : <EventsFeed />}
       </Animated.View>
     </Screen>
   );
