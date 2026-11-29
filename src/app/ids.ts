@@ -9,6 +9,8 @@ export const SCREEN_IDS = [
   'today', 'listings', 'offers',
   // Pushed screens
   'categories', 'search-results', 'product', 'won-tracking', 'new-listing', 'explore-v1',
+  // Events
+  'freebie-collectible',
   // Sheets / overlays
   'bid-sheet', 'quick-switch',
 ] as const;
