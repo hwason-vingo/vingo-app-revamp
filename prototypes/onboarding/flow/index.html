@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vingo Onboarding Flow</title>
+<style>
+@font-face{font-family:"Plus Jakarta Sans";font-weight:400;src:url(../prototype/fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:500;src:url(../prototype/fonts/plus-jakarta-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:600;src:url(../prototype/fonts/plus-jakarta-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:700;src:url(../prototype/fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:800;src:url(../prototype/fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2")}
+/* Vingo tokens (Figma: Color collection, Light) */
+:root{
+  --bg-primary:#fff; --bg-secondary:#f2f2f2; --bg-action:#1a1a1a; --block-yellow:#ffda2a;
+  --tint-green:#b5f0d9; --tint-blue:#c1e5ff; --tint-yellow:#fff4bf;
+  --text-primary:#1a1a1a; --text-secondary:#5e5e5e; --text-tertiary:#8c8c8c;
+  --border-default:#d1d1d1; --border-subtle:#e8e8e8; --accent:49,167,254;
+  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--text-primary);background:#fff;-webkit-font-smoothing:antialiased;overflow:hidden}
+.screen{position:relative;width:402px;height:874px;overflow:hidden;background:var(--bg-primary);transform-origin:0 0}
+.abs{position:absolute}
+.t-xl{font-weight:600;font-size:28px;line-height:34px;letter-spacing:-.5px}
+.t-bm{font-size:14px;line-height:20px} .t-bms{font-size:14px;line-height:20px;font-weight:600}
+.t-bss{font-size:13px;line-height:18px;font-weight:600} .t-cap{font-size:12px;line-height:16px}
+.sec{color:var(--text-secondary)} .ter{color:var(--text-tertiary)} .u{text-decoration:underline;text-underline-offset:2px}
+.statusbar{position:absolute;inset:0 0 auto 0;height:62px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 48px;font-weight:600;font-size:17px;pointer-events:none;background:linear-gradient(#fff 70%,rgba(255,255,255,0))}
+.statusbar .icons{display:flex;gap:7px;align-items:center}
+.homebar{position:absolute;left:50%;bottom:8px;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#1a1a1a;z-index:40}
+.btn{position:absolute;height:56px;border-radius:999px;border:0;font:600 16px/20px "Plus Jakarta Sans";display:flex;align-items:center;justify-content:center;padding:0 28px;cursor:pointer}
+.btn-action{background:var(--bg-action);color:#fff}
+.btn-yellow{background:var(--block-yellow);color:var(--text-primary)}
+.btn-sec .bi{position:absolute;left:22px;top:16px}
+.btn-sec{background:#fff;color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--text-primary)}
+.icon-btn{position:absolute;background:none;border:0;cursor:pointer;display:grid;place-items:center}
+/* view lifecycle: content fades up in sequence on enter, lifts away on leave */
+.view{position:absolute;inset:0;visibility:hidden;z-index:0}  /* each screen is its own layer context, so a leaving screen never paints over the next one */
+.view.active{visibility:visible}
+.view [data-in]{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease),transform .65s var(--ease);transition-delay:calc(var(--d,0) * 50ms + 140ms)}
+.view.shown [data-in]{opacity:1;transform:none}
+.view.leaving [data-in]{opacity:0;transform:translateY(-10px);transition-duration:.24s;transition-delay:0s}
+
+/* ---------- 01 Welcome: cylinder carousel ---------- */
+.stage{position:absolute;left:0;top:104px;width:402px;height:344px;perspective:900px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.drum{position:absolute;inset:0;transform-style:preserve-3d}
+.card{position:absolute;left:65.5px;top:0;width:271px;height:344px;border-radius:36px;overflow:hidden;backface-visibility:hidden;will-change:transform,filter;box-shadow:0 18px 36px -20px rgba(26,26,26,.35)}
+.card .photo{position:absolute;inset:0;background-size:cover;background-position:center}
+.card .shade{position:absolute;inset:0;background:#fff;opacity:0}
+.card .rim{position:absolute;inset:0;border-radius:36px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+.view.leaving .stage{transition:opacity .35s var(--ease),transform .5s var(--ease);opacity:0;transform:scale(.94) translateY(-12px)}
+.copy{position:absolute;left:24px;top:500px;width:354px}
+.copy .logo{display:block;width:120px;height:36px}
+.copy .headline{margin-top:12px}
+.copy .body{margin-top:12px;width:340px}
+
+/* ---------- 02 Log in ---------- */
+.field{position:absolute;width:354px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--border-default)}
+.field .row{height:56px;padding:9px 16px;position:relative}
+.field .row.focus{box-shadow:inset 0 0 0 2px var(--text-primary);border-radius:0 0 12px 12px}
+.field .lbl{font-size:12px;line-height:16px;color:var(--text-secondary)}
+.field .val{font-size:16px;line-height:22px}
+.caret{display:inline-block;width:1.5px;height:18px;background:var(--text-primary);vertical-align:-3px;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.divider{position:absolute;width:354px;display:flex;align-items:center;gap:12px;color:var(--text-tertiary)}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border-subtle)}
+
+/* ---------- 03 Pick interests ---------- */
+.progress{position:absolute;left:72px;top:84px;width:258px;height:4px;display:flex;gap:4px}
+.progress i{flex:1;border-radius:2px;background:var(--border-subtle);overflow:hidden;position:relative}
+.progress i b{position:absolute;inset:0;background:var(--text-primary);transform-origin:left;transform:scaleX(0);transition:transform .8s var(--ease) .25s}
+.view.shown .progress i.on b{transform:scaleX(1)}
+.progress i.done b{transform:scaleX(1);transition:none}
+.tile{position:absolute;width:110px;height:110px;border-radius:20px;background-size:cover;background-position:center;cursor:pointer;transition:box-shadow .25s var(--ease)}
+.tile.sel{box-shadow:inset 0 0 0 2.5px var(--text-primary)}
+.view [data-in].tile{transform:scale(.86);transition:opacity .4s var(--ease),transform .55s var(--spring),box-shadow .25s var(--ease);transition-delay:calc(var(--d,0) * 45ms + 160ms)}
+.view.shown [data-in].tile{transform:none}
+.tile.pop{animation:pop .45s var(--spring)}
+@keyframes pop{0%{scale:.92}60%{scale:1.03}100%{scale:1}}
+.check{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--text-primary);display:grid;place-items:center;transition:transform .35s var(--spring),opacity .2s;pointer-events:none}
+.check.off{transform:scale(0);opacity:0}
+.view:not(.shown) .check{transform:scale(0);opacity:0}
+.view.shown .check.intro{transition-delay:calc(var(--d,0) * 45ms + 440ms)}
+.view.leaving .check{opacity:0;transition:opacity .15s}
+.lbl-tile{position:absolute;width:110px;text-align:center}
+
+/* Pick interests: scrollable content under a pinned top bar + footer; "More" expands in place */
+.scroller{position:absolute;z-index:1;left:0;top:0;width:402px;height:758px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scroller::-webkit-scrollbar{display:none}
+.scroll-inner{position:relative;width:402px;height:758px;transition:height .01s}
+.scroll-inner.open{height:1000px}
+.topband{position:absolute;left:0;top:0;width:402px;height:106px;background:linear-gradient(#fff 88%,rgba(255,255,255,0));z-index:3;pointer-events:none}
+.xt{opacity:0;transform:scale(.86) translateY(10px);pointer-events:none;transition:opacity .35s var(--ease),transform .55s var(--spring),box-shadow .25s var(--ease);transition-delay:0s}
+.open .xt{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(var(--xd,0) * 60ms + 230ms)}
+.moretile{transition:opacity .25s var(--ease),transform .35s var(--ease)}
+.open .moretile{transition-duration:.14s,.2s;transition-delay:0s}
+.open .moretile{opacity:0 !important;transform:scale(.8) !important;pointer-events:none}
+.lbl-tile{white-space:nowrap}
+.showless{position:absolute;left:0;width:402px;text-align:center;background:none;border:0;font:600 14px/20px "Plus Jakarta Sans";color:var(--text-primary);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.footer{position:absolute;left:0;top:758px;width:402px;height:116px;background:#fff;box-shadow:inset 0 1px 0 var(--border-subtle)}
+
+/* ---------- 04 Your area ---------- */
+.map{position:absolute;left:24px;top:226px;width:354px;height:300px;border-radius:20px;background:var(--tint-green);overflow:hidden}
+.map > *{position:absolute}
+.ring{position:absolute;left:91px;top:266px;width:220px;height:220px;overflow:visible}
+.view.shown .ring .fillc{animation:breathe 2.8s ease-in-out infinite}
+.view.shown .ring .dash{animation:spin 26s linear infinite}
+@keyframes breathe{0%,100%{transform:scale(.95)}50%{transform:scale(1.04)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pin{position:absolute;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(26,26,26,.18);opacity:0}
+.view.landed .pin{opacity:var(--o,1)}
+.home{position:absolute;left:177px;top:352px;width:48px;height:48px;border-radius:50%;background:var(--bg-action);display:grid;place-items:center;box-shadow:0 4px 14px rgba(26,26,26,.25)}
+.chip-float{position:absolute;left:103px;top:488px;width:195px;height:29px;border-radius:999px;background:#fff;box-shadow:0 2px 8px rgba(26,26,26,.12);display:grid;place-items:center}
+.box{position:absolute;left:24px;top:546px;width:354px;height:68px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--border-default);padding:13px 17px}
+
+/* ---------- 04 Welcome splash ---------- */
+.view[data-view="splash"]{opacity:0;transition:opacity .55s cubic-bezier(.45,0,.25,1)}
+.view[data-view="splash"].shown{opacity:1}
+.splash-bg{position:absolute;inset:-2%;background:url(../splash/bg.jpg) center/cover;transform:scale(1.16) translateY(10px)}
+.view.shown .splash-bg{animation:push 3.4s cubic-bezier(.25,.6,.35,1) forwards}
+@keyframes push{from{transform:scale(1.16) translateY(10px)}to{transform:scale(1.02) translateY(-6px)}}
+.splash-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.30) 38%,rgba(0,0,0,.05) 62%,rgba(0,0,0,.35) 100%)}
+#splashLottie{position:absolute;left:0;top:0;width:402px;height:874px}
+body.dark-status .statusbar{background:none;color:#fff}
+body.dark-status .statusbar svg *{fill:#fff;stroke:#fff}
+body.dark-status .homebar{background:#fff}
+body.home-status .statusbar{background:none}
+.statusbar,.homebar{transition:color .3s,background .3s}
+
+/* ---------- 05 Home · R4 stacked header ---------- */
+@property --h1{syntax:'<color>';inherits:true;initial-value:#fdb9df}
+@property --h2{syntax:'<color>';inherits:true;initial-value:#fed1ea}
+@property --h3{syntax:'<color>';inherits:true;initial-value:#fff0f8}
+.view[data-view="home"]{opacity:0;transition:opacity .6s cubic-bezier(.45,0,.25,1)}
+.view[data-view="home"].shown{opacity:1}
+.hdr{position:absolute;left:0;top:0;width:402px;height:394px;background:linear-gradient(180deg,var(--h1) 0%,var(--h2) 39%,var(--h3) 86%,#fff 100%);transition:--h1 .55s var(--ease),--h2 .55s var(--ease),--h3 .55s var(--ease)}
+.hdr > *{position:absolute}
+.h-logo{left:16px;top:64px;width:74px;height:22px}
+.h-loc{left:16px;top:90px;display:flex;align-items:center;gap:4px;font:700 14px/20px "Plus Jakarta Sans"}
+.h-signin{left:308px;top:70px;width:78px;height:36px;border:0;border-radius:999px;background:#1a1a1a;color:#fff;font:600 14px/17px "Plus Jakarta Sans"}
+.h-search{left:16px;top:128px;width:370px;height:60px;border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font:700 14px/20px "Plus Jakarta Sans";box-shadow:0 2px 6px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.10)}
+.h-pill{top:204px;height:42px;border-radius:999px;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);display:flex;align-items:center;gap:6px;padding-left:9px;font:500 14px/20px "Plus Jakarta Sans";white-space:nowrap}
+.h-pill img{width:28px;height:28px}
+.h-pill.sel{background:rgba(255,255,255,.97);font-weight:700;box-shadow:inset 0 0 0 1px #fff,inset 0 2px 0 #fff,inset 0 -2px 4px rgba(0,0,0,.06),0 1px 1px rgba(0,0,0,.07),0 6px 14px rgba(0,0,0,.12)}
+.h-ind{left:10px;top:262px;width:72px;height:60px;border-radius:16px;background:rgba(0,0,0,.08);box-shadow:inset 0 2px 4px rgba(0,0,0,.22),inset 0 1px 1px rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.8);transition:left .55s cubic-bezier(.34,1.32,.64,1)}
+.htab{top:262px;width:72px;height:60px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:5px;font:500 12px/17px "Plus Jakarta Sans";color:#1a1a1a}
+.htab.on{font-weight:700}
+.htab .hico{transition:transform .35s var(--spring)}
+.htab.bump .hico{animation:ibump .45s var(--spring)}
+@keyframes ibump{0%{transform:scale(1)}40%{transform:scale(1.18) translateY(-1px)}100%{transform:scale(1)}}
+.feed{position:absolute;left:0;top:342px;width:402px;height:449px;overflow:hidden;z-index:2}
+.feed-img{position:absolute;inset:0;background:url(../home/home@2x.jpg) 0 -342px/402px 1488px no-repeat;transition:opacity .25s var(--ease),transform .45s var(--ease)}
+.feed.swap .feed-img{opacity:0;transform:translateY(14px);transition-duration:.16s,.16s}
+.view[data-view="home"] .hdr > *{opacity:0;transform:translateY(-8px);transition:opacity .4s var(--ease),transform .5s var(--ease),left .55s cubic-bezier(.34,1.32,.64,1)}
+.view[data-view="home"].shown .hdr > *{opacity:1;transform:none}
+.view[data-view="home"] .feed-img{opacity:0;transform:translateY(20px)}
+.view[data-view="home"].shown .feed{animation:none}
+.view[data-view="home"].shown .feed:not(.swap) .feed-img{opacity:1;transform:none;transition-delay:.12s}
+.view[data-view="home"].shown .feed.entered:not(.swap) .feed-img{transition-delay:0s;transition-duration:.3s,.4s}
+.home-tabbar{position:absolute;left:0;top:791px;width:402px;height:83px;z-index:3;background:url(../home/home@2x.jpg) 0 -1405px/402px 1488px no-repeat;transform:translateY(100%);transition:transform .55s var(--ease) .2s;box-shadow:0 -1px 0 rgba(26,26,26,.06)}
+.view.shown .home-tabbar{transform:none}
+.view[data-view="splash"].leaving{opacity:0;transform:scale(1.03);transition:opacity .6s cubic-bezier(.45,0,.25,1),transform .7s cubic-bezier(.45,0,.25,1)}
+/* tile → pin flight layer */
+#fly{position:absolute;inset:0;z-index:30;pointer-events:none}
+#fly div{position:absolute;background-size:cover;background-position:center}
+</style>
+</head>
+<body>
+<div class="screen" id="app">
+<svg width="0" height="0" style="position:absolute"><defs id="filters"></defs></svg>
+
+  <!-- 01 WELCOME -->
+  <section class="view" data-view="welcome">
+    <div class="stage" id="stage"><div class="drum" id="drum"></div></div>
+    <div class="copy">
+      <img class="logo" data-in style="--d:0" src="../carousel/vingo-logo.svg" alt="Vingo">
+      <div class="headline t-xl" data-in style="--d:1">Pre-owned. Re-verified.<br>At your door tomorrow.</div>
+      <p class="body t-bm sec" data-in style="--d:2">Bid, buy or sell phones, watches, cameras and more with people near you. Vingo checks every item before it ships.</p>
+    </div>
+    <button class="btn btn-yellow" data-in style="--d:3;left:24px;top:712px;width:354px" data-go="login">Continue with phone</button>
+    <div class="abs t-bss u" data-in style="--d:4;left:24px;top:790px;width:354px;text-align:center">Browse first</div>
+  </section>
+
+  <!-- 02 LOG IN -->
+  <section class="view" data-view="login">
+    <div class="abs" style="left:0;top:62px;width:402px;height:56px;box-shadow:inset 0 -1px 0 var(--border-subtle)">
+      <button class="icon-btn" style="left:20px;top:14px;width:28px;height:28px" data-back aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="t-bms" style="position:absolute;left:0;right:0;top:16px;text-align:center;font-size:16px;line-height:24px">Log in or sign up</div>
+    </div>
+    <div class="abs t-xl" data-in style="--d:0;left:24px;top:144px">Welcome to Vingo</div>
+    <div class="field" data-in style="--d:1;left:24px;top:192px">
+      <div class="row"><div class="lbl">Country / region</div><div class="val">India (+91)</div>
+        <svg style="position:absolute;right:16px;top:20px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="row focus"><div class="lbl">Phone number</div><div class="val"><span id="typed"></span><span class="caret"></span></div></div>
+    </div>
+    <div class="abs t-cap sec" data-in style="--d:1;left:24px;top:322px">We'll text you a code to confirm it's you.</div>
+    <button class="btn btn-yellow" data-in style="--d:2;left:24px;top:359px;width:354px" data-go="interests">Continue</button>
+    <div class="divider t-cap" data-in style="--d:3;left:24px;top:431px">or</div>
+    <button class="btn btn-sec" data-in style="--d:4;left:24px;top:463px;width:354px"><svg class="bi" width="24" height="24" viewBox="0 0 24 24"><path fill="#1A1A1A" d="M16.37 12.62c-.02-2.23 1.82-3.3 1.9-3.35-1.04-1.52-2.65-1.72-3.22-1.75-1.37-.14-2.68.81-3.37.81-.7 0-1.77-.79-2.91-.77-1.5.02-2.88.87-3.65 2.21-1.56 2.7-.4 6.7 1.12 8.89.74 1.07 1.62 2.27 2.78 2.23 1.12-.04 1.54-.72 2.89-.72 1.35 0 1.73.72 2.91.7 1.2-.02 1.96-1.09 2.7-2.16.85-1.24 1.2-2.44 1.22-2.5-.03-.01-2.34-.9-2.37-3.59zM14.15 6.07c.62-.75 1.03-1.78.92-2.82-.89.04-1.96.59-2.6 1.34-.57.66-1.07 1.71-.94 2.73.99.08 2-.5 2.62-1.25z"/></svg>Continue with Apple</button>
+    <button class="btn btn-sec" data-in style="--d:5;left:24px;top:527px;width:354px"><svg class="bi" width="24" height="24" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+    <button class="btn btn-sec" data-in style="--d:6;left:24px;top:591px;width:354px"><svg class="bi" width="24" height="24" viewBox="0 0 48 48"><path fill="#4CAF50" d="M45 16.2l-5 2.75-5 4.75V40h7c1.657 0 3-1.343 3-3V16.2z"/><path fill="#1E88E5" d="M3 16.2l3.614 1.71L13 23.7V40H6c-1.657 0-3-1.343-3-3V16.2z"/><path fill="#E53935" d="M35 11.2L24 19.45 13 11.2 12 17l1 6.7 11 8.25 11-8.25 1-6.7z"/><path fill="#C62828" d="M3 12.298V16.2l10 7.5V11.2L9.876 8.859C9.132 8.301 8.228 8 7.298 8 4.924 8 3 9.924 3 12.298z"/><path fill="#FBC02D" d="M45 12.298V16.2l-10 7.5V11.2l3.124-2.341C38.868 8.301 39.772 8 40.702 8 43.076 8 45 9.924 45 12.298z"/></svg>Continue with email</button>
+    <p class="abs t-cap sec" data-in style="--d:7;left:24px;top:671px;width:354px">By continuing, you agree to Vingo's Terms of Service and Buyer &amp; Seller Policy, and acknowledge the Privacy Policy.</p>
+  </section>
+
+  <!-- 03 PICK INTERESTS -->
+  <section class="view" data-view="interests">
+    <div class="scroller" id="iscroll"><div class="scroll-inner" id="iinner">
+      <div class="abs t-xl" data-in style="--d:0;left:24px;top:120px">Pick what you're into</div>
+      <p class="abs t-bm sec" data-in style="--d:1;left:24px;top:160px;width:354px">We'll put these first on Explore. Choose 3 or more.</p>
+      <div id="grid"></div>
+    </div></div>
+    <div class="topband"></div>
+    <button class="icon-btn" style="left:20px;top:70px;width:30px;height:30px;z-index:4" data-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="progress" style="z-index:4"><i class="on"><b></b></i></div>
+    <div class="abs t-bss u" style="left:348px;top:73px;z-index:4">Skip</div>
+    <div class="footer" style="z-index:4">
+      <div class="abs t-bms" style="left:24px;top:22px" id="count">4 picked</div>
+      <button class="btn btn-yellow" style="right:24px;top:4px" data-go="splash">Continue</button>
+    </div>
+  </section>
+
+  <!-- 04 WELCOME SPLASH (Lottie overlay on background video) -->
+  <section class="view" data-view="splash">
+    <div class="splash-bg"></div>
+    <div class="splash-scrim"></div>
+    <div id="splashLottie"></div>
+  </section>
+
+  <!-- 05 HOME · R4 stacked header (Figma: Home page › R4 · B1 / B2) -->
+  <section class="view" data-view="home">
+    <div class="hdr" id="hdr">
+      <img class="h-logo" src="../carousel/vingo-logo.svg" alt="Vingo">
+      <div class="h-loc"><svg width="16" height="16" viewBox="0 0 16 16" fill="#1A1A1A"><path d="M8 14.6668C8 14.6668 13 10.4001 13 6.4668C13 5.14071 12.4732 3.86894 11.5355 2.93126C10.5979 1.99358 9.32608 1.4668 8 1.4668C6.67392 1.4668 5.40215 1.99358 4.46447 2.93126C3.52678 3.86894 3 5.14071 3 6.4668C3 10.4001 8 14.6668 8 14.6668ZM8 8.4668C8.51275 8.4668 9.0045 8.26311 9.36707 7.90054C9.72964 7.53797 9.93333 7.04622 9.93333 6.53346C9.93333 6.02071 9.72964 5.52896 9.36707 5.16639C9.0045 4.80382 8.51275 4.60013 8 4.60013C7.48725 4.60013 6.9955 4.80382 6.63293 5.16639C6.27036 5.52896 6.06667 6.02071 6.06667 6.53346C6.06667 7.04622 6.27036 7.53797 6.63293 7.90054C6.9955 8.26311 7.48725 8.4668 8 8.4668Z" fill-rule="evenodd" clip-rule="evenodd"/></svg><span>Indiranagar, 560038</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#1A1A1A"/></svg></div>
+      <button class="h-signin">Sign in</button>
+      <div class="h-search"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1A1A1A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 9.16683C15 12.3885 12.3884 15.0002 9.16671 15.0002C5.94505 15.0002 3.33337 12.3885 3.33337 9.16683C3.33337 5.94517 5.94505 3.3335 9.16671 3.3335C12.3884 3.3335 15 5.94517 15 9.16683Z"/><path d="M16.6666 16.6665L13.6666 13.6665"/></svg><span>Search for iPhones</span></div>
+      <div class="h-pill sel" style="left:16px;width:126px"><img src="../home/icons/deals.png" alt=""><span>Top Deals</span></div>
+      <div class="h-pill" style="left:152px;width:159px"><img src="../home/icons/freebie.png" alt=""><span>Freebie Fridays</span></div>
+      <div class="h-pill" style="left:321px;width:115px"><img src="../home/icons/bids.png" alt=""><span>Top Bids</span></div>
+      <div class="h-ind" id="hind"></div>
+      <button class="htab on" data-tab="foryou" style="left:10px"><svg class="hico" width="22" height="22" viewBox="0 0 22 22" fill="#1A1A1A"><path d="M7.33334 6.4165V5.95817C7.33334 4.98571 7.71965 4.05308 8.40728 3.36545C9.09491 2.67781 10.0275 2.2915 11 2.2915C11.9725 2.2915 12.9051 2.67781 13.5927 3.36545C14.2804 4.05308 14.6667 4.98571 14.6667 5.95817V6.4165H16.6833C16.9143 6.41576 17.137 6.50221 17.3069 6.65856C17.4769 6.81491 17.5815 7.02965 17.6 7.25984L18.5625 18.7182C18.5725 18.9048 18.5443 19.0915 18.4797 19.2669C18.415 19.4423 18.3153 19.6027 18.1866 19.7382C18.058 19.8738 17.903 19.9816 17.7312 20.0553C17.5594 20.1289 17.3744 20.1668 17.1875 20.1665H4.8125C4.6256 20.1668 4.4406 20.1289 4.26881 20.0553C4.09702 19.9816 3.94205 19.8738 3.81336 19.7382C3.68467 19.6027 3.58497 19.4423 3.52035 19.2669C3.45572 19.0915 3.42754 18.9048 3.4375 18.7182L4.4 7.25984C4.41848 7.02965 4.52315 6.81491 4.6931 6.65856C4.86305 6.50221 5.08574 6.41576 5.31667 6.4165H7.33334ZM8.8 6.4165H13.2V5.95817C13.2 5.37469 12.9682 4.81512 12.5556 4.40254C12.1431 3.98996 11.5835 3.75817 11 3.75817C10.4165 3.75817 9.85695 3.98996 9.44437 4.40254C9.03179 4.81512 8.8 5.37469 8.8 5.95817V6.4165ZM7.88334 10.1748C7.75987 10.1215 7.6241 10.1031 7.4909 10.1217C7.35769 10.1404 7.23217 10.1953 7.12807 10.2804C7.02397 10.3656 6.9453 10.4778 6.90067 10.6047C6.85604 10.7315 6.84716 10.8682 6.875 10.9998C7.07543 11.9453 7.59455 12.7932 8.34548 13.4016C9.0964 14.0101 10.0335 14.3421 11 14.3421C11.9665 14.3421 12.9036 14.0101 13.6545 13.4016C14.4055 12.7932 14.9246 11.9453 15.125 10.9998C15.1615 10.8053 15.1192 10.6043 15.0074 10.441C14.8957 10.2777 14.7237 10.1655 14.5292 10.129C14.3347 10.0925 14.1337 10.1348 13.9704 10.2466C13.807 10.3583 13.6948 10.5303 13.6583 10.7248C13.503 11.3113 13.1581 11.83 12.6772 12.2C12.1964 12.5701 11.6067 12.7707 11 12.7707C10.3933 12.7707 9.80359 12.5701 9.32277 12.2C8.84196 11.83 8.49702 11.3113 8.34167 10.7248C8.31864 10.6016 8.26442 10.4864 8.18418 10.3901C8.10395 10.2938 8.00037 10.2197 7.88334 10.1748Z" fill-rule="evenodd" clip-rule="evenodd"/></svg><span>For You</span></button><button class="htab" data-tab="gaming" style="left:88px"><svg class="hico" width="22" height="22" viewBox="0 0 22 22" fill="#1A1A1A"><path d="M6.59994 5.50005H15.3999C16.0892 5.49694 16.7704 5.64935 17.3926 5.94593C18.0148 6.24251 18.5622 6.67562 18.9938 7.21301C19.4255 7.7504 19.7304 8.37824 19.8859 9.04979C20.0413 9.72134 20.0433 10.4193 19.8916 11.0917L18.8833 15.4C18.7837 15.8599 18.5596 16.2835 18.2355 16.6246C17.9115 16.9657 17.4999 17.2112 17.0457 17.3342C16.5916 17.4572 16.1124 17.453 15.6605 17.322C15.2085 17.1911 14.8013 16.9384 14.4833 16.5917L13.0166 14.6667H8.98327L7.51661 16.5917C7.19857 16.9384 6.79134 17.1911 6.33942 17.322C5.88751 17.453 5.40829 17.4572 4.95415 17.3342C4.50001 17.2112 4.08841 16.9657 3.76434 16.6246C3.44027 16.2835 3.2162 15.8599 3.11661 15.4L2.10827 11.0917C1.95662 10.4193 1.95859 9.72134 2.11402 9.04979C2.26946 8.37824 2.57437 7.7504 3.00605 7.21301C3.43772 6.67562 3.98505 6.24251 4.60729 5.94593C5.22953 5.64935 5.91065 5.49694 6.59994 5.50005ZM6.87494 8.43338C6.68045 8.43338 6.49392 8.51064 6.3564 8.64817C6.21887 8.7857 6.14161 8.97222 6.14161 9.16671V10.0834H5.22494C5.03045 10.0834 4.84392 10.1606 4.7064 10.2982C4.56887 10.4357 4.49161 10.6222 4.49161 10.8167C4.49161 11.0112 4.56887 11.1977 4.7064 11.3353C4.84392 11.4728 5.03045 11.55 5.22494 11.55H6.14161V12.4667C6.14161 12.6612 6.21887 12.8477 6.3564 12.9853C6.49392 13.1228 6.68045 13.2 6.87494 13.2C7.06943 13.2 7.25596 13.1228 7.39349 12.9853C7.53101 12.8477 7.60827 12.6612 7.60827 12.4667V11.55H8.52494C8.71943 11.55 8.90596 11.4728 9.04349 11.3353C9.18101 11.1977 9.25828 11.0112 9.25828 10.8167C9.25828 10.6222 9.18101 10.4357 9.04349 10.2982C8.90596 10.1606 8.71943 10.0834 8.52494 10.0834H7.60827V9.16671C7.60827 8.97222 7.53101 8.7857 7.39349 8.64817C7.25596 8.51064 7.06943 8.43338 6.87494 8.43338ZM15.4916 9.53338C15.4916 9.65978 15.4667 9.78494 15.4183 9.90171C15.37 10.0185 15.2991 10.1246 15.2097 10.214C15.1203 10.3033 15.0142 10.3742 14.8974 10.4226C14.7807 10.471 14.6555 10.4959 14.5291 10.4959C14.4027 10.4959 14.2776 10.471 14.1608 10.4226C14.044 10.3742 13.9379 10.3033 13.8485 10.214C13.7591 10.1246 13.6882 10.0185 13.6399 9.90171C13.5915 9.78494 13.5666 9.65978 13.5666 9.53338C13.5666 9.40698 13.5915 9.28182 13.6399 9.16505C13.6882 9.04827 13.7591 8.94217 13.8485 8.85279C13.9379 8.76341 14.044 8.69252 14.1608 8.64415C14.2776 8.59578 14.4027 8.57088 14.5291 8.57088C14.6555 8.57088 14.7807 8.59578 14.8974 8.64415C15.0142 8.69252 15.1203 8.76341 15.2097 8.85279C15.2991 8.94217 15.37 9.04827 15.4183 9.16505C15.4667 9.28182 15.4916 9.40698 15.4916 9.53338ZM17.2333 11.7334C17.2333 11.9887 17.1319 12.2335 16.9514 12.414C16.7709 12.5945 16.526 12.6959 16.2708 12.6959C16.0155 12.6959 15.7707 12.5945 15.5902 12.414C15.4097 12.2335 15.3083 11.9887 15.3083 11.7334C15.3083 11.4781 15.4097 11.2333 15.5902 11.0528C15.7707 10.8723 16.0155 10.7709 16.2708 10.7709C16.526 10.7709 16.7709 10.8723 16.9514 11.0528C17.1319 11.2333 17.2333 11.4781 17.2333 11.7334Z" fill-rule="evenodd" clip-rule="evenodd"/></svg><span>Gaming</span></button><button class="htab" data-tab="watches" style="left:165px"><svg class="hico" width="22" height="22" viewBox="0 0 22 22" fill="#1A1A1A"><path d="M8.25001 1.8335H13.75L14.3 5.50016H7.70001L8.25001 1.8335ZM7.70001 16.5002H14.3L13.75 20.1668H8.25001L7.70001 16.5002Z"/><path d="M16.9584 10.9998C16.9584 12.5801 16.3306 14.0956 15.2132 15.213C14.0958 16.3304 12.5803 16.9582 11 16.9582C9.41977 16.9582 7.90425 16.3304 6.78684 15.213C5.66944 14.0956 5.04169 12.5801 5.04169 10.9998C5.04169 9.41959 5.66944 7.90406 6.78684 6.78666C7.90425 5.66925 9.41977 5.0415 11 5.0415C12.5803 5.0415 14.0958 5.66925 15.2132 6.78666C16.3306 7.90406 16.9584 9.41959 16.9584 10.9998ZM11.7334 7.88317H10.2667V11.2748L12.4667 13.4748L13.475 12.4665L11.7334 10.7248V7.88317Z" fill-rule="evenodd" clip-rule="evenodd"/></svg><span>Watches</span></button><button class="htab" data-tab="electronics" style="left:243px"><svg class="hico" width="22" height="22" viewBox="0 0 22 22" fill="#1A1A1A"><path d="M5.04169 3.6665H16.9584C17.323 3.6665 17.6728 3.81137 17.9306 4.06923C18.1885 4.32709 18.3334 4.67683 18.3334 5.0415V13.7498H3.66669V5.0415C3.66669 4.67683 3.81155 4.32709 4.06942 4.06923C4.32728 3.81137 4.67701 3.6665 5.04169 3.6665Z"/><path d="M1.375 15.2168H20.625V16.0418C20.625 16.6496 20.3836 17.2325 19.9538 17.6622C19.524 18.092 18.9411 18.3335 18.3333 18.3335H3.66667C3.05888 18.3335 2.47598 18.092 2.04621 17.6622C1.61644 17.2325 1.375 16.6496 1.375 16.0418V15.2168Z"/></svg><span>Electronics</span></button><button class="htab" data-tab="collectibles" style="left:320px"><svg class="hico" width="22" height="22" viewBox="0 0 22 22" fill="#1A1A1A"><path d="M5.04169 7.7915H16.9584C17.323 7.7915 17.6728 7.93637 17.9306 8.19423C18.1885 8.45209 18.3334 8.80183 18.3334 9.1665V16.9582C18.3334 17.3228 18.1885 17.6726 17.9306 17.9304C17.6728 18.1883 17.323 18.3332 16.9584 18.3332H5.04169C4.67701 18.3332 4.32728 18.1883 4.06942 17.9304C3.81155 17.6726 3.66669 17.3228 3.66669 16.9582V9.1665C3.66669 8.80183 3.81155 8.45209 4.06942 8.19423C4.32728 7.93637 4.67701 7.7915 5.04169 7.7915Z"/><path d="M6.41668 4.5835H9.35002C9.54451 4.5835 9.73103 4.66076 9.86856 4.79828C10.0061 4.93581 10.0833 5.12234 10.0833 5.31683V7.0585H5.68335V5.31683C5.68335 5.12234 5.76061 4.93581 5.89814 4.79828C6.03566 4.66076 6.22219 4.5835 6.41668 4.5835ZM12.65 4.5835H15.5834C15.7778 4.5835 15.9644 4.66076 16.1019 4.79828C16.2394 4.93581 16.3167 5.12234 16.3167 5.31683V7.0585H11.9167V5.31683C11.9167 5.12234 11.9939 4.93581 12.1315 4.79828C12.269 4.66076 12.4555 4.5835 12.65 4.5835Z"/></svg><span>Collectibles</span></button>
+    </div>
+    <div class="feed" id="feed"><div class="feed-img"></div></div>
+    <div class="home-tabbar"></div>
+  </section>
+
+  <div id="fly"></div>
+  <div class="statusbar"><span>9:41</span><span class="icons">
+    <svg width="18" height="12" viewBox="0 0 18 12" fill="#1a1a1a"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="#1a1a1a"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.2-1.2A10 10 0 0 0 8 .8 10 10 0 0 0 .8 3.7L2 4.9a8.4 8.4 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2A7 7 0 0 0 8 4.2a7 7 0 0 0-4.8 1.9l1.2 1.2c1-.9 2.2-1.4 3.6-1.4zM8 9.3l-2.1 2.1L8 12l2.1-.6z"/></svg>
+    <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="#1a1a1a" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#1a1a1a"/></svg>
+  </span></div>
+  <div class="homebar"></div>
+</div>
+
+<script src="../prototype/lottie.min.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const clock = {t:0, manual: Q.has('capture')};
+const now = () => clock.manual ? clock.t : performance.now();
+const mod = (a,n) => ((a % n) + n) % n;
+const PHOTO = k => `../carousel/photos/set/${k}.jpg`;          // listing photos (Pick interests)
+const HERO = k => `../carousel/photos/set/${k}.jpg`;      // lifestyle photos (Welcome carousel only)
+
+/* =================== 01 WELCOME — cylinder carousel =================== */
+const PAL = {blue:[49,167,254], purple:[168,117,244], yellow:[255,218,42], pink:[251,139,201], green:[10,206,130], red:[255,76,54]};
+const ITEMS = [{k:'console',c:'blue'},{k:'phone',c:'purple'},{k:'watch',c:'yellow'},{k:'camera',c:'pink'},{k:'laptop',c:'green'},{k:'headphones',c:'red'}];
+// Concave cylinder (viewer inside the drum, as in the reference): neighbours stand as steep walls at the screen edges.
+const N = ITEMS.length, STEP = 68, R = 230;
+const drum = document.getElementById('drum'), stage = document.getElementById('stage'), defs = document.getElementById('filters');
+const cards = ITEMS.map((it, i) => {
+  // per-card directional (horizontal) motion-blur filter
+  defs.insertAdjacentHTML('beforeend', `<filter id="mb${i}" x="-30%" y="-5%" width="160%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0"/></filter>`);
+  const c = document.createElement('div'); c.className = 'card'; c.style.setProperty('--c', PAL[it.c].join(','));
+  c.innerHTML = `<div class="photo" style="background-image:url(${HERO(it.k)})"></div><div class="shade"></div><div class="rim"></div>`;
+  drum.appendChild(c);
+  return {el:c, shade:c.querySelector('.shade'), blur:defs.lastElementChild.firstElementChild};
+});
+let pos = 0, vel = 0, target = 0, dragging = false;
+const K = 90, C = 19;   // critically damped: quick ease-out, long smooth settle, no overshoot
+function renderCarousel(){
+  const speed = Math.abs(vel);
+  cards.forEach(({el, shade, blur}, i) => {
+    let off = i - pos; off -= N * Math.round(off / N);          // wrapped, continuous offset from centre
+    const theta = off * STEP, a = Math.abs(theta);
+    // inside the drum: push out to the axis, turn to face it, come back by R
+    el.style.transform = `translateZ(${R}px) rotateY(${(-theta).toFixed(3)}deg) translateZ(${-R}px)`;
+    el.style.opacity = a > 88 ? 0 : 1;
+    el.style.zIndex = String(100 - Math.round(a));
+    // horizontal motion blur while the drum turns + soft focus on the side walls
+    const bx = Math.min(12, speed * 3.5) + Math.min(1, a / STEP) * 2.2;
+    blur.setAttribute('stdDeviation', `${bx.toFixed(2)} ${(Math.min(1, a / STEP) * 1.2).toFixed(2)}`);
+    el.style.filter = bx > 0.05 ? `url(#mb${i})` : 'none';
+    shade.style.opacity = (Math.min(1, a / STEP) * 0.42).toFixed(3);
+  });
+}
+let lastInteract = -1e9, lastAdvance = 0;
+const AUTO_EVERY = 1300, RESUME_AFTER = 3500;
+function stepCarousel(t, dt){
+  if (!dragging){
+    for (let k = 0; k < 4; k++){ const h = dt/4; vel += (K * (target - pos) - C * vel) * h; pos += vel * h; }
+    const idle = t - lastInteract > RESUME_AFTER;
+    if (current === 'welcome' && idle && t - lastAdvance > AUTO_EVERY && Math.abs(pos - target) < 0.01){ target += 1; lastAdvance = t; }
+    if (!idle) lastAdvance = t;
+  }
+  renderCarousel();
+}
+let startX = 0, startPos = 0, samples = [];
+stage.addEventListener('pointerdown', e => { dragging = true; startX = e.clientX; startPos = pos; vel = 0; samples = [[now(), pos]]; stage.setPointerCapture(e.pointerId); lastInteract = now(); });
+stage.addEventListener('pointermove', e => { if (!dragging) return; const z = parseFloat(document.getElementById('app').dataset.scale || 1);
+  pos = startPos - (e.clientX - startX) / z / 230; samples.push([now(), pos]); if (samples.length > 6) samples.shift(); });
+const release = () => { if (!dragging) return; dragging = false; lastInteract = now();
+  const [t0,p0] = samples[0], [t1,p1] = samples[samples.length-1]; vel = (t1 - t0) > 0 ? (p1 - p0) / ((t1 - t0) / 1000) : 0; target = Math.round(pos + vel * 0.18); };
+stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release);
+
+/* =================== 03 PICK INTERESTS =================== */
+// Positions from Figma C · 03 Pick interests
+const TILES = [
+  {k:'phone',l:'Phones',x:24,y:208,sel:1},{k:'laptop',l:'Laptops',x:146,y:208},{k:'watch',l:'Watches',x:268,y:208,sel:1},
+  {k:'console',l:'Gaming',x:24,y:354},{k:'camera',l:'Cameras',x:146,y:354,sel:1},{k:'headphones',l:'Audio',x:268,y:354,sel:1},
+  {k:'sneakers',l:'Sneakers',x:24,y:500},{k:'guitar',l:'Music',x:146,y:500},
+];
+const grid = document.getElementById('grid');
+TILES.forEach((t,i) => {
+  grid.insertAdjacentHTML('beforeend', `<div class="tile${t.sel?' sel':''}" data-in data-k="${t.k}" style="--d:${i+2};left:${t.x}px;top:${t.y}px;background-image:url(${PHOTO(t.k)})"></div>
+    <div class="check intro${t.sel?'':' off'}" data-check="${t.k}" style="--d:${i+2};left:${t.x+82}px;top:${t.y+6}px;z-index:2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div class="lbl-tile t-bms" data-in style="--d:${i+2};left:${t.x}px;top:${t.y+118}px">${t.l}</div>`);
+});
+grid.insertAdjacentHTML('beforeend', `<div class="tile moretile" data-in data-more style="--d:10;left:268px;top:500px;background:var(--bg-secondary);display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></div>
+  <div class="lbl-tile t-bms moretile" data-in style="--d:10;left:268px;top:618px">More</div>`);
+// "More" reveals the rest of the catalogue (categories from justvingo.com) in place
+const MORE = `../carousel/photos/set`;
+const XTILES = [
+  {k:'collectibles',l:'Collectibles',x:268,y:500},
+  {k:'kids',l:'Kids & Baby',x:24,y:646},{k:'art',l:'Art & Handmade',x:146,y:646},{k:'pets',l:'Pets',x:268,y:646},
+  {k:'tablets',l:'Tablets',x:24,y:792},{k:'morefinds',l:'More finds',x:146,y:792},
+];
+XTILES.forEach((t,i) => {
+  grid.insertAdjacentHTML('beforeend', `<div class="tile xt" data-k="${t.k}" style="--xd:${i};left:${t.x}px;top:${t.y}px;background-image:url(${MORE}/${t.k}.jpg)"></div>
+    <div class="check off" data-check="${t.k}" style="left:${t.x+82}px;top:${t.y+6}px;z-index:2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div class="lbl-tile t-bms xt" style="--xd:${i};left:${t.x}px;top:${t.y+118}px">${t.l}</div>`);
+});
+grid.insertAdjacentHTML('beforeend', `<button class="showless xt" style="--xd:6;top:944px" data-less>Show less</button>`);
+// tiny tween engine (runs on the same clock as everything else, so it records frame-perfectly)
+const tweens = [];
+const easeIO = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2;
+function tweenScroll(el, to, dur, delay=0){ tweens.push({el, to, dur, start: now() + delay, from: null}); }
+function stepTweens(t){ for (let i = tweens.length - 1; i >= 0; i--){ const w = tweens[i]; if (t < w.start) continue; if (w.from === null) w.from = w.el.scrollTop;
+  const u = Math.min(1, (t - w.start) / w.dur); w.el.scrollTop = w.from + (w.to - w.from) * easeIO(u); if (u >= 1) tweens.splice(i, 1); } }
+function setMore(open){
+  document.getElementById('iinner').classList.toggle('open', open);
+  tweenScroll(document.getElementById('iscroll'), open ? 270 : 0, open ? 750 : 600, open ? 260 : 0);
+}
+function syncCount(){ document.getElementById('count').textContent = `${document.querySelectorAll('.tile.sel').length} picked`; }
+
+
+/* =================== 04 WELCOME SPLASH =================== */
+const splashAnim = lottie.loadAnimation({container: document.getElementById('splashLottie'), renderer:'svg', loop:false, autoplay:false, path:'../splash/welcome-splash.json'});
+let splashStart = null;
+function startSplash(){ setTimeout(() => { if (current === 'splash') show('home'); }, 250 + 2800 + 150); splashStart = now() + 250; if (!clock.manual) setTimeout(() => splashAnim.goToAndPlay(0, true), 250); else splashAnim.goToAndStop(0, true); }
+function stepSplash(){ if (clock.manual && splashStart !== null && current === 'splash'){ const f = Math.max(0, (clock.t - splashStart) / 1000 * 60); splashAnim.goToAndStop(Math.min(f, splashAnim.totalFrames - 1), true); } }
+
+
+/* =================== 05 HOME · tab switching =================== */
+// Header tint follows the selected tab (Figma R2 tints): For You pink, Gaming purple, Watches green, Electronics blue, Collectibles yellow
+const TINT = {foryou:['#fdb9df','#fed1ea','#fff0f8'], gaming:['#cbacf8','#dccaf9','#f4eefe'], watches:['#6ce2b4','#9fecce','#dff9ee'], electronics:['#83cafe','#acdbfe','#e8f5ff'], collectibles:['#ffe97f','#fff0a8','#fffbe6']};
+const TABX = {foryou:10, gaming:88, watches:165, electronics:243, collectibles:320};
+function selectTab(k){
+  const hdr = document.getElementById('hdr'), [a,b,c] = TINT[k];
+  hdr.style.setProperty('--h1', a); hdr.style.setProperty('--h2', b); hdr.style.setProperty('--h3', c);
+  document.getElementById('hind').style.left = TABX[k] + 'px';
+  document.querySelectorAll('.htab').forEach(t => { const on = t.dataset.tab === k; t.classList.toggle('on', on); t.classList.remove('bump'); if (on){ void t.offsetWidth; t.classList.add('bump'); } });
+  const feed = document.getElementById('feed'); feed.classList.add('swap'); setTimeout(() => feed.classList.remove('swap'), 150);
+}
+function startHome(){}
+/* =================== preload (no first-show pop-ins) =================== */
+const PRELOAD = ['../splash/bg.jpg','../home/home@2x.jpg','../home/icons/deals.png','../home/icons/freebie.png','../home/icons/bids.png','../carousel/vingo-logo.svg', ...['phone','laptop','watch','console','camera','headphones','sneakers','guitar','collectibles','kids','art','pets','tablets','morefinds'].map(k=>`../carousel/photos/set/${k}.jpg`)];
+window.flowReady = Promise.all([
+  ...PRELOAD.map(src => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); }),
+  new Promise(r => splashAnim.isLoaded ? r() : splashAnim.addEventListener('DOMLoaded', r)),
+  document.fonts.ready,
+]).then(() => (window.__ready = true));
+/* =================== navigation =================== */
+let current = null; const history = [];
+function show(view, {back=false}={}){
+  const prev = current; if (prev === view) return;
+  const leaving = prev && document.querySelector(`.view[data-view="${prev}"]`);
+  if (leaving){ leaving.classList.add('leaving'); setTimeout(() => leaving.classList.remove('active','shown','leaving','landed'), 700); }
+  const next = document.querySelector(`.view[data-view="${view}"]`);
+  next.classList.add('active'); next.classList.remove('leaving','landed');
+  document.body.classList.toggle('dark-status', view === 'splash');
+  document.body.classList.toggle('home-status', view === 'home');
+  if (view === 'home') setTimeout(() => document.getElementById('feed').classList.add('entered'), 900);
+  if (view === 'splash') startSplash();
+  if (view === 'home') startHome();
+  requestAnimationFrame(() => requestAnimationFrame(() => next.classList.add('shown')));
+  if (clock.manual) setTimeout(() => next.classList.add('shown'), 0);
+  if (view === 'login') typePhone();
+  if (view === 'interests'){ document.querySelectorAll('.check').forEach(c => c.classList.add('intro')); setTimeout(() => document.querySelectorAll('.check').forEach(c => c.classList.remove('intro')), 1400); }
+  if (view === 'welcome'){ lastAdvance = now(); }
+  if (!back && prev) history.push(prev);
+  current = view;
+}
+function typePhone(){
+  const el = document.getElementById('typed'), s = '98450 12345'; el.textContent = '';
+  let i = 0; const step = () => { if (current !== 'login') return; el.textContent = s.slice(0, ++i); if (i < s.length) setTimeout(step, 45); };
+  setTimeout(step, 420);
+}
+function press(el){ el.animate([{scale:1},{scale:.96},{scale:1}], {duration:220, easing:'ease-out'}); }
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'); if (go){ press(go); setTimeout(() => show(go.dataset.go), 120); return; }
+  const bk = e.target.closest('[data-back]'); if (bk){ show(history.pop() || 'welcome', {back:true}); return; }
+  const ht = e.target.closest('.htab'); if (ht){ selectTab(ht.dataset.tab); return; }
+  if (e.target.closest('[data-more]')){ setMore(true); return; }
+  if (e.target.closest('[data-less]')){ setMore(false); return; }
+  const tile = e.target.closest('.tile[data-k]'); if (tile){ tile.classList.toggle('sel'); tile.classList.remove('pop'); void tile.offsetWidth; tile.classList.add('pop');
+    document.querySelector(`[data-check="${tile.dataset.k}"]`).classList.toggle('off', !tile.classList.contains('sel')); syncCount(); }
+});
+
+/* =================== clock =================== */
+// In capture mode the clock is driven frame by frame; setTimeout is replaced so timers follow the same clock.
+if (clock.manual){
+  const timers = []; window.setTimeout = (fn, ms=0) => { timers.push({at: clock.t + ms, fn}); return timers.length; };
+  const born = new WeakMap();
+  window.__advance = ms => {
+    clock.t += ms;
+    for (let i = 0; i < timers.length; i++){ if (timers[i] && timers[i].at <= clock.t){ const f = timers[i].fn; timers[i] = null; f(); } }
+    stepCarousel(clock.t, ms / 1000); stepSplash(); stepTweens(clock.t);
+    for (const a of document.getAnimations()){ if (!born.has(a)) born.set(a, clock.t - ms); a.pause(); a.currentTime = clock.t - born.get(a); }
+  };
+} else {
+  let last = performance.now();
+  const loop = t => { stepCarousel(t, Math.min(.033, (t - last) / 1000)); stepTweens(t); last = t; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+const scale = +Q.get('scale') || 1;
+if (scale !== 1){ document.body.style.zoom = scale; document.getElementById('app').dataset.scale = scale; }  // zoom keeps 3D + filters crisp at 2x
+show(Q.get('screen') || 'welcome');
+window.flow = {show, get current(){return current}};
+</script>
+</body>
+</html>
