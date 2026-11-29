@@ -59,7 +59,7 @@ export default function Home() {
       <Animated.View style={{ opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
         {cat !== 0 ? (
           <CategoryResults label={c.label} ids={CAT_IDS[c.key]} onAll={() => swap(() => setCat(0))} />
-        ) : promo === 0 ? <HomeFeed /> : promo === 1 ? <NewFindsFeed /> : <EventsFeed />}
+        ) : promo === 0 ? <NewFindsFeed /> : promo === 1 ? <HomeFeed /> : <EventsFeed />}
       </Animated.View>
     </Screen>
   );

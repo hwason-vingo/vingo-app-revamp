@@ -28,8 +28,8 @@ type Tint = keyof typeof TINTS;
 
 export type Promo = { key: string; label: string; img: ImgKey; motion: 'glow' | 'wobble' | 'tap'; tint: Tint };
 export const PROMOS: Promo[] = [
-  { key: 'freebie', label: 'Freebie Fridays', img: 'promo-freebie', motion: 'glow', tint: 'yellow' },
   { key: 'deals', label: 'Top Deals', img: 'promo-deals', motion: 'wobble', tint: 'pink' },
+  { key: 'freebie', label: 'Freebie Fridays', img: 'promo-freebie', motion: 'glow', tint: 'yellow' },
   { key: 'bids', label: 'Top Bids', img: 'promo-bids', motion: 'tap', tint: 'red' },
 ];
 export const HEADER_CATS: { key: string; label: string; icon: string; tint?: Tint }[] = [
@@ -60,7 +60,7 @@ export function AirbnbHeader({ promo, onPromo, cat, onCat }: { promo: number; on
   const tint = TINTS[HEADER_CATS[cat].tint ?? PROMOS[promo].tint];
   const bg = useTint(tint);
 
-  // Freebie Fridays = compact pills + categories. Top Deals / Top Bids = big-icon tabs, categories fold away.
+  // Top Deals = compact pills + categories. Freebie Fridays / Top Bids = big-icon tabs, categories fold away.
   const expanded = promo !== 0;
   const x = useRef(new Animated.Value(expanded ? 1 : 0)).current;
   useEffect(() => {
@@ -70,6 +70,7 @@ export function AirbnbHeader({ promo, onPromo, cat, onCat }: { promo: number; on
   const win = useWindowDimensions();
   const rowW = Math.min(win.width, 430) - 32;
   const [labelW, setLabelW] = useState<number[]>([]);
+  const [catStyle, setCatStyle] = useState<'small' | 'stacked'>(() => (WEB && typeof window !== 'undefined' && /cats=stacked/.test(window.location.search) ? 'stacked' : 'small'));
   const promoRef = useRef<any>(null);
 
   return (
@@ -79,7 +80,7 @@ export function AirbnbHeader({ promo, onPromo, cat, onCat }: { promo: number; on
       <View style={{ paddingTop: top }}>
         <View style={s.topBar}>
           <View style={{ gap: 6 }}>
-            <VingoLogo width={74} color={INK} />
+            <Pressable onPress={() => setCatStyle((v) => (v === 'small' ? 'stacked' : 'small'))} accessibilityLabel="vingo" hitSlop={6}><VingoLogo width={74} color={INK} /></Pressable>
             <Pressable style={s.loc} hitSlop={6}>
               <Icon name="solid-pin" size={16} color={INK} />
               <Text style={s.locText}>Indiranagar, 560038</Text>
@@ -105,7 +106,7 @@ export function AirbnbHeader({ promo, onPromo, cat, onCat }: { promo: number; on
           ))}
         </View>
 
-        <ScrollView ref={promoRef} horizontal scrollEnabled={!expanded} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 6 }}>
+        <ScrollView ref={promoRef} horizontal scrollEnabled={!expanded} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 22 }} style={{ marginBottom: -16 }}>
           {labelW.length === PROMOS.length
             ? PROMOS.map((p, i) => <PromoItem key={p.key} promo={p} index={i} selected={i === promo} x={x} labelW={labelW[i]} expandedW={rowW / PROMOS.length} onPress={() => onPromo(i)} />)
             : null}
@@ -113,10 +114,16 @@ export function AirbnbHeader({ promo, onPromo, cat, onCat }: { promo: number; on
         <Animated.View pointerEvents="none" style={{ height: 1, marginHorizontal: 0, backgroundColor: 'rgba(0,0,0,0.08)', opacity: x }} />
 
         {/* categories only belong to Freebie Fridays: fold away for Top Deals / Top Bids */}
-        <Animated.View pointerEvents={expanded ? 'none' : 'auto'} style={{ height: x.interpolate({ inputRange: [0, 1], outputRange: [62, 14] }), opacity: x.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0, 0] }), overflow: 'hidden' }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18, gap: 8 }}>
-            {HEADER_CATS.map((c, i) => <CatChip key={c.key} label={c.label} icon={c.icon} selected={i === cat} onPress={() => onCat(i)} />)}
-          </ScrollView>
+        <Animated.View pointerEvents={expanded ? 'none' : 'auto'} style={{ height: x.interpolate({ inputRange: [0, 1], outputRange: [catStyle === 'stacked' ? 98 : 64, 14] }), opacity: x.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0, 0] }), overflow: 'hidden' }}>
+          {catStyle === 'stacked' ? (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 10, paddingTop: 14, paddingBottom: 16 }}>
+              {HEADER_CATS.map((c, i) => <CatTile key={c.key} label={c.label} icon={c.icon} selected={i === cat} onPress={() => onCat(i)} />)}
+            </View>
+          ) : (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 20, gap: 6 }}>
+              {HEADER_CATS.map((c, i) => <CatChip key={c.key} label={c.label} icon={c.icon} selected={i === cat} onPress={() => onCat(i)} />)}
+            </ScrollView>
+          )}
         </Animated.View>
       </View>
     </Animated.View>
@@ -163,7 +170,7 @@ function PromoItem({ promo, index, selected, x, labelW, expandedW, onPress }: { 
     }
     if (selected && !first.current) {
       t.setValue(0);
-      Animated.sequence([Animated.delay(promo.key === 'freebie' ? 0 : 220), Animated.timing(t, { toValue: 1, duration: promo.motion === 'tap' ? 520 : 700, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE })]).start();
+      Animated.sequence([Animated.delay(220), Animated.timing(t, { toValue: 1, duration: promo.motion === 'tap' ? 520 : 700, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE })]).start();
     }
     first.current = false;
   }, [selected]);
@@ -274,9 +281,40 @@ function CatChip({ label, icon, selected, onPress }: { label: string; icon: stri
         style={[s.chip, selected ? [{ backgroundColor: 'rgba(0,0,0,0.09)', borderColor: 'rgba(0,0,0,0.05)' }, debossed()] : null, WEB && ({ transitionProperty: 'background-color, border-color, box-shadow', transitionDuration: '220ms' } as ViewStyle)]}
       >
         <Animated.View style={[{ transformOrigin: CAT_ORIGIN[motion] } as any, { transform: catTransform(motion, t) }]}>
-          <Icon name={icon} size={18} color={INK} />
+          <Icon name={icon} size={14} color={INK} />
         </Animated.View>
         <Text style={[s.chipText, { color: INK }, selected && { fontFamily: F.semibold }]}>{label}</Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+function CatTile({ label, icon, selected, onPress }: { label: string; icon: string; selected: boolean; onPress: () => void }) {
+  const press = useRef(new Animated.Value(1)).current;
+  const t = useRef(new Animated.Value(1)).current;
+  const first = useRef(true);
+  const motion = CAT_MOTION[icon] ?? 'hop';
+  useEffect(() => {
+    if (selected && !first.current) {
+      t.setValue(0);
+      Animated.timing(t, { toValue: 1, duration: motion === 'dance' || motion === 'wobble' ? 720 : 560, easing: Easing.bezier(0.33, 0, 0.2, 1), useNativeDriver: NATIVE }).start();
+    }
+    first.current = false;
+  }, [selected]);
+  return (
+    <Animated.View style={{ transform: [{ scale: press }] }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected }}
+        onPress={onPress}
+        onPressIn={() => Animated.spring(press, { toValue: 0.95, useNativeDriver: NATIVE, speed: 40, bounciness: 0 }).start()}
+        onPressOut={() => Animated.spring(press, { toValue: 1, useNativeDriver: NATIVE, speed: 16, bounciness: 6 }).start()}
+        style={[s.tile, selected ? [{ backgroundColor: 'rgba(0,0,0,0.08)' }, debossed()] : null, WEB && ({ transitionProperty: 'background-color, box-shadow', transitionDuration: '220ms' } as ViewStyle)]}
+      >
+        <Animated.View style={[{ transformOrigin: CAT_ORIGIN[motion] } as any, { transform: catTransform(motion, t) }]}>
+          <Icon name={icon} size={22} color={INK} />
+        </Animated.View>
+        <Text style={[s.tileText, selected && { fontFamily: F.semibold }]}>{label}</Text>
       </Pressable>
     </Animated.View>
   );
@@ -295,6 +333,8 @@ const s = StyleSheet.create({
   pill: { height: 42, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 8, paddingRight: 16 },
   pillText: { fontFamily: F.regular, fontSize: 14, lineHeight: 20, color: INK },
   glow: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,150,30,0.55)', ...(WEB ? ({ filter: 'blur(7px)' } as ViewStyle) : { shadowColor: '#ff9a1e', shadowOpacity: 0.9, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } }) },
-  chip: { height: 36, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(0,0,0,0.08)', backgroundColor: 'rgba(255,255,255,0.88)', flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 10, paddingRight: 14 },
-  chipText: { fontFamily: F.medium, fontSize: 14, lineHeight: 18 },
+  chip: { height: 30, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(0,0,0,0.08)', backgroundColor: 'rgba(255,255,255,0.88)', flexDirection: 'row', alignItems: 'center', gap: 5, paddingLeft: 9, paddingRight: 12 },
+  chipText: { fontFamily: F.medium, fontSize: 12, lineHeight: 16 },
+  tile: { width: 72, paddingTop: 8, paddingBottom: 8, borderRadius: 16, alignItems: 'center', gap: 5 },
+  tileText: { fontFamily: F.medium, fontSize: 12, lineHeight: 16, color: INK },
 });
