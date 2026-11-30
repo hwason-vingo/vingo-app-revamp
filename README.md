@@ -2,6 +2,8 @@
 
 Expo (SDK 58) + Expo Router app built from the Vingo Figma file: onboarding, the new Home page (Home / Events / Picks for you / New finds with category filters), Buy, Bidding and Sell & switch.
 
+Working on this with someone else? Read [COLLABORATING.md](COLLABORATING.md) first.
+
 ## Run it on your phone (fastest)
 
 1. Install **Expo Go** from the App Store or Play Store.
