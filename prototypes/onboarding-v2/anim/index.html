@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vingo onboarding · hero animations</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#fff;overflow:hidden}
+  .screen{position:relative;width:393px;height:852px;overflow:hidden;background:#fff}
+  .ui{position:absolute;inset:0;width:393px;height:852px}
+  .layer{position:absolute;left:0;top:0;width:393px;height:852px;pointer-events:none}
+  .el{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform,opacity}
+  .card{position:absolute;left:0;top:0;border-radius:20px;background:#e5d6fc;display:grid;place-items:center;transform-origin:50% 50%;box-shadow:0 18px 40px -22px rgba(76,33,150,.45)}
+  .card img{width:66%;height:66%;object-fit:contain}
+  .shadow{filter:drop-shadow(0 14px 16px rgba(52,16,118,.32))}
+  .soft{filter:drop-shadow(0 8px 10px rgba(52,16,118,.25))}
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <img class="ui" id="ui" alt="">
+  <div class="layer" id="back"></div>
+  <div class="layer" id="front"></div>
+  <svg class="layer" id="fx" width="393" height="852" viewBox="0 0 393 852"></svg>
+</div>
+<script>
+/* ============================================================================
+   Five onboarding hero animations. Every element is a pure function of time t
+   (seconds), so playback is identical in the browser and frame-exact when recorded.
+   Each intro is ≤ 3s; after that the scene idles (floats / cycles) until Continue.
+   ========================================================================== */
+const Q = new URLSearchParams(location.search);
+const ANIM = +(Q.get('anim') || 1);
+const A = '../art/parts/';
+const $ = id => document.getElementById(id);
+
+// ---------- easing & helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, u) => a + (b - a) * u;
+const eOut = u => 1 - Math.pow(1 - u, 3);
+const eIn = u => u * u * u;
+const eIO = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const eBack = (u, s = 1.7) => { u -= 1; return 1 + (s + 1) * u * u * u + s * u * u; };
+// damped spring 0→1 (overshoot), w = stiffness-ish, z = damping
+const spring = (u, w = 14, z = 4.2) => u <= 0 ? 0 : 1 - Math.exp(-z * u) * Math.cos(w * u);
+const bob = (t, amp, per, ph = 0) => amp * Math.sin((t / per + ph) * Math.PI * 2);
+
+// ---------- element factory ----------
+const SIZES = {};
+function img(layer, src, w, cls = 'el shadow') {
+  const e = new Image(); e.src = A + src; e.className = cls; e.style.width = w + 'px';
+  $(layer).appendChild(e); e._w = w; return e;
+}
+function place(e, x, y, { s = 1, r = 0, o = 1, sx = 1, sy = 1, z } = {}) {
+  const h = e._h ?? (e.naturalHeight / e.naturalWidth * e._w);
+  e._h = h;
+  e.style.transform = `translate(${(x - e._w / 2).toFixed(2)}px,${(y - h / 2).toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${(s * sx).toFixed(4)},${(s * sy).toFixed(4)})`;
+  e.style.opacity = clamp(o).toFixed(3);
+  if (z !== undefined) e.style.zIndex = z;
+}
+const NS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, parent = $('fx')) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; }
+// 4-point sparkle
+function sparkle(color = '#fff') { return svg('path', { d: 'M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z', fill: color }); }
+function setSparkle(n, x, y, s, o, r = 0) { n.setAttribute('transform', `translate(${x} ${y}) rotate(${r}) scale(${Math.max(0, s)})`); n.setAttribute('opacity', clamp(o)); }
+
+/* =========================== 1 · CARD DECK ============================== */
+function anim1() {
+  $('ui').src = '../art/ui/s1.png';
+  // deck of finds — a little bit of everything people sell on Vingo
+  const items = ['card_finds.png', 'prod_ps5.png', 'card_verified.png', 'prod_airpodsmax.png', 'card_delivery.png', 'prod_seiko.png', 'prod_applewatch.png'];
+  const cards = items.map(src => { const c = document.createElement('div'); c.className = 'card'; c.style.width = c.style.height = '300px';
+    const i = new Image(); i.src = A + src; c.appendChild(i); $('back').appendChild(c); return c; });
+  // slots: back-left, front, back-right, hidden (behind front)
+  const SL = { L: { x: 116, y: 232, s: .667, o: 1 }, F: { x: 196, y: 232, s: 1, o: 1 }, R: { x: 277, y: 232, s: .667, o: 1 }, H: { x: 196, y: 232, s: .5, o: 0 } };
+  const order = ['L', 'F', 'R'];                       // card i starts in order[i], the rest hidden
+  const SWITCH0 = 1.15, EVERY = 1.05, DUR = .62;
+  return t => {
+    // number of completed switches and progress of the current one
+    const k = t < SWITCH0 ? 0 : Math.floor((t - SWITCH0) / EVERY) + 1;
+    const local = t < SWITCH0 ? 0 : (t - SWITCH0) - (k - 1) * EVERY;
+    const p = t < SWITCH0 ? 0 : eIO(clamp(local / DUR));
+    const N = cards.length;
+    cards.forEach((c, i) => {
+      // slot index in a rotating ring: front→left(back)→hidden→right→front
+      const ring = ['F', 'L', 'H', 'R'];
+      const slotAt = n => { const base = (i - 1 + N) % N; const pos = (base - n % N + N * 10) % N; return pos === 0 ? 'F' : pos === 1 ? 'R' : pos === N - 1 ? 'L' : 'H'; };
+      const from = SL[slotAt(Math.max(0, k - 1))], to = SL[slotAt(k)];
+      let x = lerp(from.x, to.x, p), y = lerp(from.y, to.y, p), s = lerp(from.s, to.s, p), o = lerp(from.o, to.o, p);
+      // arc + tilt while moving: the card swings out of the deck instead of sliding
+      const moving = k > 0 && p > 0 && p < 1 && from !== to;
+      let rot = 0, lift = 0;
+      if (moving) { const a = Math.sin(p * Math.PI); lift = -18 * a; rot = (to.x < from.x ? -8 : 8) * a; if (from === SL.F) s *= 1 - .06 * a; }
+      // intro: cards fly in from behind the stack (back cards fan out first, front pops last)
+      if (t < SWITCH0) {
+        const slot = slotAt(0);
+        if (slot === 'H') { o = 0; }
+        else {
+          const d = slot === 'F' ? .28 : slot === 'L' ? 0 : .08;
+          const u = seg(t, d, d + .7);
+          const sp = spring(u * 1.25, 11, 4.6);
+          x = lerp(196, to.x, sp); s = lerp(.35, to.s, sp); o = clamp(u * 3) * to.o; y = to.y + (1 - eOut(u)) * 26;
+          rot = (slot === 'L' ? -14 : slot === 'R' ? 14 : 0) * (1 - eOut(u));
+        }
+      }
+      // idle breathing for the front card
+      if (to === SL.F && (!moving)) y += bob(t, 2.2, 2.4);
+      const z = to === SL.F ? (p > .45 || !moving ? 30 : 20) : from === SL.F && p < .45 ? 25 : (to === SL.H ? 1 : 10);
+      c.style.transform = `translate(${x - 150}px,${y + lift - 150}px) rotate(${rot}deg) scale(${s})`;
+      c.style.opacity = o; c.style.zIndex = z;
+      c.style.background = to === SL.F || (from === SL.F && p < .5) ? '#e5d6fc' : '#ede3fd';
+    });
+  };
+}
+
+/* =========================== 2 · BOX BURST ============================== */
+function anim2() {
+  $('ui').src = '../art/ui/s2.png';
+  const glow = svg('circle', { cx: 196, cy: 232, r: 10, fill: '#fff', opacity: 0 });
+  // what flies out — final float spots fill the whole hero, not just the centre
+  const F = [
+    { src: 'box_watch.png', w: 78, x: 62, y: 112, r: -14, d: 0.00 },
+    { src: 'box_phone.png', w: 70, x: 160, y: 96, r: 8, d: 0.06 },
+    { src: 'box_headphones.png', w: 92, x: 266, y: 94, r: 10, d: 0.03 },
+    { src: 'box_camera.png', w: 108, x: 70, y: 214, r: -8, d: 0.10 },
+    { src: 'box_guitar.png', w: 96, x: 334, y: 196, r: 14, d: 0.13 },
+    { src: 'prod_controller.png', w: 66, x: 236, y: 168, r: -10, d: 0.18, small: 1 },
+    { src: 'prod_seiko.png', w: 40, x: 128, y: 168, r: 12, d: 0.20, small: 1 },
+  ];
+  const items = F.map(f => { const e = img('back', f.src, f.w); return { ...f, e }; });
+  const box = img('front', 'box_box.png', 206);                 // box sits in front so items rise out of its mouth
+  const sp = Array.from({ length: 10 }, (_, i) => sparkle(i % 3 ? '#fff' : '#ffe97f'));
+  const BX = 196, BY = 268, MOUTH = 236;
+  return t => {
+    // 0–0.55 box drops in with squash; 0.55–0.95 two quick wobbles; 0.95 burst
+    const drop = spring(seg(t, 0, .7) * 1.1, 13, 5);
+    const land = seg(t, .32, .55), squash = Math.sin(land * Math.PI) * .12;
+    const wob = t > .55 && t < .98 ? Math.sin((t - .55) * 30) * 5 * (1 - seg(t, .55, .98)) : 0;
+    const burst = seg(t, .95, 1.15), pop = Math.sin(burst * Math.PI) * .09;
+    const idle = t > 1.6 ? bob(t, 2, 2.8) : 0;
+    place(box, BX, lerp(560, BY, drop) + idle, { sx: 1 + squash + pop, sy: 1 - squash - pop * .6, r: wob });
+    // burst flash
+    glow.setAttribute('r', 20 + 180 * eOut(burst)); glow.setAttribute('opacity', (1 - burst) * .55 * (burst > 0));
+    items.forEach((f, i) => {
+      const u = seg(t, .98 + f.d, 1.75 + f.d);
+      const sp2 = spring(u * 1.2, 10, 4.4);
+      const x = lerp(BX + (f.x - BX) * .15, f.x, sp2);
+      // arc: rise above the box first, then settle into place
+      const y = lerp(MOUTH, f.y, sp2) - Math.sin(clamp(u * 1.4) * Math.PI) * 26;
+      const s = lerp(.25, 1, clamp(sp2 * 1.05));
+      const spin = lerp(f.r - 70 * (i % 2 ? 1 : -1), f.r, eOut(u));
+      const fl = t > 1.7 ? bob(t, f.small ? 3 : 5, 2.2 + i * .23, i * .17) : 0;
+      const fr = t > 1.7 ? bob(t, 3, 3.1 + i * .3, i * .31) : 0;
+      place(f.e, x, y + fl, { s, r: spin + fr, o: u > 0 ? 1 : 0 });
+    });
+    sp.forEach((n, i) => {
+      const a = i / sp.length * Math.PI * 2 + .3, u = seg(t, 1.0 + i * .02, 1.7 + i * .02);
+      const R = 40 + 150 * eOut(u);
+      const tw = t > 1.8 ? .5 + .5 * Math.sin(t * 4 + i * 1.7) : 1 - u;
+      const px = t > 1.8 ? [40, 352, 210, 120, 300, 30, 360, 250, 150, 330][i] : BX + Math.cos(a) * R;
+      const py = t > 1.8 ? [70, 74, 58, 150, 136, 270, 268, 210, 52, 300][i] : MOUTH + Math.sin(a) * R * .7;
+      setSparkle(n, px, py, (t > 1.8 ? .5 + .5 * tw : (1 - u) * 1.2) * (i % 3 ? .7 : 1), t > 1.8 ? .35 + .65 * tw : (u > 0 ? 1 - u * .3 : 0), t * 40);
+    });
+  };
+}
+
+/* ============================ 3 · SHIELD ================================ */
+function anim3() {
+  $('ui').src = '../art/ui/s3.png';
+  const ring = svg('ellipse', { cx: 196, cy: 282, rx: 10, ry: 4, fill: 'none', stroke: '#fff', 'stroke-width': 2, opacity: 0 });
+  const podium = img('back', 'podium.png', 214, 'el soft');
+  const shield = img('back', 'shield.png', 162);
+  const phone = img('back', 'box_phone.png', 66);
+  const watch = img('back', 'box_watch.png', 70);
+  const mag = img('front', 'magnifier.png', 104);
+  const badge = img('front', 'badge.png', 84);
+  const tick = svg('path', { d: 'M-17 1 L-5 13 L18 -12', fill: 'none', stroke: '#fff', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': 60, 'stroke-dashoffset': 60 });
+  const wave = svg('circle', { cx: 0, cy: 0, r: 10, fill: 'none', stroke: '#fff', 'stroke-width': 3, opacity: 0 });
+  const sp = Array.from({ length: 6 }, (_, i) => sparkle(i % 2 ? '#fff' : '#ffe97f'));
+  const BXc = 280, BYc = 92;
+  return t => {
+    const idle = t > 2.6 ? bob(t, 3, 2.6) : 0;
+    // podium fades up, glow ring pulses
+    const pu = seg(t, 0, .5);
+    place(podium, 196, 282 + (1 - eOut(pu)) * 30, { o: pu, s: lerp(.85, 1, eOut(pu)) });
+    const rp = seg(t, .15, .9);
+    ring.setAttribute('rx', 30 + 110 * eOut(rp)); ring.setAttribute('ry', 10 + 26 * eOut(rp)); ring.setAttribute('opacity', (1 - rp) * .8 * (rp > 0));
+    // shield rises out of the podium with a springy stretch
+    const su = seg(t, .3, 1.15), ss = spring(su * 1.15, 12, 4.5);
+    place(shield, 196, lerp(282, 166, ss) + idle, { sx: lerp(.6, 1, ss), sy: lerp(.2, 1, ss), o: clamp(su * 4) });
+    // phone + watch slide in from the sides and settle on the podium
+    const pu2 = spring(seg(t, .65, 1.35) * 1.1, 11, 4.6), wu = spring(seg(t, .75, 1.45) * 1.1, 11, 4.6);
+    place(phone, lerp(-40, 170, pu2), 200 + idle * .8, { r: lerp(-30, -6, pu2), o: seg(t, .65, .8) });
+    place(watch, lerp(440, 228, wu), 214 + idle * .8, { r: lerp(30, 8, wu), o: seg(t, .75, .9) });
+    // magnifier sweeps across in an arc, scanning, then parks bottom-left
+    const mu = seg(t, 1.0, 1.95);
+    const ang = lerp(Math.PI * 1.1, Math.PI * .25, eIO(mu));
+    const mx = 196 + Math.cos(ang) * 95, my = 192 + Math.sin(ang) * 50;
+    const park = seg(t, 1.95, 2.35);
+    const fx = lerp(mx, 88, eOut(park)), fy = lerp(my, 222, eOut(park));
+    place(mag, fx + (t > 2.5 ? bob(t, 3, 3.2) : 0), fy + (t > 2.5 ? bob(t, 4, 2.4, .3) : 0), { r: lerp(-25, -10, park) + (t > 2.5 ? bob(t, 4, 3) : 0), o: seg(t, 1.0, 1.15) });
+    // badge stamps on: drops big, squashes, settles — then the tick draws itself
+    const bu = seg(t, 1.85, 2.35);
+    const bs = bu <= 0 ? 0 : lerp(1.9, 1, eOut(clamp(bu * 1.6))) - Math.sin(clamp((bu - .55) / .45) * Math.PI) * .12;
+    place(badge, BXc, BYc + idle, { s: bs, r: lerp(-40, 0, eOut(bu)) + (t > 2.6 ? bob(t, 6, 3.4) : 0), o: clamp(bu * 5) });
+    const tu = seg(t, 2.2, 2.6);
+    tick.setAttribute('stroke-dashoffset', 60 * (1 - eOut(tu)));
+    tick.setAttribute('transform', `translate(${BXc} ${BYc + idle}) rotate(${t > 2.6 ? bob(t, 6, 3.4) : 0}) scale(${Math.max(bs, .0001) * .95})`);
+    tick.setAttribute('opacity', tu > 0 ? 1 : 0);
+    const wu2 = seg(t, 2.2, 2.75);
+    wave.setAttribute('transform', `translate(${BXc} ${BYc})`); wave.setAttribute('r', 30 + 70 * eOut(wu2)); wave.setAttribute('opacity', (1 - wu2) * .7 * (wu2 > 0));
+    sp.forEach((n, i) => {
+      const pts = [[60, 80], [336, 168], [120, 60], [350, 260], [40, 200], [250, 52]];
+      const on = seg(t, 2.3 + i * .05, 2.6 + i * .05);
+      const tw = .5 + .5 * Math.sin(t * 4.2 + i * 1.3);
+      setSparkle(n, pts[i][0], pts[i][1], on * (.45 + .45 * tw), on * (.4 + .6 * tw), t * 30);
+    });
+  };
+}
+
+/* ============================== 4 · VAN ================================= */
+function anim4() {
+  $('ui').src = '../art/ui/s4.png';
+  // dotted road that draws itself behind the van and ends at the doorstep
+  const road = svg('path', { d: 'M-30 300 C 60 302, 150 298, 214 284 S 284 260, 306 258', fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-dasharray': '0.1 12', opacity: .75 });
+  const L = road.getTotalLength();
+  const mask = svg('path', { d: road.getAttribute('d'), fill: 'none', stroke: '#a875f4', 'stroke-width': 8 });
+  const house = img('back', 'house.png', 172);
+  const van = img('front', 'van.png', 206);
+  const parcel = img('front', 'parcel.png', 58);
+  const puffs = Array.from({ length: 5 }, () => svg('circle', { r: 6, fill: '#fff', opacity: 0 }));
+  const lines = Array.from({ length: 3 }, () => svg('path', { d: 'M0 0 H26', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 }));
+  const bubble = svg('g', { opacity: 0 });
+  svg('circle', { r: 18, fill: '#fff' }, bubble);
+  const bt = svg('path', { d: 'M-8 0 L-2 6 L9 -6', fill: 'none', stroke: '#7b4ff0', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': 30, 'stroke-dashoffset': 30 }, bubble);
+  const hearts = Array.from({ length: 4 }, (_, i) => sparkle(i % 2 ? '#fff' : '#ffe97f'));
+  const STOP = 118;
+  return t => {
+    // house settles in first
+    const hu = spring(seg(t, 0, .6) * 1.1, 12, 4.8);
+    place(house, 306, 176 + (1 - hu) * 30 + (t > 2.6 ? bob(t, 2, 3) : 0), { s: lerp(.7, 1, hu), o: seg(t, 0, .2) });
+    // van drives in from the left, decelerates, nose-dips on the brake, rocks back
+    const du = seg(t, .15, 1.35);
+    const vx = lerp(-140, STOP, eOut(du));
+    const speed = du < 1 ? 3 * Math.pow(1 - du, 2) : 0;          // derivative of eOut, for effects
+    const brake = seg(t, 1.2, 1.7);
+    const rock = Math.sin(brake * Math.PI * 2) * 4 * (1 - brake);
+    const roadBump = speed > .05 ? Math.abs(Math.sin(t * 22)) * -2.2 * clamp(speed) : 0;
+    const idle = t > 2.4 ? bob(t, 1.2, .9) : 0;
+    place(van, vx, 252 + roadBump + idle, { r: rock * .8 - speed * 1.2 });
+    // road reveals behind the van
+    const reveal = clamp((vx + 120) / 330);
+    mask.setAttribute('stroke-dasharray', `${L} ${L}`); mask.setAttribute('stroke-dashoffset', -L * reveal);
+    // exhaust puffs + speed lines while driving
+    puffs.forEach((p, i) => {
+      const life = ((t * 2.2 + i / puffs.length) % 1);
+      const on = t > .2 && t < 1.5 ? 1 : (t > 2.4 ? .5 : 0);
+      p.setAttribute('cx', vx - 98 - life * 30); p.setAttribute('cy', 284 - life * 14 + (i % 2) * 4);
+      p.setAttribute('r', 3 + life * 7); p.setAttribute('opacity', (1 - life) * .6 * on);
+    });
+    lines.forEach((l, i) => { const o = clamp(speed) * .8; l.setAttribute('transform', `translate(${vx - 130 - i * 14} ${236 + i * 13})`); l.setAttribute('opacity', o); });
+    // parcel hops out of the van and lands on the doorstep with a squash
+    const pu = seg(t, 1.45, 2.15);
+    const px = lerp(vx + 30, 292, eIO(pu)), py = lerp(240, 254, pu) - Math.sin(pu * Math.PI) * 86;
+    const landSq = Math.sin(seg(t, 2.12, 2.35) * Math.PI) * .18;
+    place(parcel, px, py + (t > 2.6 ? bob(t, 1.5, 2.2) : 0), { s: lerp(.55, 1, eOut(pu)), r: lerp(-20, 0, eOut(pu)) + (pu < 1 ? Math.sin(pu * Math.PI) * 30 : 0), sx: 1 + landSq, sy: 1 - landSq, o: pu > 0 ? 1 : 0, z: 5 });
+    // "delivered" check bubble pops above the parcel
+    const bu = spring(seg(t, 2.25, 2.85) * 1.1, 12, 4.6);
+    bubble.setAttribute('transform', `translate(332 ${196 + (t > 2.9 ? bob(t, 3, 2.4) : 0)}) scale(${Math.max(0, bu)})`); bubble.setAttribute('opacity', bu > 0 ? 1 : 0);
+    bt.setAttribute('stroke-dashoffset', 30 * (1 - eOut(seg(t, 2.45, 2.8))));
+    hearts.forEach((h, i) => {
+      const pts = [[276, 222], [352, 168], [372, 238], [292, 180]];
+      const on = seg(t, 2.3 + i * .06, 2.6 + i * .06), tw = .5 + .5 * Math.sin(t * 4 + i * 1.6);
+      setSparkle(h, pts[i][0], pts[i][1], on * (.4 + .4 * tw), on * (.4 + .6 * tw), t * 35);
+    });
+  };
+}
+
+/* =========================== 5 · LOGO ORBIT ============================= */
+function anim5() {
+  $('ui').src = '../art/ui/s5.png';
+  const P = ['prod_iphone.png', 'box_headphones.png', 'prod_controller.png', 'prod_applewatch.png', 'box_camera.png', 'prod_ps5.png', 'box_guitar.png', 'prod_airpodsmax.png'];
+  const W = [70, 84, 84, 78, 96, 70, 74, 80];
+  const items = P.map((src, i) => img('back', src, W[i]));
+  // logo: the official wordmark, letter by letter, in white
+  const logo = svg('g', {});
+  fetch(A + 'vingo-logo.svg').then(r => r.text()).then(s => {
+    const paths = [...s.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
+    logo._letters = paths.map(d => svg('path', { d, fill: '#fff' }, logo));
+  });
+  const CX = 196, CY = 196, RX = 164, RY = 118;
+  return t => {
+    const N = items.length;
+    // products burst out of the centre on a spiral, then keep orbiting slowly in 3D
+    const spin = t * .55;                                   // rad/s orbit
+    items.forEach((e, i) => {
+      const u = seg(t, .1 + i * .06, 1.25 + i * .06), sp = spring(u * 1.15, 9, 4.2);
+      const base = i / N * Math.PI * 2 - Math.PI / 2;
+      const a = base + spin + (1 - eOut(u)) * 2.2;          // spiral in while flying out
+      const depth = Math.sin(a);                             // -1 back … 1 front
+      const x = CX + Math.cos(a) * RX * sp, y = CY + depth * RY * sp - 4;
+      const s = lerp(.15, 1, clamp(sp)) * (.72 + .28 * (depth + 1) / 2);
+      place(e, x, y + bob(t, 3, 2.3, i * .2), { s, r: Math.cos(a) * 10 + bob(t, 4, 3, i * .3), o: u > 0 ? .55 + .45 * (depth + 1) / 2 : 0, z: depth > 0 ? 20 : 2 });
+      e.style.filter = `drop-shadow(0 12px 14px rgba(52,16,118,.3)) blur(${(depth < -.2 ? (-depth - .2) * 1.6 : 0).toFixed(2)}px)`;
+    });
+    // logo letters drop in one by one with a bounce, then breathe
+    if (logo._letters) {
+      const scale = 1.4, w = 120 * scale, x0 = CX - w / 2, y0 = 152;
+      logo._letters.forEach((p, i) => {
+        const u = seg(t, .55 + i * .09, 1.25 + i * .09), sp = spring(u * 1.1, 13, 4.6);
+        const dy = (1 - sp) * -40, s = lerp(.4, 1, clamp(sp));
+        const cx = [12, 29, 48, 77, 106][i];
+        p.setAttribute('transform', `translate(${x0} ${y0 + dy + (t > 2.2 ? bob(t, 1.5, 2.6) : 0)}) scale(${scale}) translate(${cx} 17) scale(${s}) translate(${-cx} -17)`);
+        p.setAttribute('opacity', clamp(u * 4));
+      });
+    }
+    $('fx').style.zIndex = 15;
+  };
+}
+
+/* ============================== runtime ================================= */
+const scenes = { 1: anim1, 2: anim2, 3: anim3, 4: anim4, 5: anim5 };
+const render = scenes[ANIM]();
+// ready when every image has decoded (so the first recorded frame is complete)
+window.__ready = false;
+Promise.all([...document.images].map(i => i.decode().catch(() => {}))).then(() => new Promise(r => setTimeout(r, 120))).then(() => { window.__ready = true; render(0); });
+window.__render = t => render(t);
+if (!Q.has('capture')) { let t0 = null; const loop = ts => { if (window.__ready) { t0 ??= ts; render((ts - t0) / 1000); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+if (Q.get('scale')) document.body.style.zoom = Q.get('scale');
+</script>
+</body>
+</html>
