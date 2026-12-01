@@ -1,6 +1,8 @@
 # Vingo home prototype · iOS app
 
-A small native app that runs the clickable home-screen prototype (13 iterations) on an iPhone.
+A small native app that runs the clickable prototype on an iPhone: the onboarding flow (welcome carousel,
+log in, pick interests, welcome splash) followed by the 13 home-screen iterations. Onboarding plays on
+every launch; "Browse first" skips it, and the iteration list has "Replay onboarding".
 It bundles `VingoPrototype/Prototype/index.html` plus its images, so everything works offline
 (fonts fall back to system fonts without a connection).
 
