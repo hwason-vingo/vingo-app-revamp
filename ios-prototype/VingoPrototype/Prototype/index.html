@@ -118,6 +118,8 @@ img{display:block}
 /* ---------- shared bits ---------- */
 .hrt{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;z-index:2;transition:transform .35s var(--spring)}
 .hrt:active{transform:scale(.85)}
+.hrt .o,.hrt .f{display:flex;align-items:center;justify-content:center;line-height:0}
+.hrt svg{display:block}
 .hrt .f{display:none}
 .hrt.on .o{display:none}.hrt.on .f{display:flex}
 .hrt.pop{animation:hpop .45s var(--spring)}
@@ -528,6 +530,31 @@ img{display:block}
 .meter .lbs span.on{color:var(--ink);font-weight:700}
 .meter .hint{position:absolute;left:132px;top:140px;font:600 11px var(--fo);color:var(--g4);opacity:0;transition:opacity .25s}
 .meter.drag .hint,.meter.set .hint{opacity:1}
+/* Popular this week · carousel meter cards */
+.meter.pw{flex:none;width:264px;height:auto;padding:10px;border-radius:24px;background:#fff;border:1px solid var(--g1);box-shadow:0 6px 16px rgba(0,0,0,.06);overflow:visible;scroll-snap-align:start}
+.meter.pw .ph{position:relative;left:auto;top:auto;width:100%;height:190px;border-radius:18px}
+.meter.pw .rk{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:14px;background:rgba(255,255,255,.94);font:800 12px var(--fb);color:var(--ink)}
+.meter.pw .c{position:static;padding:10px 4px 0}
+.meter.pw .pwt{display:block;font:700 15px var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter.pw .pwp{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.meter.pw .pwp b{font:700 18px var(--fd)}
+.meter.pw .pwp span{font:500 12px var(--fb);color:var(--g6);white-space:nowrap}
+.meter.pw .mtr{position:relative;margin:12px 4px 0;height:30px}
+.meter.pw .trk{position:absolute;left:0;right:0;top:12px;width:auto;height:6px;border-radius:3px}
+.meter.pw .knob{top:0;left:34px;background:var(--ink);color:#fff;border-color:var(--ink);white-space:nowrap;padding:6px 10px;font:800 12px var(--fb)}
+.meter.pw.in .knob{left:clamp(34px,calc(var(--pos) * 100%),calc(100% - 34px))}
+.meter.pw .lbs{position:static;width:auto;margin:6px 4px 2px}
+.meter.pw .lbs span:nth-child(1).on{color:#00A35C}.meter.pw .lbs span:nth-child(2).on{color:#B88A00}.meter.pw .lbs span:nth-child(3).on{color:#FF4C36}
+.meter.pw .lbs span.on{font-weight:800}
+/* Section tabs · icon pills */
+.btn.sm{width:auto}
+.boxes .btn.sm{height:30px}
+.ptabs.ip{gap:8px;padding:6px 20px 10px}
+.ptabs.ip button{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:19px;background:#fff;border:1px solid #E6E6E6;color:var(--ink);font:700 14px var(--fb);box-shadow:none;transition:background .25s var(--out),color .25s var(--out),border-color .25s,transform .2s var(--spring)}
+.ptabs.ip button:active{transform:scale(.94)}
+.ptabs.ip button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:800;box-shadow:0 4px 10px rgba(26,26,26,.18)}
+.ptabs.ip .ld{width:8px;height:8px;margin:0 4px;border-radius:50%;background:#FF4C36;box-shadow:0 0 0 0 rgba(255,76,54,.5);animation:ldp 1.6s infinite}
+@keyframes ldp{0%{box-shadow:0 0 0 0 rgba(255,76,54,.5)}70%{box-shadow:0 0 0 7px rgba(255,76,54,0)}100%{box-shadow:0 0 0 0 rgba(255,76,54,0)}}
 .stry{width:72px;display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
 .stry .rg{position:relative;width:68px;height:68px;flex:none;border-radius:50%;padding:3px;background:conic-gradient(from 0deg,#FB8BC9,#A875F4,#31A7FE,#FB8BC9)}
 .stry .in{width:100%;height:100%;border-radius:50%;background:#fff;padding:3px}
@@ -564,16 +591,16 @@ const P={
  ps5room:{img:'r-ps5room.jpg',t:'Nintendo Switch with box',p:'₹24,000',c:'Like New',a:'Near you',off:14,n:'₹27,999',r:'4.9',bids:22,time:'1h 05m'},
  iphonebox:{img:'r-iphonebox.jpg',t:'Realme 15 Pro',p:'₹27,000',c:'Like New',a:'Near you',off:29,n:'₹37,999',r:'4.9',bids:31,time:'3h 20m'},
  sneakers:{img:'r-sneakers.jpg',t:'Casio G-Shock DW-9052',p:'₹3,500',c:'Good',a:'Near you',off:50,n:'₹6,995',r:'4.7',bids:6,time:'5h 10m'},
- headph:{img:'r-headph.jpg',t:'Mordaunt-Short Avant 906i speakers',p:'₹22,000',c:'Like New',a:'Near you',off:25,n:'₹29,500',r:'4.8',bids:11,time:'58m'},
- laptop:{img:'r-laptop.jpg',t:'Apple MacBook A1990, i7 16 GB',p:'₹38,000',c:'Good',a:'Near you',off:83,n:'₹2,24,900',r:'4.9',bids:17,time:'2h 50m'},
+ headph:{img:'r-headph.jpg',t:'Mordaunt-Short Avant 906i speakers',s:'Avant 906i speakers',p:'₹22,000',c:'Like New',a:'Near you',off:25,n:'₹29,500',r:'4.8',bids:11,time:'58m'},
+ laptop:{img:'r-laptop.jpg',t:'Apple MacBook A1990, i7 16 GB',s:'MacBook A1990, i7',p:'₹38,000',c:'Good',a:'Near you',off:83,n:'₹2,24,900',r:'4.9',bids:17,time:'2h 50m'},
  tab:{img:'r-tab.jpg',t:'Nikon Coolpix 995',p:'₹8,500',c:'Good',a:'Near you',off:61,n:'₹22,000',r:'4.6',bids:8,time:'4h 05m'},
  blackhp:{img:'r-blackhp.jpg',t:'Garmin Venu 2',p:'₹7,500',c:'Like New',a:'Near you',off:83,n:'₹44,990',r:'4.7',bids:13,time:'1h 32m'},
  car:{img:'r-car.jpg',t:'Hot Wheels 1970 Custom',p:'₹499',c:'New',a:'Near you',off:0,n:'',r:'5.0',bids:19,time:'26m'},
  ps5:{img:'r-ps5.jpg',t:'PlayStation 4',p:'₹23,000',c:'Like New',a:'Near you',off:23,n:'₹29,990',r:'4.8',bids:27,time:'12m'},
  iphone:{img:'r-iphone.jpg',t:'Realme 8 Pro',p:'₹6,500',c:'Like New',a:'Near you',off:67,n:'₹19,999',r:'4.6',bids:15,time:'1h 48m'},
  wrist:{img:'r-wrist.jpg',t:'Casio Edifice wristwatch',p:'₹1,199',c:'Like New',a:'Near you',off:83,n:'₹6,995',r:'4.8',bids:7,time:'3h 02m'},
- ipad:{img:'r-ipad.jpg',t:'Apple Watch Ultra, 49 mm',p:'₹30,000',c:'Like New',a:'Near you',off:67,n:'₹89,900',r:'4.7',bids:10,time:'2h 22m'},
- lens:{img:'r-lens.jpg',t:'Osmo Action 360 camera',p:'₹5,000',c:'Good',a:'Near you',off:83,n:'₹29,990',r:'4.7',bids:12,time:'38m'},
+ ipad:{img:'r-ipad.jpg',t:'Apple Watch Ultra, 49 mm',s:'Watch Ultra, 49 mm',p:'₹30,000',c:'Like New',a:'Near you',off:67,n:'₹89,900',r:'4.7',bids:10,time:'2h 22m'},
+ lens:{img:'r-lens.jpg',t:'Osmo Action 360 camera',s:'Osmo Action 360',p:'₹5,000',c:'Good',a:'Near you',off:83,n:'₹29,990',r:'4.7',bids:12,time:'38m'},
  console:{img:'r-console.jpg',t:'PXN racing wheel',p:'₹5,000',c:'Like New',a:'Near you',off:83,n:'₹29,999',r:'4.5',bids:18,time:'1h 10m'},
  ps5x:{img:'r-ps5x.jpg',t:'PS5',p:'₹78,000',c:'Like New',a:'Near you',off:0,n:'',r:'4.9',bids:33,time:'4m'},
  guitar:{img:'r-guitar.jpg',t:'Yamaha FSX80C guitar',p:'₹7,900',c:'Like New',a:'Near you',off:51,n:'₹15,990',r:'4.8',bids:5,time:'6h 40m'},
@@ -588,11 +615,11 @@ const heart=(sz=18)=>`<button class="hrt" aria-label="Save"><span class="o">${ic
 const chk=ic('check',12,'#fff',2.6);
 // ---------- product cards (replicas of the Product cards page) ----------
 function cOv(d,m='a',big){return `<div class="pc ov tap rv ${big?'big':''}"><div class="ph" style="${bg(d.img)}"><div class="scrimB"></div>${m==='a'?`<span class="pl live"><i></i>LIVE · ${cd(d.time)}</span>`:`<span class="pl ver">${chk}Vingo verified</span>`}${heart()}<div class="ovi"><div class="opr"><b>${d.p}</b><span>${m==='a'?d.bids+' bids':newTxt(d)}</span></div><div class="ott">${d.t}</div><div class="chs"><span class="ch cond">${d.c}</span><span class="ch dis">${offTxt(d)}</span></div></div></div></div>`;}
-function cBl(d,m='a'){return `<div class="pc bl tap rv"><div class="ph sqph" style="${bg(d.img)}">${m==='a'?`<span class="pl live bot">${ic('clock',12,'#fff',2)}${cd(d.time)} left · ${d.bids} bids</span>`:`<span class="pl ver bot">${chk}Vingo verified</span>`}${heart()}</div><div class="bli"><div class="r1"><span class="tt">${d.t}</span><span class="rt">★ ${d.r}</span></div><div class="mt">${d.c} · ${d.a}</div><div class="prr"><span class="price">${d.p}</span><span class="gr">${belowTxt(d)}</span></div></div></div>`;}
+function cBl(d,m='a'){return `<div class="pc bl tap rv"><div class="ph sqph" style="${bg(d.img)}">${m==='a'?`<span class="pl live bot">${ic('clock',12,'#fff',2)}${cd(d.time)} left · ${d.bids} bids</span>`:`<span class="pl ver bot">${chk}Vingo verified</span>`}${heart()}</div><div class="bli"><div class="r1"><span class="tt">${d.s||d.t}</span><span class="rt">★ ${d.r}</span></div><div class="mt">${d.c} · ${d.a}</div><div class="prr"><span class="price">${d.p}</span><span class="gr">${belowTxt(d)}</span></div></div></div>`;}
 function cCh(d,m='a'){return `<div class="pc chi tap rv"><div class="ph sqph" style="${bg(d.img)}">${heart()}</div><div class="chs"><span class="ch blue">${d.c}</span><span class="ch yel">★ ${d.r}</span><span class="ch dis">${offTxt(d)}</span></div><div class="tt2">${d.t}</div><div class="prr"><span class="price">${d.p}</span>${m==='a'?`<span class="tmr">${ic('clock',13,'#FF4C36',2)}${cd(d.time)}</span>`:`<span class="lcn">${ic('pin',13,'#5E5E5E')}${d.a}</span>`}</div></div>`;}
 function cSt(d,m='a',white,clk){return `<div class="pc st tap rv ${white?'wb':''}"><div class="ph" style="${bg(d.img)}">${heart(16)}</div><div class="tt2">${d.t}</div><div class="tiles">${m==='a'?`<div class="t1"><small>Current bid</small><b class="bidv">${d.p}</b></div><div class="t2"><small>Ends in</small><b>${cd(d.time,clk||'hm')}</b></div>`:`<div class="t1"><small>Buy now</small><b>${d.p}</b></div><div class="t2 gn"><small>Vs new</small><b>${offTxt(d)}</b></div>`}</div><div class="foot">${m==='a'?`${d.bids} bids · ${newTxt(d)} · ★ ${d.r}`:`${d.c} · ${newTxt(d)} · ★ ${d.r}`}</div></div>`;}
-function cTm(d){return `<div class="pc tm tap rv"><div class="tph"><div class="ph" style="${bg(d.img)}">${heart()}</div><div class="tbar">${ic('clock',14,'#fff',2)}<b>${cd(d.time,'clock')}</b><span>${d.bids} bids</span></div></div><div class="r1" style="margin-top:8px"><span class="tt">${d.t}</span><span class="rt">★ ${d.r}</span></div><div class="mt">${d.c} · ${d.a}</div><div class="prr"><span class="price">${d.p}</span><span style="font:500 12px var(--fb);color:var(--g6)">current bid</span></div></div>`;}
-function cNear(d,km){return `<div class="pc bl tap rv"><div class="ph sqph" style="${bg(d.img)}"><span class="pl bot" style="background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12)">${ic('truck',12)}${km}</span>${heart()}</div><div class="bli"><div class="r1"><span class="tt">${d.t}</span><span class="rt">★ ${d.r}</span></div><div class="mt">${d.c} · ${d.a}</div><div class="prr"><span class="price">${d.p}</span><span class="gr">${belowTxt(d)}</span></div></div></div>`;}
+function cTm(d){return `<div class="pc tm tap rv"><div class="tph"><div class="ph" style="${bg(d.img)}">${heart()}</div><div class="tbar">${ic('clock',14,'#fff',2)}<b>${cd(d.time,'clock')}</b><span>${d.bids} bids</span></div></div><div class="r1" style="margin-top:8px"><span class="tt">${d.s||d.t}</span><span class="rt">★ ${d.r}</span></div><div class="mt">${d.c} · ${d.a}</div><div class="prr"><span class="price">${d.p}</span><span style="font:500 12px var(--fb);color:var(--g6)">current bid</span></div></div>`;}
+function cNear(d,km){return `<div class="pc bl tap rv"><div class="ph sqph" style="${bg(d.img)}"><span class="pl bot" style="background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12)">${ic('truck',12)}${km}</span>${heart()}</div><div class="bli"><div class="r1"><span class="tt">${d.s||d.t}</span><span class="rt">★ ${d.r}</span></div><div class="mt">${d.c} · ${d.a}</div><div class="prr"><span class="price">${d.p}</span><span class="gr">${belowTxt(d)}</span></div></div></div>`;}
 function cRow(d){return `<div class="rowc tap rv"><div class="ph" style="${bg(d.img)}">${heart(14)}</div><div class="rc"><div class="tt2">${d.t}</div><div class="mt">${d.c} · ${d.a} · ★ ${d.r} (${d.bids*3})</div><div class="prr"><span class="price">${d.p}</span>${d.n?`<span class="strike">${d.n}</span><span class="gr2">−${d.off}%</span>`:'<span class="gr2">Collector’s pick</span>'}</div><div class="rpills"><span class="rp r">${ic('clock',12,'#fff',2)}${cd(d.time)} left</span><span class="rp g">${ic('gavel',12)}${d.bids} bids</span></div></div></div>`;}
 const rail=(items,cls='',gap)=>`<div class="rail ${cls}"${gap?` style="gap:${gap}px"`:''}>${items.join('')}</div>`;
 const sp=h=>`<div class="sp" style="--h:${h}px"></div>`;
@@ -729,10 +756,11 @@ ${sp(150)}`});
 // ---- N5 · Boxes & meter ----
 const appt=(d,rim,a)=>`<button class="appt rv"><span class="rim" style="display:block;background:linear-gradient(180deg,${rim},color-mix(in srgb,${rim} 82%,#000))"><div style="${bg(d.img)}"></div></span><span class="av">${a}</span></button>`;
 const meter=(d,pos,g0,g1,kc,kn)=>`<div class="meter rv" data-p="${d.p.replace(/[^0-9]/g,'')}" style="--pos:${pos};background:linear-gradient(90deg,${g0},${g1})"><div class="ph" style="${bg(d.img)}"></div><div class="c"><span style="font:500 12px var(--fb);color:${kc}">Popular this week</span><b style="display:block;font:600 18px var(--fo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.t}</b><span style="font:500 12px var(--fb);color:var(--g6)">${d.p} · ${d.bids} bids</span></div><i class="trk"></i><span class="knob">${kn}</span><div class="lbs"><span>Steal</span><span>Fair</span><span>High</span></div><span class="hint">Drag to set your max bid</span>${heart(14).replace('class="hrt"','class="hrt" style="top:12px;right:12px;width:30px;height:30px"')}</div>`;
+const pw=(d,i,pos)=>`<div class="meter pw rv" data-p="${d.p.replace(/[^0-9]/g,'')}" style="--pos:${pos}"><div class="ph" style="${bg(d.img)}"><span class="rk">${ic('flame',14,'#FF4C36')}#${i} this week</span>${heart()}</div><div class="c"><b class="pwt">${d.t}</b><div class="pwp"><b>${d.p}</b><span>${d.bids} bids${d.n?' · new '+d.n:''}</span></div></div><div class="mtr"><i class="trk"></i><span class="knob" data-pre="Max ">Max</span></div><div class="lbs"><span>Steal</span><span>Fair</span><span>High</span></div></div>`;
 S.push({name:'Boxes & meter',round:2,base:'#cbacf8',nav:'ink',desc:'Collector boxes, fair-price meter cards',build:()=>`
-<div class="ptabs">${['Today','Live','Lists','Sellers','Journal'].map((l,i)=>`<button class="${i===0?'on':''}">${l}</button>`).join('')}</div>
+<div class="ptabs ip">${[['Today','sparkle'],['Live',null],['Lists','grid'],['Sellers','profile'],['Journal','message']].map(([l,n],i)=>`<button class="${i===0?'on':''}">${n?ic(n,16):'<i class="ld"></i>'}${l}</button>`).join('')}</div>
 ${sp(16)}<div class="px rv"><div class="boxes"><div style="display:flex;justify-content:space-between">${appt(P.watch,'#31A7FE','A')}${appt(P.ps5,'#0ACE82','R')}${appt(P.car,'#FB8BC9','M')}${appt(P.headph,'#FFDA2A','K')}</div><div style="display:flex;align-items:center;gap:8px;margin-top:12px"><div style="flex:1"><b style="display:block;font:700 13px var(--fb)">Collector boxes</b><span style="font:500 12px var(--fb);color:var(--g6)">From 4 sellers you follow</span></div><span class="btn sm" style="background:#fff;color:var(--g6);height:30px">•••</span><span class="btn sm tap" style="background:#fff;border:1px solid var(--g1);font:700 12px var(--fb)">See all</span></div></div></div>
-${sp(32)}${sh2('Popular this week','The meter shows if the bid is a steal')}${sp(14)}<div class="px" style="display:flex;flex-direction:column;gap:12px">${meter(P.ps5room,.42,'#FEDCEF','#FFEADB','#952563','₹24k')}${meter(P.watch,.2,'#C1E5FF','#E9F6FF','#004198','₹30k')}${meter(P.iphone,.62,'#FFF4BF','#FFFBEA','#997400','₹6.5k')}</div>
+${sp(32)}${sh2('Popular this week','Drag the meter to set your max bid')}${sp(14)}${rail([pw(P.ps5room,1,.42),pw(P.watch,2,.2),pw(P.iphone,3,.12),pw(P.camera,4,.3),pw(P.laptop,5,.18)],'snap')}
 ${sp(32)}${sh2('Rated 4.9 by buyers',null)}${sp(14)}${rail([cBl(P.laptop),cBl(P.headph,'b'),cBl(P.iphonebox,'b'),cBl(P.wrist)])}
 ${sp(36)}${sh2('From sellers you follow',null)}${sp(14)}${g2([[['ps5','a'],['ipad','b']],[['lens','a'],['blackhp','b']]],([k,m])=>cBl(P[k],m))}
 ${sp(150)}`});
@@ -819,7 +847,7 @@ function wireDeck(el){const deck=el.querySelector('.deck');const dots=document.g
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
   c.querySelectorAll('.acts button').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();const a=b.dataset.a;b.animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:350});if(a==='skip')fly(-1);else if(a==='bid')fly(1);else if(a==='like'){b.innerHTML=ic('heart-filled',20,'#FF4C36');toast('Saved to watchlist');}else toast('Chat with seller');}));});}
 function wireMeter(m){const k=m.querySelector('.knob'),tr=m.querySelector('.trk'),lb=[...m.querySelectorAll('.lbs span')];const fair=+m.dataset.p;let drag=false;
- const set=pos=>{pos=Math.max(0,Math.min(1,pos));m.style.setProperty('--pos',pos);const v=Math.round(fair*(.7+.6*pos)/100)*100;k.textContent='₹'+(v>=1000?(v/1000).toFixed(v%1000?1:0)+'k':v);lb.forEach((s,i)=>s.classList.toggle('on',i===(pos<.34?0:pos<.67?1:2)));return v;};
+ const set=pos=>{pos=Math.max(0,Math.min(1,pos));m.style.setProperty('--pos',pos);const v=Math.round(fair*(.7+.6*pos)/100)*100;k.textContent=(k.dataset.pre||'')+'₹'+(v>=1000?(v/1000).toFixed(v%1000?1:0)+'k':v);lb.forEach((s,i)=>s.classList.toggle('on',i===(pos<.34?0:pos<.67?1:2)));return v;};
  set(parseFloat(getComputedStyle(m).getPropertyValue('--pos'))||.4);
  const at=e=>{const r=tr.getBoundingClientRect();return (e.clientX-r.left)/r.width;};
  k.addEventListener('pointerdown',e=>{e.stopPropagation();drag=true;m.classList.add('drag','in');k.setPointerCapture(e.pointerId);});
