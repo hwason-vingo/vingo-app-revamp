@@ -1,10 +1,10 @@
 # Vingo home prototype · iOS app
 
-A small native app that runs the clickable prototype on an iPhone: the onboarding flow (welcome carousel,
-log in, pick interests, welcome splash) followed by the 13 home-screen iterations. Onboarding plays on
-every launch; "Browse first" skips it, and the iteration list has "Replay onboarding".
-It bundles `VingoPrototype/Prototype/index.html` plus its images, so everything works offline
-(fonts fall back to system fonts without a connection).
+A small native app that runs the clickable prototype on an iPhone: the onboarding flow, then the 13
+home-screen iterations. The onboarding is the motion prototype from the `onboarding-flow-prototype` branch
+(`prototypes/onboarding/flow`), copied into `Prototype/onboarding/` unchanged apart from fitting the screen,
+bundling the splash Lottie inline, and handing over to the home iterations instead of its static Home image.
+It plays on every launch; the iteration list has "Replay onboarding".
 
 This folder is separate from the Expo app. It is not the generated `ios/` folder, and nothing here
 is used by `expo start` or EAS.
