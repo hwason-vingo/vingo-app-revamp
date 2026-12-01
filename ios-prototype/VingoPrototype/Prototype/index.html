@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style></head><body><title>Vingo Home Prototype</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"></head><body><title>Vingo Home Prototype</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -707,6 +707,15 @@ img{display:block}
 @media (max-width:520px){#onbf{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh}}
 .onb-on #sw{opacity:0;pointer-events:none}
 #sheet .replay{display:flex;align-items:center;gap:10px;margin:4px 20px 8px;padding:12px 14px;border-radius:14px;background:#FFF6C7;font:700 14px var(--fb);width:calc(100% - 40px)}
+
+/* ===== device fit: full-bleed, safe areas handled per element ===== */
+.nv-float,.nv-ink,.nv-str,.nv-cmd,.nv-pill{padding-bottom:0}
+.hdr{box-shadow:0 -600px 0 600px var(--tint)}
+.hs-mesh{box-shadow:0 -600px 0 600px color-mix(in srgb,var(--tint) 85%,#fff)}
+@media (max-width:520px){
+ .hdr{padding-top:env(safe-area-inset-top,0px)}
+ #sw{top:calc(env(safe-area-inset-top,0px) + 8px)}
+}
 </style>
 
 <div id="stage"><div id="phone">
@@ -941,7 +950,7 @@ let cur=-1;const built={};
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1600);}
 function build(i){const s=S[i];const el=document.createElement('section');el.className='scr';el.innerHTML=`<div class="scroll">${header(s.base,HS[i])}<div class="feed">${s.build()}</div></div>${NAV[s.nav]()}${s.unlock?`<div class="unlock"><img src="${im('i-sparkle3d.png')}" alt="" style="width:40px;height:40px"><div style="flex:1;min-width:0"><b style="display:block;font:700 13px var(--fb)">₹1,200 away from free delivery</b><span style="font:500 12px var(--fb);color:var(--g6)">on your first Vingo order</span><div class="bar"><i></i></div></div><button class="btn k" style="height:36px">Cart · 1</button></div>`:''}`;root.appendChild(el);built[i]=el;wire(el,s);return el;}
 function show(i){i=(i+S.length)%S.length;if(i===cur)return;const el=built[i]||build(i);if(cur>=0)built[cur].classList.remove('on');el.classList.add('on');cur=i;measure(el);const sc=el.querySelector('.scroll');sc.scrollTop=0;document.getElementById('sw').classList.remove('mini');document.documentElement.style.setProperty('--top',getComputedStyle(el.querySelector('.hdr')).getPropertyValue('--tint').trim()||S[i].base);el.querySelector('.nav')?.classList.remove('hide');document.getElementById('swNum').textContent=i+1;document.getElementById('swName').textContent='Iteration';renderSheet();prepReveal(el);const u=el.querySelector('.unlock');if(u){positionUnlock(el);u.classList.remove('filled');requestAnimationFrame(()=>requestAnimationFrame(()=>u.classList.add('filled')));}try{localStorage.setItem('vingo-iter',i)}catch(e){}}
-function positionUnlock(el){const u=el.querySelector('.unlock');if(u)u.style.bottom='calc(98px + env(safe-area-inset-bottom,0px))';}
+function positionUnlock(el){const u=el.querySelector('.unlock');if(u)u.style.bottom='100px';}
 // header
 function measure(el){const h=el.querySelector('.hdr');if(!h||h.dataset.m)return;const W=el.clientWidth;h.style.setProperty('--ew',((W-32)/3)+'px');h.querySelectorAll('.promo').forEach(p=>{const lw=p.querySelector('.lb').offsetWidth;if(!lw)return;p.style.setProperty('--lw',lw+'px');p.style.setProperty('--cw',(8+28+6+lw+16)+'px');});h.dataset.m=1;}
 function wireHeader(el){const h=el.querySelector('.hdr');const base=h.dataset.base;let promo=0,cat=0;const feed=el.querySelector('.feed');
@@ -970,7 +979,7 @@ function wire(el,s){wireHeader(el);
  if(el.querySelector('.deck'))wireDeck(el);
  if(el.querySelector('#liveCard'))wireLive(el);
  el.querySelectorAll('.meter').forEach(wireMeter);
- const sc=el.querySelector('.scroll');let last=0;sc.addEventListener('scroll',()=>{const y=sc.scrollTop;const nav=el.querySelector('.nav.hideable');const u=el.querySelector('.unlock');if(nav){if(y>last+6&&y>200){nav.classList.add('hide');if(u)u.style.transform='translateY(80px)';}else if(y<last-6){nav.classList.remove('hide');if(u)u.style.transform='';}}last=y;document.getElementById('sw').classList.toggle('mini',y>120);},{passive:true});
+ const sc=el.querySelector('.scroll');let last=0;sc.addEventListener('scroll',()=>{const y=sc.scrollTop;const nav=el.querySelector('.nav.hideable');const u=el.querySelector('.unlock');if(nav){if(y>last+6&&y>200){nav.classList.add('hide');if(u)u.style.transform='translateY(66px)';}else if(y<last-6){nav.classList.remove('hide');if(u)u.style.transform='';}}last=y;document.getElementById('sw').classList.toggle('mini',y>120);},{passive:true});
  el.querySelectorAll('.meter').forEach(m=>m.classList.add('wait'));}
 function wireNav(el){const nav=el.querySelector('.nav');if(!nav)return;const items=[...nav.querySelectorAll('.ni')];const ind=nav.querySelector('.ind');
  const move=n=>{if(ind){const p=n.offsetLeft-6;ind.style.transform=`translateX(${p}px)`;}};
