@@ -716,6 +716,15 @@ img{display:block}
  .hdr{padding-top:env(safe-area-inset-top,0px)}
  #sw{top:calc(env(safe-area-inset-top,0px) + 8px)}
 }
+
+/* ===== Clean photo banners: full-bleed photo, gradient, text ===== */
+.cb{position:relative;flex:none;border-radius:24px;overflow:hidden;color:#fff;background-size:cover;background-position:center;background-color:#222}
+.cb .gr{position:absolute;inset:0}
+.cb .tx{position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px}
+.cb .k{font:600 11px var(--fo);letter-spacing:.88px;text-transform:uppercase}
+.cb h4{margin:0;font:600 24px/28px var(--fd);letter-spacing:-.2px;white-space:pre-line}
+.cb .s{font:500 13px/18px var(--fb);opacity:.85}
+.cb .go2{margin-top:8px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;background:#fff;color:#1A1A1A;font:600 14px var(--fo)}
 </style>
 
 <div id="stage"><div id="phone">
@@ -813,18 +822,28 @@ const BX={
 // ===== Iteration 7 tabs: ticker cards =====
 const TKT=[['Live now','128',[P.ps5room,P.watch,P.ps5],true],['Closing soon','24',[P.camera,P.laptop,P.lens]],['New today','312',[P.iphone,P.ipad,P.tab]],['Under ₹5k','1.2k',[P.sneakers,P.car,P.wrist]]];
 const tkt=()=>`<div class="tkt" role="tablist">${TKT.map(([l,n,ps,live],i)=>`<button class="${i===0?'on':''}"><span class="r1"><span class="th">${ps.map(d=>`<i style="${bg(d.img)}"></i>`).join('')}</span><span class="n">${live?'<i class="ld"></i>':''}${n}</span></span><small>${l}</small></button>`).join('')}</div>`;
+// ===== Clean photo banners =====
+const CB=(img,rgb,kc,k,t,sub,cta,w,h)=>`<div class="cb tap" style="width:${w};height:${h}px;${bg(img)}"><div class="gr" style="background:linear-gradient(0deg,rgba(${rgb},.96) 0%,rgba(${rgb},.78) 38%,rgba(${rgb},.18) 72%,rgba(${rgb},0) 100%)"></div><div class="tx"><span class="k" style="color:${kc}">${k}</span><h4>${t}</h4>${sub?`<span class="s">${sub}</span>`:''}<span class="go2">${cta} ${ic('arrow-right',14)}</span></div></div>`;
+const BX2={
+ days:(w='330px',h=220)=>CB('r-watch.jpg','26,8,51','#CBACF8','Vingo days · till Sunday','Re-verified tech,\nup to 40% below new',null,'Shop the drop',w,h),
+ free:(w='330px',h=220)=>CB('r-ps5x.jpg','3,36,24','#6CE2B4','Freebie Friday · 7 PM','Bid ₹1 on a PS5','No reserve. Highest bid wins.','Set a reminder',w,h),
+ welcome:(w='100%',h=220)=>CB('r-hmt.jpg','28,18,8','#FFE97F','Welcome offer','Your first win\nis on us','₹500 off wins above ₹4,999','Start bidding',w,h),
+ outbid:(w='100%',h=220)=>CB('r-ps5.jpg','64,10,4','#FF9486','Top bids','Never get\noutbid again','Set a max, we bid for you','How bidding works',w,h),
+ zero:(w='100%',h=220)=>CB('r-console.jpg','13,13,15','#FFE97F','Special offer','Bid more.\nPay less.','Zero fees on weekend auctions','See weekend auctions',w,h),
+ promo:(c,w='330px',h=220)=>`<div class="pb tap" style="width:${w};height:${h}px;flex:none"><img src="${im('c-promo-'+c+'.png')}" alt=""></div>`,
+};
 // ================= SCREENS =================
 const S=[];
 // ---- H1 · First Club ----
 S.push({name:'First Club',round:1,base:'#fdb9df',nav:'float',desc:'Banner carousel, overlay cards, moments, first-win offer',build:()=>`
 <div class="rail snap" data-auto="3600" data-dots="h1d">
- ${BX.days()}
- ${BX.sell()}
- ${BX.free()}
+ ${BX2.days()}
+ ${BX2.promo('yellow')}
+ ${BX2.free()}
 </div>${dots(3).replace('class="dots"','class="dots" id="h1d"')}
 ${sp(32)}${sh('Ending soon near you','Live auctions closing in the next 3 hours')}${sp(14)}${rail([cOv(P.watch),cOv(P.camera),cOv(P.ps5),cOv(P.laptop)])}
 ${sp(36)}${sh('Shop by moment','Picked for what you’re planning')}${sp(14)}${rail(['student','creator','game','gift'].map(m=>`<div class="mom tap rv"><img src="${im('c-moment-'+m+'.png')}" alt=""></div>`))}
-${sp(36)}<div class="px rv">${BX.welcome()}</div>
+${sp(36)}<div class="px rv">${BX2.welcome()}</div>
 ${sp(36)}${sh('Picked for you','Because you looked at headphones & watches')}${sp(14)}${g2([[['headph','b'],['watch','a']],[['blackhp','b'],['wrist','a']],[['iphonebox','b'],['sneakers','a']]],([k,m])=>cBl(P[k],m))}
 ${sp(36)}<div class="px" style="display:flex;gap:20px">${[['car','Collector’s\ncorner','Die-cast, cards & vinyl'],['laptop','Desk\nupgrades','Laptops, tablets & audio']].map(([k,t,s])=>`<div class="ph edi tap rv" style="${bg(P[k].img)}"><div style="position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(180deg,rgba(16,16,16,.75),rgba(16,16,16,0))"></div><div class="tx"><b>${t}</b><small>${s}</small></div><span class="circ" style="right:14px;bottom:14px">${ic('arrow-right',16)}</span></div>`).join('')}</div>
 ${sp(36)}${sh('Fresh near you','Listed in the last 24 hours')}${sp(14)}${rail([cCh(P.iphone,'b'),cCh(P.ipad,'b'),cCh(P.ps5room,'b'),cCh(P.tab,'b')])}
@@ -843,7 +862,7 @@ ${sp(32)}${ttl('Recently viewed')}${sp(14)}${rail([small(P.watch,'Apple Watch S9
 ${sp(150)}`});
 // ---- H3 · Bids first ----
 S.push({name:'Bids first',round:1,base:'#ff9486',nav:'ink',desc:'Max-bid banner, 15-minute closers, bid-war ranking',build:()=>`
-<div class="px rv">${BX.outbid()}</div>${dots(4)}
+<div class="px rv">${BX2.outbid()}</div>
 ${sp(32)}${sh('Closing in 15 minutes','Every new bid adds 30 seconds')}${sp(14)}${rail([cTm(X('ps5',{time:'4m',bids:51})),cTm(X('car',{time:'6m',bids:24})),cTm(X('blackhp',{time:'9m'})),cTm(X('lens',{time:'11m'}))])}
 ${sp(36)}${sh('Hottest bid wars','Most bids in the last hour')}${sp(8)}<div class="px">${[X('ps5',{time:'4m',bids:51}),X('ps5room',{bids:42}),X('iphonebox',{bids:38}),X('laptop',{bids:29}),X('car',{time:'6m',bids:24})].map((d,i)=>`<div class="rank tap rv"><span class="n ${i===0?'one':''}">${i+1}</span><div class="ph" style="${bg(d.img)}"></div><div class="c"><b>${d.t}</b><span><b style="display:inline;font:700 15px var(--fd)">${d.p}</b> · ${d.bids} bids</span></div><span class="tp ${i===0?'one':''}">${ic('clock',12,i===0?'#fff':'#990000',2)}${cd(d.time,i===0?'ms':'hm')}</span></div>`).join('')}</div>
 ${sp(32)}<div class="px rv"><div class="pb tap" style="width:100%"><img src="${im('c-promo-blue.png')}" alt=""></div></div>
@@ -900,7 +919,7 @@ ${sp(150)}`});
 const bigc=(d,b)=>`<div class="bigc tap rv"><div class="ph" style="${bg(d.img)}"><span class="bg">${ic('flame',12,'#FF4C36')}${b}</span>${heart(16).replace('class="hrt"','class="hrt" style="top:12px;right:12px;width:34px;height:34px;background:#fff"')}</div><div class="ir"><div><b>${d.t}</b><span style="display:flex;align-items:baseline;gap:6px;margin-top:2px"><span class="price" style="font-size:18px">${d.p}</span><span class="gr">${belowTxt(d)}</span></span><span style="font:500 12px var(--fb);color:var(--g6)">${d.c} · ${d.a} · ★ ${d.r}</span></div><button class="go" aria-label="Open">${ic('arrow-right',18,'#fff')}</button></div></div>`;
 S.push({name:'Find your next deal',round:2,base:'#ff9486',nav:'pill',desc:'Category tiles with counts, dark offer, big cards',build:()=>`
 <div class="rail" style="gap:10px">${[['All','6,480 finds',null],['Phones','1,240 finds','phone3d'],['Laptops','860 finds','laptop3d'],['Watches','610 finds','watch3d'],['Audio','940 finds','audio3d']].map(([l,c,i],j)=>`<button class="ctl ${j===0?'on':''}">${i?`<img src="${im('i-'+i+'.png')}" alt="">`:`<span class="gi">${ic('grid',18,'currentColor')}</span>`}<b>${l}</b><small>${c}</small></button>`).join('')}</div>
-${sp(24)}<div class="px rv">${BX.zero()}</div>
+${sp(24)}<div class="px rv">${BX2.zero()}</div>
 ${sp(32)}${sh2('Available near you',null,'View all')}${sp(12)}<div class="rail chips" style="gap:8px">${[['Recommended',1],['Price: Low to High',0],['Condition',0,1],['Ending soon',0]].map(([l,on,dd])=>`<button class="chip ${on?'on':''}">${on?ic('sparkle',14,'#fff'):''}${l}${dd?ic('chevron-down',14):''}</button>`).join('')}</div>
 ${sp(16)}<div class="px" style="display:flex;flex-direction:column;gap:16px">${bigc(P.laptop,'Popular')}${bigc(P.iphonebox,'Price drop')}</div>
 ${sp(32)}${sh2('Ending soon',null)}${sp(14)}${rail([cCh(P.ps5),cCh(P.car),cCh(P.camera),cCh(P.sneakers)])}
