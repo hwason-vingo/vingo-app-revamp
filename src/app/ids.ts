@@ -1,5 +1,7 @@
 /** Every screen in the app. One id per Figma frame (see docs/FIGMA_MAP.md). */
 export const SCREEN_IDS = [
+  // Final homepage (Figma page "Dev handoff · Final homepage")
+  'home-final', 'home-final-gaming',
   // Onboarding (Figma page "Onboarding")
   'welcome', 'login', 'intent', 'interests', 'area', 'practice', 'won-credit',
   'welcome-c', 'login-c', 'interests-c', 'area-c',

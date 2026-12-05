@@ -20,7 +20,8 @@ function readParams() {
 function Main() {
   const nav = useNav();
   const params = useMemo(readParams, []);
-  const [galleryOpen, setGalleryOpen] = useState(!params.screen);
+  // On a phone, open straight into the final homepage; the gallery stays in the dev menu ("Screen gallery").
+  const [galleryOpen, setGalleryOpen] = useState(Platform.OS === 'web' ? !params.screen : false);
 
   useEffect(() => {
     if (Platform.OS !== 'web') DevSettings.addMenuItem?.('Screen gallery', () => setGalleryOpen(true));
@@ -57,7 +58,8 @@ function Themed() {
   const params = useMemo(readParams, []);
   const lookup = useCallback((id: ScreenId) => getScreen(id), []);
   const wanted = params.screen as ScreenId | undefined;
-  const initial: ScreenId = wanted && SCREENS.some((s) => s.id === wanted) ? wanted : 'welcome';
+  const fallback: ScreenId = Platform.OS === 'web' ? 'welcome' : 'home-final';
+  const initial: ScreenId = wanted && SCREENS.some((s) => s.id === wanted) ? wanted : fallback;
   return (
     <NavProvider lookup={lookup} initial={initial}>
       <Main />
