@@ -6,6 +6,11 @@ home-screen iterations. The onboarding is the motion prototype from the `onboard
 bundling the splash Lottie inline, and handing over to the home iterations instead of its static Home image.
 It plays on every launch; the iteration list has "Replay onboarding".
 
+After onboarding the app opens on the **final homepage**, built from the Figma page "Dev handoff · Final homepage"
+(mock 936:1181): header with 11 themed category tabs, education banner carousel, Picked for you, Browse
+categories, Recently viewed, sell banner, Collector boxes, Sold near you, Sell categories and the floating nav.
+The 13 exploration iterations are still in the pill at the top (arrows or the list).
+
 This folder is separate from the Expo app. It is not the generated `ios/` folder, and nothing here
 is used by `expo start` or EAS.
 
