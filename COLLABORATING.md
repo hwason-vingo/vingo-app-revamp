@@ -21,7 +21,11 @@ Two people, each working with their own Claude, share this repo and the
 - **Components, variables and styles** (Brand & tokens, Components pages) are only edited when the person explicitly asks, because every screen depends on them.
 - When a design is picked, say so in the frame name (for example "✓ chosen") so the other side knows what to build.
 
-## Current state (Nov 30, 2026)
+## Current state (Dec 5, 2026)
+
+- **One repo, one branch:** `hwason-vingo/vingo-app-revamp` on `claude/vingo-app`. The onboarding from the HTML prototype (other branches) has been ported into this Expo app, and the final homepage is `/home`. Don't continue work on the other branches.
+
+## Earlier state (Nov 30, 2026)
 
 - Figma's **Brand & tokens** page uses the new brand: six signature colours (yellow, green, pink, red, purple, blue), ink `#1A1A1A` main buttons, and Plus Jakarta Sans / Onest / Manrope.
 - The code in `src/theme/tokens.ts` still uses the **old** iris-purple palette and Plus Jakarta Sans only. Moving the code to the new tokens is open work; agree who takes it before starting.

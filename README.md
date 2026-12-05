@@ -1,6 +1,18 @@
 # Vingo app
 
-Expo (SDK 58) + Expo Router app built from the Vingo Figma file: onboarding, the new Home page (Home / Events / Picks for you / New finds with category filters), Buy, Bidding and Sell & switch.
+Expo (SDK 58) + Expo Router app built from the Vingo Figma file.
+
+**This repo and the `claude/vingo-app` branch are the single source of truth.** Everything (onboarding, the final homepage, Buy, Bidding, Sell) lives here; other branches in this repo are older explorations and are not used.
+
+## App flow
+
+`/` → **Onboarding** → **Final homepage** (`/home`)
+
+1. `onboarding/welcome` – 3D cylinder carousel of products, "Continue with phone" (or "Browse first" → Home)
+2. `onboarding/login` – Log in or sign up (phone number, Apple, Google, email)
+3. `onboarding/interests` – Pick what you're into (tiles, "More" expands extra categories)
+4. `onboarding/splash` – photo + Lottie "Welcome to Vingo" animation, then hands off to Home
+5. `home` – the final homepage from the Figma "Dev handoff · Final homepage" page
 
 Working on this with someone else? Read [COLLABORATING.md](COLLABORATING.md) first.
 
@@ -24,7 +36,9 @@ Working on this with someone else? Read [COLLABORATING.md](COLLABORATING.md) fir
 
 ## Project layout
 
-- `src/app/` – screens (file-based routes): `onboarding/*`, `home`, `search`, `categories`, `listing/[id]`, `bids`, `won/[id]`, `profile`, `selling/*`, `watchlist`, `messages`
+- `src/app/` – routes (file-based): `onboarding/*`, `home`, `search`, `categories`, `listing/[id]`, `bids`, `won/[id]`, `profile`, `selling/*`, `watchlist`, `messages`. `home-r4` is the earlier header exploration, kept for reference only.
+- `src/screens/onboarding/` – onboarding screens (Welcome, Login, Interests, Splash). The splash Lottie is `assets/onboarding/welcome-splash.json` (lottie-react-native on device, lottie-web in the browser).
+- `src/screens/final-home/` – the final homepage: Header, BannerCarousel, Sections, BottomNav and their tokens
 - `src/theme/tokens.ts` – colours, type ramp, radii and shadows copied from the Figma variables and styles
 - `src/components/ui.tsx` – coded versions of the Figma components (Button, Chip, Badge, Listing Card, Section Header, Tab Bar …)
 - `src/components/iconPaths.ts` – the Figma icon set
