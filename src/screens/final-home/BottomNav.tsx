@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     height: n.height, padding: n.padding, borderRadius: n.radius, backgroundColor: n.bg, boxShadow: n.shadow,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
-  bubble: { position: 'absolute', left: n.padding, top: n.padding, width: n.item.width, height: n.item.height, borderRadius: 999, backgroundColor: n.item.selectedBg },
+  bubble: { position: 'absolute', left: n.padding, top: n.padding, width: n.item.width, height: n.item.height, borderRadius: 999, backgroundColor: n.item.selectedBg, boxShadow: n.bubbleShadow },
   item: {
     // Fixed 72px item; Figma's 16px side padding only matters for hug sizing, so it is omitted here to keep labels unclipped.
     width: n.item.width, height: n.item.height, paddingVertical: n.item.paddingY,

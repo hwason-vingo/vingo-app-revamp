@@ -140,7 +140,8 @@ export const H = {
   nav: {
     margin: 16, height: 60, padding: 4, radius: 999, bg: '#FFFFFF', clearance: 92,
     /** Not in Figma (pill has no effect there) — added so the white pill reads over white content. */
-    shadow: '0px 4px 8px rgba(0,0,0,0.06), 0px 12px 28px rgba(0,0,0,0.12)',
+    shadow: '0px 2px 6px rgba(26,26,26,0.06), 0px 10px 28px rgba(26,26,26,0.12)', // Figma effect style Home/Nav bar
+    bubbleShadow: '0px 1px 2px rgba(26,26,26,0.06), 0px 4px 10px rgba(26,26,26,0.10)', // Home/Nav selected glass drop shadows
     item: { width: 72, height: 52, paddingX: 16, paddingY: 2, gap: 2, icon: 20, fg: '#3F4552', selectedFg: '#A875F4', selectedBg: '#E5D6FC' }, // Figma: #E5D6FC @20% + glass effect; renders as solid lilac
   },
 } as const;
