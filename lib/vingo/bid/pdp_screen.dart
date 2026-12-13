@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, PointerDeviceKind;
 
 import 'package:flutter/services.dart';
@@ -49,7 +50,7 @@ class BidPdpScreen extends StatefulWidget {
   State<BidPdpScreen> createState() => _BidPdpScreenState();
 }
 
-class _BidPdpScreenState extends State<BidPdpScreen> {
+class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderStateMixin {
   late final Auction _auction = Auction(widget.product, demo: widget.initialState)..addListener(_changed);
   final _scroll = ScrollController();
   final _rootKey = GlobalKey();
@@ -64,9 +65,31 @@ class _BidPdpScreenState extends State<BidPdpScreen> {
 
   static const _heroH = 400.0;
 
+  /// The 🔥 button rides the photo's bottom edge; once that edge scrolls up to the header it
+  /// flies into the header (left of share) and flies back when you scroll up again.
+  late final AnimationController _dock = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 560),
+    reverseDuration: const Duration(milliseconds: 480),
+  );
+  static const _reactTop = 376.0;
+
+  void _onScroll() {
+    final barH = MediaQuery.paddingOf(context).top - 8 + 40 + 8;
+    final off = _scroll.offset;
+    final dockAt = _reactTop - barH;
+    if (off > dockAt + 4 && _dock.status != AnimationStatus.forward && _dock.value < 1) {
+      HapticFeedback.selectionClick();
+      _dock.forward();
+    } else if (off < dockAt - 4 && _dock.status != AnimationStatus.reverse && _dock.value > 0) {
+      _dock.reverse();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_onScroll);
     _scheduleSim();
     if (widget.initialOverlay != BidOverlay.none) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -90,6 +113,7 @@ class _BidPdpScreenState extends State<BidPdpScreen> {
   @override
   void dispose() {
     _sim?.cancel();
+    _dock.dispose();
     _auction.dispose();
     _scroll.dispose();
     super.dispose();
@@ -243,12 +267,6 @@ class _BidPdpScreenState extends State<BidPdpScreen> {
                         SizedBox(height: bottomSpace),
                       ],
                     ),
-                    // Reaction button straddling the photo's bottom edge (338, 376).
-                    Positioned(
-                      right: 16,
-                      top: 376,
-                      child: ReactionButton(key: _reactKey, onTap: _openReactions, onLongPress: _openReactions),
-                    ),
                   ],
                 ),
               ),
@@ -265,10 +283,38 @@ class _BidPdpScreenState extends State<BidPdpScreen> {
               title: widget.product.title,
               topInset: top,
               liked: _liked,
+              dock: _dock,
               onBack: () => Navigator.of(context).maybePop(),
               onShare: () {},
               onLike: () => setState(() => _liked = !_liked),
             ),
+          ),
+
+          // ── 🔥 reaction button: photo edge (338, 376) ⇄ header slot left of share ──
+          AnimatedBuilder(
+            animation: Listenable.merge([_scroll, _dock]),
+            builder: (context, button) {
+              final w = MediaQuery.sizeOf(context).width;
+              final off = _scroll.hasClients ? _scroll.offset : 0.0;
+              final t = _dock.value;
+              final path = Curves.easeInOutCubic.transform(t);
+              // Centres: on the photo edge (48 button) and in the header (40 slot, right 108).
+              final from = Offset(w - 16 - 24, _reactTop - off + 24);
+              final to = Offset(w - 108 - 20, top - 8 + 20);
+              final c = Offset.lerp(from, to, path)!;
+              // Hop: arc up (or down when returning) and a little spin + squash at the ends.
+              final arc = math.sin(math.pi * t);
+              final scale = 1 + (40 / 48 - 1) * Curves.easeOutBack.transform(t) + 0.18 * arc;
+              return Positioned(
+                left: c.dx - 24,
+                top: c.dy - 24 - 34 * arc,
+                child: Transform.rotate(
+                  angle: -0.5 * arc * (_dock.status == AnimationStatus.reverse ? -1 : 1),
+                  child: Transform.scale(scale: scale, child: button),
+                ),
+              );
+            },
+            child: ReactionButton(key: _reactKey, onTap: _openReactions, onLongPress: _openReactions),
           ),
 
           // ── bottom bar ──
@@ -394,6 +440,7 @@ class _Header extends StatelessWidget {
     required this.title,
     required this.topInset,
     required this.liked,
+    required this.dock,
     required this.onBack,
     required this.onShare,
     required this.onLike,
@@ -402,6 +449,7 @@ class _Header extends StatelessWidget {
   final String title;
   final double topInset;
   final bool liked;
+  final Animation<double> dock;
   final VoidCallback onBack, onShare, onLike;
 
   @override
@@ -409,7 +457,7 @@ class _Header extends StatelessWidget {
     final btnTop = topInset - 8;
     final barH = btnTop + 40 + 8;
     return AnimatedBuilder(
-      animation: scroll,
+      animation: Listenable.merge([scroll, dock]),
       builder: (context, buttons) {
         final off = scroll.hasClients ? scroll.offset : 0.0;
         final p = ((off - (400 - barH - 60)) / 60).clamp(0.0, 1.0);
@@ -434,8 +482,8 @@ class _Header extends StatelessWidget {
                   ),
                 ),
               Positioned(
-                left: 68,
-                right: 112,
+                left: 68 + 44 * dock.value,
+                right: 112 + 44 * dock.value,
                 top: btnTop,
                 height: 40,
                 child: Opacity(

@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 import '../widgets/gloss.dart';
 import '../widgets/primitives.dart';
+import '../widgets/slab.dart';
 import 'auction.dart';
 import 'bid_models.dart';
 import 'bid_tokens.dart';
@@ -46,8 +48,21 @@ class BidBottomBar extends StatefulWidget {
   State<BidBottomBar> createState() => _BidBottomBarState();
 }
 
-class _BidBottomBarState extends State<BidBottomBar> with SingleTickerProviderStateMixin {
+class _BidBottomBarState extends State<BidBottomBar> with TickerProviderStateMixin {
   late final AnimationController _pop = AnimationController.unbounded(vsync: this, value: 1);
+
+  /// Colour change = the status pill flips over like a card (old colour turns away, new colour
+  /// flips in and overshoots), the clock bubble spins like a coin, and a heavy haptic lands at
+  /// the turn. Starts a beat after the leaderboard begins moving.
+  late final AnimationController _flip = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 950),
+    value: 1,
+  )..addListener(_flipTick);
+  bool _flipHalf = true;
+  Timer? _flipDelay;
+  _PillData? _oldFace;
+  late _PillData _face = _PillData.of(widget.auction);
   int? _prevRank;
   int? _lastRank;
 
@@ -55,6 +70,13 @@ class _BidBottomBarState extends State<BidBottomBar> with SingleTickerProviderSt
   void initState() {
     super.initState();
     _lastRank = widget.auction.myRank;
+  }
+
+  void _flipTick() {
+    if (!_flipHalf && _flip.value >= 0.5) {
+      _flipHalf = true;
+      HapticFeedback.heavyImpact();
+    }
   }
 
   @override
@@ -65,6 +87,17 @@ class _BidBottomBarState extends State<BidBottomBar> with SingleTickerProviderSt
       _prevRank = _lastRank ?? widget.auction.ranked.length;
       _lastRank = r;
     }
+    final next = _PillData.of(widget.auction);
+    if (next.standing != _face.standing) {
+      _oldFace = _face;
+      _flipHalf = false;
+      _flip.value = 0;
+      _flipDelay?.cancel();
+      _flipDelay = Timer(const Duration(milliseconds: 220), () {
+        if (mounted) _flip.forward(from: 0);
+      });
+    }
+    _face = next;
     if (widget.celebrate != old.celebrate) {
       // Pop: dip to 0.9 then spring back with a bouncy overshoot.
       _pop.value = 0.9;
@@ -74,6 +107,8 @@ class _BidBottomBarState extends State<BidBottomBar> with SingleTickerProviderSt
 
   @override
   void dispose() {
+    _flipDelay?.cancel();
+    _flip.dispose();
     _pop.dispose();
     super.dispose();
   }
@@ -118,7 +153,31 @@ class _BidBottomBarState extends State<BidBottomBar> with SingleTickerProviderSt
           Positioned(
             right: 16,
             bottom: bottom + 60 + 10 + 36 + 10,
-            child: ClockBubble(endsAt: a.endsAt, color: s == BidStanding.none ? VC.green500 : standingColor(s)),
+            child: AnimatedBuilder(
+              animation: _flip,
+              builder: (_, child) {
+                final t = _flip.value;
+                if (t >= 1) return child!;
+                // A coin: full turn about the vertical axis with an 8 pt rim and a little lift.
+                final spin = Curves.easeInOutCubic.transform(t) * 2 * math.pi;
+                final lift = 1 + 0.18 * math.sin(math.pi * t);
+                final rim = _rimOf(s == BidStanding.none ? VC.green500 : standingColor(s));
+                return Transform.scale(
+                  scale: lift,
+                  child: Slab(
+                    size: const Size(60, 60),
+                    radius: 30,
+                    angle: spin,
+                    axis: SlabAxis.y,
+                    thickness: 9,
+                    edge: rim,
+                    front: child!,
+                    back: child,
+                  ),
+                );
+              },
+              child: ClockBubble(endsAt: a.endsAt, color: s == BidStanding.none ? VC.green500 : standingColor(s)),
+            ),
           ),
           Positioned(
             left: 16,
@@ -131,7 +190,55 @@ class _BidBottomBarState extends State<BidBottomBar> with SingleTickerProviderSt
               child: Pressable(
                 onTap: widget.onInfo,
                 scale: 0.98,
-                child: _StatusPill(auction: a, fromRank: _prevRank),
+                child: AnimatedBuilder(
+                  animation: _flip,
+                  builder: (_, _) {
+                    final t = _flip.value;
+                    final old = _oldFace;
+                    if (old == null || t >= 1) return _StatusPill(data: _face, fromRank: _prevRank);
+                    // One solid plate: old face on the front, new face on the back, a 10 pt rim
+                    // between. It winds back a touch, flips over and overshoots before settling.
+                    final angle = math.pi * Curves.easeInOutBack.transform(t);
+                    final bump = math.sin(math.pi * t.clamp(0.0, 1.0));
+                    final glow = standingColor(_face.standing);
+                    // Rim takes the colour of whichever face is turned toward you.
+                    final rim = _rimOf(_pillColor(math.cos(angle) >= 0 ? old.standing : _face.standing));
+                    return LayoutBuilder(
+                      builder: (context, c) => Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Glow of the new colour blooming behind the turn.
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: glow.withValues(alpha: 0.65 * bump * t),
+                                    blurRadius: 30,
+                                    spreadRadius: 3 * bump,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Transform.scale(
+                            scale: 1 + 0.1 * bump,
+                            child: Slab(
+                              size: c.biggest,
+                              radius: 18,
+                              angle: angle,
+                              thickness: 12,
+                              edge: rim,
+                              front: _StatusPill(key: const ValueKey('old'), data: old, fromRank: old.rank),
+                              back: _StatusPill(key: const ValueKey('new'), data: _face, fromRank: _prevRank),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -175,26 +282,47 @@ class _BidBottomBarState extends State<BidBottomBar> with SingleTickerProviderSt
 
 /// The 36-tall status row. Before bidding: white, 3D gavel, "Bid ₹836 to take #1". After:
 /// green "#1 You’re winning · hold on", yellow "#2 ₹20 behind · bid ₹876", red "#7 ₹120 behind…".
+/// Plate rim: same hue, deeper and richer (golden for yellow, not olive).
+Color _rimOf(Color c) {
+  final h = HSLColor.fromColor(c);
+  return h
+      .withLightness((h.lightness * 0.8).clamp(0.0, 1.0))
+      .withSaturation((h.saturation * 1.1).clamp(0.0, 1.0))
+      .toColor();
+}
+
+Color _pillColor(BidStanding s) => s == BidStanding.none ? VC.white : standingColor(s);
+
+/// What the status pill shows; snapshotted so the old face can flip away after the auction moved on.
+class _PillData {
+  const _PillData(this.standing, this.text, this.rank);
+  final BidStanding standing;
+  final String text;
+  final int? rank;
+
+  factory _PillData.of(Auction a) {
+    final s = a.standing;
+    final text = switch (s) {
+      BidStanding.none => 'Bid ${inr(a.nextBid)} to take #1',
+      BidStanding.winning => 'You’re winning · hold on',
+      _ => '${inr(a.topBid - (a.mine?.amount ?? 0))} behind · bid ${inr(a.nextBid)}',
+    };
+    return _PillData(s, text, a.myRank);
+  }
+}
+
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.auction, this.fromRank});
-  final Auction auction;
+  const _StatusPill({super.key, required this.data, this.fromRank});
+  final _PillData data;
   final int? fromRank;
 
   static const Curve _ease = Cubic(0.22, 1, 0.36, 1);
 
   @override
   Widget build(BuildContext context) {
-    final a = auction;
-    final s = a.standing;
-    final mine = a.mine;
-    final text = switch (s) {
-      BidStanding.none => 'Bid ${inr(a.nextBid)} to take #1',
-      BidStanding.winning => 'You’re winning · hold on',
-      _ => '${inr(a.topBid - (mine?.amount ?? 0))} behind · bid ${inr(a.nextBid)}',
-    };
+    final s = data.standing;
+    final text = data.text;
     final target = s == BidStanding.none ? VC.white : standingColor(s);
-    // The fill blends green → yellow → red in place (no swap), the rank chip counts, and the copy
-    // cross-fades with a small rise.
     return TweenAnimationBuilder<Color?>(
       tween: ColorTween(end: target),
       duration: const Duration(milliseconds: 520),
@@ -222,7 +350,7 @@ class _StatusPill extends StatelessWidget {
                     decoration: const BoxDecoration(color: VC.white, shape: BoxShape.circle),
                     alignment: Alignment.center,
                     child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: (fromRank ?? a.myRank!).toDouble(), end: a.myRank!.toDouble()),
+                      tween: Tween(begin: (fromRank ?? data.rank!).toDouble(), end: data.rank!.toDouble()),
                       duration: const Duration(milliseconds: 650),
                       curve: _ease,
                       builder: (_, v, _) => Text('#${v.round()}', style: VFont.manrope(11, FontWeight.w700, VC.ink)),

@@ -29,6 +29,10 @@ class BidsSection extends StatefulWidget {
 
 class _BidsSectionState extends State<BidsSection> {
   bool _expanded = false;
+  Map<String, double> _lastTops = {};
+
+  /// Where the leader tile sits relative to the list (tile 58 + 14 + divider + 14 above it).
+  static const double _leaderPark = -78;
 
   static const _move = Duration(milliseconds: 520);
   static const Curve _curve = Cubic(0.22, 1, 0.36, 1);
@@ -71,34 +75,32 @@ class _BidsSectionState extends State<BidsSection> {
     }
     final listHeight = y;
 
+    // Rows that climb are painted last so they pass over everyone else.
+    final order = [...Bidders.all]..sort((x, y) {
+      double climb(Bidder b) => (tops[b.id] ?? -78) - (_lastTops[b.id] ?? tops[b.id] ?? 0);
+      return climb(y).compareTo(climb(x));
+    });
     final rows = <Widget>[];
-    for (final b in Bidders.all) {
+    for (final b in order) {
       final entry = ranked.where((e) => e.who.id == b.id).firstOrNull;
       final rank = entry == null ? 0 : ranked.indexOf(entry) + 1;
       final shown = tops.containsKey(b.id);
-      // Hidden rows park where they'd come from: the leader above the list, others below it.
-      final top = tops[b.id] ?? (rank == 1 ? -30.0 : listHeight + 10);
+      // Hidden rows park where they'd come from: the leader in the leader tile above the
+      // divider (so a new #1 rises all the way into it and the old one drops out of it),
+      // others below the list.
+      final top = tops[b.id] ?? (rank == 1 ? _leaderPark : listHeight + 10);
       rows.add(
-        AnimatedPositioned(
+        _LiftRow(
           key: ValueKey(b.id),
-          duration: _move,
-          curve: _curve,
-          left: 0,
-          right: 0,
           top: top,
-          child: IgnorePointer(
-            ignoring: !shown,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 280),
-              opacity: shown ? 1 : 0,
-              child: entry == null
-                  ? const SizedBox(height: 38)
-                  : _RankRow(entry: entry, rank: rank, standing: standing),
-            ),
-          ),
+          visible: shown,
+          child: entry == null
+              ? const SizedBox(height: 38)
+              : _RankRow(entry: entry, rank: rank, standing: standing),
         ),
       );
     }
+    _lastTops = {for (final b in Bidders.all) b.id: tops[b.id] ?? (b.id == leader.who.id ? _leaderPark : listHeight + 10)};
     rows.add(
       AnimatedPositioned(
         key: const ValueKey('dots'),
@@ -141,14 +143,16 @@ class _BidsSectionState extends State<BidsSection> {
           curve: _curve,
           alignment: Alignment.topCenter,
           child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 420),
-            switchInCurve: _curve,
+            duration: _LiftRow.duration,
+            reverseDuration: const Duration(milliseconds: 420),
+            // The new #1 lands once the climbing row reaches the tile; the old one sinks away first.
+            switchInCurve: const Interval(0.5, 0.95, curve: Curves.easeOutBack),
             switchOutCurve: const Cubic(0.4, 0, 1, 1),
             layoutBuilder: (current, previous) =>
                 Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
             transitionBuilder: (child, anim) => FadeTransition(
               opacity: anim,
-              child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(anim), child: child),
+              child: ScaleTransition(scale: Tween(begin: 0.86, end: 1.0).animate(anim), child: child),
             ),
             child: _LeaderTile(key: ValueKey(leader.who.id), entry: leader),
           ),
@@ -508,6 +512,131 @@ class BidSummary extends StatelessWidget {
                 ),
         ),
       ],
+    );
+  }
+}
+
+
+/// A leaderboard row that moves with drama. Climbing: it lifts off the list as a raised white
+/// card (scale 1.08, deep shadow), rises with an overshoot, then settles back down. Dropping:
+/// it waits a beat, sinks slightly and slides down. Rows that leave the list fade at the end of
+/// their move; rows that join fade in at the start.
+class _LiftRow extends StatefulWidget {
+  const _LiftRow({super.key, required this.top, required this.visible, required this.child});
+  final double top;
+  final bool visible;
+  final Widget child;
+
+  static const duration = Duration(milliseconds: 1250);
+
+  @override
+  State<_LiftRow> createState() => _LiftRowState();
+}
+
+class _LiftRowState extends State<_LiftRow> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: _LiftRow.duration, value: 1);
+  late double _from = widget.top, _to = widget.top;
+  late double _fromOpacity = widget.visible ? 1 : 0;
+  bool _up = false;
+
+  static const _lift = Interval(0, 0.2, curve: Curves.easeOutCubic);
+  static const _rise = Interval(0.12, 0.78, curve: Cubic(0.5, 0, 0.25, 1.22)); // ease-in-out + overshoot
+  static const _settle = Interval(0.7, 1, curve: Curves.easeOutBack);
+  static const _drop = Interval(0.22, 0.86, curve: Cubic(0.45, 0, 0.2, 1.06));
+
+  double get _y {
+    final t = _c.value;
+    return _from + (_to - _from) * (_up ? _rise : _drop).transform(t);
+  }
+
+  @override
+  void didUpdateWidget(_LiftRow old) {
+    super.didUpdateWidget(old);
+    if (widget.top != old.top || widget.visible != old.visible) {
+      _fromOpacity = _opacity;
+      _from = _y;
+      _to = widget.top;
+      _up = _to < _from - 1;
+      _c.forward(from: 0);
+    }
+  }
+
+  double get _opacity {
+    final t = _c.value;
+    final target = widget.visible ? 1.0 : 0.0;
+    if (_fromOpacity == target) return target;
+    // Leaving: hold until the move is nearly done. Joining: appear early.
+    final k = widget.visible
+        ? const Interval(0.15, 0.4).transform(t)
+        : const Interval(0.72, 0.95).transform(t);
+    return _fromOpacity + (target - _fromOpacity) * k;
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final t = _c.value;
+        final moving = _from != _to;
+        // Elevation: 0 → 1 while lifting, back to 0 while settling (climbers only).
+        final e = moving && _up ? _lift.transform(t) * (1 - _settle.transform(t)).clamp(0.0, 1.0) : 0.0;
+        // Droppers dip a touch mid-move.
+        final dip = moving && !_up ? math.sin(math.pi * _drop.transform(t).clamp(0.0, 1.0)) : 0.0;
+        final scale = 1 + 0.08 * e - 0.03 * dip;
+        return Positioned(
+          left: 0,
+          right: 0,
+          top: _y,
+          child: IgnorePointer(
+            ignoring: !widget.visible,
+            child: Opacity(
+              opacity: _opacity.clamp(0.0, 1.0),
+              child: Transform.scale(
+                scale: scale,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    if (e > 0.001)
+                      Positioned(
+                        left: -10,
+                        right: -10,
+                        top: -6,
+                        bottom: -6,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: VC.white.withValues(alpha: e),
+                            borderRadius: BorderRadius.circular(18),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF000000).withValues(alpha: 0.20 * e),
+                                offset: Offset(0, 14 * e),
+                                blurRadius: 28 * e,
+                              ),
+                              BoxShadow(
+                                color: const Color(0xFF000000).withValues(alpha: 0.08 * e),
+                                offset: Offset(0, 2 * e),
+                                blurRadius: 6 * e,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    child!,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      child: widget.child,
     );
   }
 }
