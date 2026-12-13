@@ -108,7 +108,7 @@ Future<T?> fadePage<T>(BuildContext context, Widget page) => Navigator.of(contex
     transitionDuration: const Duration(milliseconds: 360),
     reverseTransitionDuration: const Duration(milliseconds: 260),
     pageBuilder: (_, _, _) => page,
-    transitionsBuilder: (_, a, __, child) {
+    transitionsBuilder: (_, a, _, child) {
       final c = CurvedAnimation(parent: a, curve: const Cubic(0.22, 1, 0.36, 1));
       return FadeTransition(
         opacity: c,

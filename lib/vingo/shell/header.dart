@@ -26,7 +26,7 @@ const kCategories = [
   'Music',
 ];
 
-/// header/theme/<category> (Figma "Header theme — canvas colour per category tab").
+/// `header/theme/<category>` (Figma "Header theme — canvas colour per category tab").
 const kCategoryTheme = <String, Color>{
   'For You': Color(0xFF83CAFE),
   'Gaming': Color(0xFFCBACF8),

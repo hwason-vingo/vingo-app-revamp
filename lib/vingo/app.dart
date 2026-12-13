@@ -16,7 +16,7 @@ import 'widgets/primitives.dart';
 /// Web deep links for QA (also used by tool/vingo_shots.mjs):
 ///   ?hub=events | coming        open Home with that hub selected
 ///   ?category=3                 open Home with that category tab selected
-///   ?page=<id>                  push a registered inner page on top (see debug_routes.dart)
+///   ?page=`id`                  push a registered inner page on top (see debug_routes.dart)
 ///   &bare=1                     no bezel (exact 402 × 874 for pixel diffs)
 class VingoFinalApp extends StatelessWidget {
   const VingoFinalApp({super.key});
