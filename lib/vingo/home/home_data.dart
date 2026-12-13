@@ -235,6 +235,10 @@ const _forYou = HomeContent(
 /// Gaming mock keeps the For You body). Other tabs lead "Picked for you" with items we have real
 /// photos for; tabs without matching photos keep the For You picks.
 HomeContent homeContentFor(String category) => switch (category) {
+  'Gaming' => const HomeContent(
+    pickedSubtitle: 'Because you looked at consoles',
+    picked: [_P.ps5, _P.nintendoSwitch, _P.speakers, _P.watchS9],
+  ),
   'Watches' => const HomeContent(
     pickedSubtitle: 'Because you looked at watches',
     picked: [_P.watchS9, _P.galaxy, _P.casio, _P.speakers],
