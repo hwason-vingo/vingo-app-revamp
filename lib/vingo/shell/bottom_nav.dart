@@ -15,12 +15,17 @@ const _items = [
   (tab: NavTab.profile, label: 'User', icon: 'user'),
 ];
 
-/// Home/Bottom nav (Figma 977:2038): floating white pill (60 tall, 4 px padding, 16 px margin),
-/// five 72 × 52 items spaced evenly. Selected = yellow pill (#FFDA2A, "Nav selected glass"
-/// shadows), filled Phosphor icon, ink label; default = light icon, slate/700 label.
+/// Home/Bottom nav · Blue (Figma 1495:39768): floating white pill, five items spaced evenly.
+/// Selected = blue chip #9FD3FE ("Nav selected glass" shadows), filled Phosphor icon; default =
+/// light icon; labels ink. Sized a step down from the handoff (pill 54, items 64 × 46, icon 19,
+/// label 10.5, 20 px side margin) to match the reference recording's proportions.
 ///
-/// Motion: the yellow pill glides between tabs on a spring and stretches slightly while it
-/// travels; the new icon pops (1 → 1.16 → 0.97 → 1) and lifts 2 px.
+/// A subtle white fade rises from the screen bottom to about the pill's middle so content
+/// scrolling under it stays quiet; nav and fade tuck away together while scrolling down
+/// ([BottomNav.collapsed]) and return on scroll up.
+///
+/// Motion: the chip glides between tabs on a spring and stretches slightly while it travels;
+/// the new icon pops (1 → 1.16 → 0.97 → 1) and lifts 2 px.
 class BottomNav extends StatefulWidget {
   const BottomNav({super.key, required this.active, required this.onChange, this.bottomInset = 0});
   final NavTab active;
@@ -30,6 +35,12 @@ class BottomNav extends StatefulWidget {
   /// Space content must leave below its last section (nav/clearance).
   static const clearance = 92.0;
 
+  /// Set by scrolling feeds: true while scrolling down (nav hides), false on scroll up / at top.
+  static final collapsed = ValueNotifier<bool>(false);
+
+  static const _pillH = 54.0, _itemW = 64.0, _itemH = 46.0, _margin = 20.0, _gap = 12.0;
+  static const selectedColor = Color(0xFF9FD3FE);
+
   @override
   State<BottomNav> createState() => _BottomNavState();
 }
@@ -37,6 +48,25 @@ class BottomNav extends StatefulWidget {
 class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
   late final SpringValue _pos = SpringValue(this, widget.active.index.toDouble());
   late final AnimationController _stretch = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  late final AnimationController _hide = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+    reverseDuration: const Duration(milliseconds: 420),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    BottomNav.collapsed.addListener(_onCollapsed);
+  }
+
+  void _onCollapsed() {
+    if (BottomNav.collapsed.value) {
+      _hide.forward();
+    } else {
+      _hide.reverse();
+    }
+  }
 
   @override
   void didUpdateWidget(BottomNav old) {
@@ -49,6 +79,8 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    BottomNav.collapsed.removeListener(_onCollapsed);
+    _hide.dispose();
     _pos.dispose();
     _stretch.dispose();
     super.dispose();
@@ -56,57 +88,93 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + widget.bottomInset),
-      child: Container(
-        height: 60,
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999), boxShadow: VShadow.navBar),
-        child: LayoutBuilder(
-          builder: (context, c) {
-            final step = (c.maxWidth - 72) / (_items.length - 1);
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                AnimatedBuilder(
-                  animation: Listenable.merge([_pos.controller, _stretch]),
-                  builder: (_, _) {
-                    final st = _stretch.isAnimating ? math.sin(_stretch.value * math.pi) : 0.0;
-                    return Positioned(
-                      left: _pos.value * step,
-                      top: 0,
-                      width: 72,
-                      height: 52,
-                      child: Transform(
-                        alignment: Alignment.center,
-                        transform: Matrix4.diagonal3Values(1 + .1 * st, 1 - .03 * st, 1),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: VC.yellow500,
-                            borderRadius: BorderRadius.circular(999),
-                            boxShadow: VShadow.navSelected,
-                          ),
+    const pillH = BottomNav._pillH, itemW = BottomNav._itemW, itemH = BottomNav._itemH;
+    final bottom = BottomNav._gap + widget.bottomInset;
+    final total = bottom + pillH + BottomNav._gap;
+    final pill = Container(
+      height: pillH,
+      padding: const EdgeInsets.all((pillH - itemH) / 2),
+      decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999), boxShadow: VShadow.navBar),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final step = (c.maxWidth - itemW) / (_items.length - 1);
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              AnimatedBuilder(
+                animation: Listenable.merge([_pos.controller, _stretch]),
+                builder: (_, _) {
+                  final st = _stretch.isAnimating ? math.sin(_stretch.value * math.pi) : 0.0;
+                  return Positioned(
+                    left: _pos.value * step,
+                    top: 0,
+                    width: itemW,
+                    height: itemH,
+                    child: Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.diagonal3Values(1 + .1 * st, 1 - .03 * st, 1),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: BottomNav.selectedColor,
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: VShadow.navSelected,
                         ),
                       ),
-                    );
-                  },
+                    ),
+                  );
+                },
+              ),
+              for (var i = 0; i < _items.length; i++)
+                Positioned(
+                  left: i * step,
+                  top: 0,
+                  width: itemW,
+                  height: itemH,
+                  child: _NavItem(
+                    label: _items[i].label,
+                    icon: _items[i].icon,
+                    selected: _items[i].tab == widget.active,
+                    onTap: () => widget.onChange(_items[i].tab),
+                  ),
                 ),
-                for (var i = 0; i < _items.length; i++)
-                  Positioned(
-                    left: i * step,
-                    top: 0,
-                    width: 72,
-                    height: 52,
-                    child: _NavItem(
-                      label: _items[i].label,
-                      icon: _items[i].icon,
-                      selected: _items[i].tab == widget.active,
-                      onTap: () => widget.onChange(_items[i].tab),
+            ],
+          );
+        },
+      ),
+    );
+    return AnimatedBuilder(
+      animation: _hide,
+      builder: (_, child) {
+        // Slides fully below the screen edge (shadow included) with an ease that starts quick.
+        final t = Curves.easeInOutCubic.transform(_hide.value);
+        return Transform.translate(offset: Offset(0, (total + 24) * t), child: child);
+      },
+      child: SizedBox(
+        height: total,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Subtle white fade: screen bottom → the pill's middle (not over the whole nav).
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: bottom + pillH * 0.55,
+              child: const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [Color(0xE6FFFFFF), Color(0x99FFFFFF), Color(0x00FFFFFF)],
+                      stops: [0, 0.45, 1],
                     ),
                   ),
-              ],
-            );
-          },
+                ),
+              ),
+            ),
+            Positioned(left: BottomNav._margin, right: BottomNav._margin, bottom: bottom, child: pill),
+          ],
         ),
       ),
     );
@@ -147,7 +215,7 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
 
   @override
   Widget build(BuildContext context) {
-    final fg = widget.selected ? VC.ink : VC.slate700;
+    const fg = VC.ink;
     return Pressable(
       scale: 0.92,
       onTap: widget.onTap,
@@ -169,14 +237,14 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
               child: VSvg(
                 'assets/vingo/nav/${widget.icon}_${widget.selected ? 'fill' : 'light'}.svg',
                 key: ValueKey(widget.selected),
-                size: 20,
+                size: 19,
               ),
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 1),
           AnimatedDefaultTextStyle(
             duration: VMotion.fast,
-            style: VFont.pjs(11, FontWeight.w400, fg),
+            style: VFont.pjs(10.5, FontWeight.w400, fg),
             child: Text(widget.label, maxLines: 1, softWrap: false),
           ),
         ],

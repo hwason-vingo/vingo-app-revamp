@@ -114,8 +114,15 @@ class _VingoRootState extends State<VingoRoot> {
             left: 0,
             right: 0,
             bottom: 0,
-            // The pill sits just above the home indicator: 16 px margin + whatever the safe area adds beyond it.
-            child: BottomNav(active: _tab, onChange: (t) => setState(() => _tab = t), bottomInset: (bottom - 16).clamp(0, 100)),
+            // The pill sits just above the home indicator: 12 px gap + whatever the safe area adds beyond it.
+            child: BottomNav(
+              active: _tab,
+              onChange: (t) {
+                BottomNav.collapsed.value = false;
+                setState(() => _tab = t);
+              },
+              bottomInset: (bottom - 12).clamp(0, 100),
+            ),
           ),
         ],
       ),

@@ -40,7 +40,26 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(() => _scrolled.value = _scroll.offset);
+    _scroll.addListener(_onScroll);
+  }
+
+  double _lastOff = 0;
+
+  /// Scrolling down tucks the nav away; scrolling up (or reaching the top) brings it back.
+  void _onScroll() {
+    final off = _scroll.offset;
+    _scrolled.value = off;
+    final d = off - _lastOff;
+    if (off < 80) {
+      BottomNav.collapsed.value = false;
+      _lastOff = off;
+    } else if (d > 8) {
+      BottomNav.collapsed.value = true;
+      _lastOff = off;
+    } else if (d < -8) {
+      BottomNav.collapsed.value = false;
+      _lastOff = off;
+    }
   }
 
   @override
@@ -136,50 +155,55 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
             ),
           ),
         ),
-        // Status-bar scrim: once the header scrolls under the status bar, frost it so the time stays legible.
+        // Status-bar scrim: once the header scrolls under the status bar, the band keeps the
+        // header's colour (category canvas on Top Deals, Events yellow) — frosted, never white.
         Positioned(
           left: 0,
           right: 0,
           top: 0,
-          height: topInset,
+          height: topInset + 22,
           child: IgnorePointer(
             child: ValueListenableBuilder<double>(
               valueListenable: _scrolled,
               builder: (_, off, _) {
-                final o = ((off - 24) / 40).clamp(0.0, 1.0);
+                final o = ((off - 8) / 32).clamp(0.0, 1.0);
                 if (o == 0) return const SizedBox.shrink();
+                final tint = _hub == HomeHub.topDeals ? kCategoryTheme[kCategories[_category]]! : VC.yellow200;
                 return Opacity(
                   opacity: o,
-                  child: ClipRect(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                      child: const ColoredBox(color: Color(0xB8FFFFFF)),
+                  child: TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(end: tint),
+                    duration: VMotion.theme,
+                    builder: (_, c, _) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Frosted band behind the status bar…
+                        SizedBox(
+                          height: topInset,
+                          child: ClipRect(
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                              child: ColoredBox(color: c!.withValues(alpha: 0.94)),
+                            ),
+                          ),
+                        ),
+                        // …that melts into the page instead of ending on a hard edge.
+                        Expanded(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [c.withValues(alpha: 0.94), c.withValues(alpha: 0)],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 );
               },
-            ),
-          ),
-        ),
-        // Events: a warm fade sits behind the floating nav (Figma "Rectangle 1", #F4EFDF00 → #FEF9E6 @58%).
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: BottomNav.clearance + pad.bottom,
-          child: IgnorePointer(
-            child: FadeTransition(
-              opacity: _events,
-              child: const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x00F4EFDF), Color(0xFFFEF9E6)],
-                    stops: [0, .58],
-                  ),
-                ),
-              ),
             ),
           ),
         ),
