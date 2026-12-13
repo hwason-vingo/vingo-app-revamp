@@ -1,0 +1,513 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+
+import '../theme.dart';
+import '../widgets/primitives.dart';
+import 'auction.dart';
+import 'bid_models.dart';
+import 'bid_tokens.dart';
+
+/// Standing colour: green #1, yellow #2, red further back.
+Color standingColor(BidStanding s) => switch (s) {
+  BidStanding.winning => VC.green500,
+  BidStanding.outbid => VC.yellow500,
+  BidStanding.behind => BidC.red500,
+  BidStanding.none => VC.white,
+};
+
+/// "Bids" block of the PDP (Figma 1553:30799 / 33557 / 33876 / 34195): header with Live pill,
+/// the leader tile, divider, ranks 2–5 (or 2–4 · ··· · You), "Show all N bids".
+/// Rows are keyed by bidder and glide to their new rank when the order changes.
+class BidsSection extends StatefulWidget {
+  const BidsSection({super.key, required this.auction});
+  final Auction auction;
+
+  @override
+  State<BidsSection> createState() => _BidsSectionState();
+}
+
+class _BidsSectionState extends State<BidsSection> {
+  bool _expanded = false;
+
+  static const _move = Duration(milliseconds: 520);
+  static const Curve _curve = Cubic(0.22, 1, 0.36, 1);
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.auction;
+    final ranked = a.ranked;
+    final leader = ranked.first;
+    final standing = a.standing;
+    final leadLine = leader.who.isYou
+        ? 'You’re leading at ${inr(leader.amount)}'
+        : '${leader.who.name} is leading at ${inr(leader.amount)}';
+
+    // ── list layout ──
+    final rest = ranked.skip(1).toList();
+    final myRank = a.myRank;
+    final collapsedWithGap = !_expanded && myRank != null && myRank > 5;
+    final visible = <BidEntry>[];
+    if (_expanded) {
+      visible.addAll(rest);
+    } else if (collapsedWithGap) {
+      visible.addAll(rest.take(3));
+    } else {
+      visible.addAll(rest.take(4));
+    }
+    if (collapsedWithGap) visible.add(a.mine!);
+
+    final tops = <String, double>{};
+    var y = 0.0;
+    double? dotsY;
+    for (final (i, e) in visible.indexed) {
+      if (i > 0) y += 12;
+      if (collapsedWithGap && e.who.isYou) {
+        dotsY = y;
+        y += 18 + 12;
+      }
+      tops[e.who.id] = y;
+      y += e.who.isYou ? 53 : 38;
+    }
+    final listHeight = y;
+
+    final rows = <Widget>[];
+    for (final b in Bidders.all) {
+      final entry = ranked.where((e) => e.who.id == b.id).firstOrNull;
+      final rank = entry == null ? 0 : ranked.indexOf(entry) + 1;
+      final shown = tops.containsKey(b.id);
+      // Hidden rows park where they'd come from: the leader above the list, others below it.
+      final top = tops[b.id] ?? (rank == 1 ? -30.0 : listHeight + 10);
+      rows.add(
+        AnimatedPositioned(
+          key: ValueKey(b.id),
+          duration: _move,
+          curve: _curve,
+          left: 0,
+          right: 0,
+          top: top,
+          child: IgnorePointer(
+            ignoring: !shown,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 280),
+              opacity: shown ? 1 : 0,
+              child: entry == null
+                  ? const SizedBox(height: 38)
+                  : _RankRow(entry: entry, rank: rank, standing: standing),
+            ),
+          ),
+        ),
+      );
+    }
+    rows.add(
+      AnimatedPositioned(
+        key: const ValueKey('dots'),
+        duration: _move,
+        curve: _curve,
+        left: 0,
+        top: dotsY ?? listHeight - 18,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 220),
+          opacity: dotsY == null ? 0 : 1,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Text('···', style: VFont.manrope(13, FontWeight.w700, BidC.text3)),
+          ),
+        ),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _FadeText('${a.count} bids placed', style: BidText.heading),
+                  const SizedBox(height: 2),
+                  _FadeText(leadLine, style: BidText.caption),
+                ],
+              ),
+            ),
+            const _LivePill(),
+          ],
+        ),
+        const SizedBox(height: 14),
+        AnimatedSize(
+          duration: _move,
+          curve: _curve,
+          alignment: Alignment.topCenter,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 420),
+            switchInCurve: _curve,
+            switchOutCurve: const Cubic(0.4, 0, 1, 1),
+            layoutBuilder: (current, previous) =>
+                Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+            transitionBuilder: (child, anim) => FadeTransition(
+              opacity: anim,
+              child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(anim), child: child),
+            ),
+            child: _LeaderTile(key: ValueKey(leader.who.id), entry: leader),
+          ),
+        ),
+        const SizedBox(height: 14),
+        const BidDivider(),
+        const SizedBox(height: 14),
+        AnimatedContainer(
+          duration: _move,
+          curve: _curve,
+          height: listHeight,
+          child: Stack(clipBehavior: Clip.none, children: rows),
+        ),
+        const SizedBox(height: 14),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Pressable(
+            onTap: () => setState(() => _expanded = !_expanded),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_expanded ? 'Show fewer bids' : 'Show all ${a.count} bids', style: BidText.captionStrong),
+                const SizedBox(width: 4),
+                AnimatedRotation(
+                  turns: _expanded ? -0.25 : 0.25,
+                  duration: const Duration(milliseconds: 280),
+                  curve: _curve,
+                  child: const VSvg(BidAssets.chevron14, size: 14),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Text that cross-fades (with a 6 pt rise) when its content changes.
+class _FadeText extends StatelessWidget {
+  const _FadeText(this.text, {required this.style});
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 320),
+    layoutBuilder: (current, previous) => Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+    transitionBuilder: (child, anim) => FadeTransition(
+      opacity: anim,
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0, 0.25), end: Offset.zero).animate(anim),
+        child: child,
+      ),
+    ),
+    child: Text(text, key: ValueKey(text), style: style, maxLines: 1),
+  );
+}
+
+/// Red "Live" pill with a softly pulsing dot.
+class _LivePill extends StatefulWidget {
+  const _LivePill();
+  @override
+  State<_LivePill> createState() => _LivePillState();
+}
+
+class _LivePillState extends State<_LivePill> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))
+    ..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 5, 12, 5),
+      decoration: BoxDecoration(color: BidC.red100, borderRadius: BorderRadius.circular(999)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 7,
+            height: 7,
+            child: AnimatedBuilder(
+              animation: _c,
+              builder: (_, _) {
+                final t = _c.value;
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // Expanding halo
+                    Positioned.fill(
+                      child: Transform.scale(
+                        scale: 1 + t * 1.2,
+                        child: Opacity(
+                          opacity: (1 - t) * 0.45,
+                          child: const DecoratedBox(
+                            decoration: BoxDecoration(color: BidC.red500, shape: BoxShape.circle),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(color: BidC.red500, shape: BoxShape.circle),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text('Live', style: BidText.captionStrong),
+        ],
+      ),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar(this.who, {required this.size, required this.style});
+  final Bidder who;
+  final double size;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: who.isYou ? VC.yellow500 : null,
+      gradient: who.isYou
+          ? null
+          : LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [who.from, who.to],
+              stops: const [0.0833, 0.9167],
+            ),
+    ),
+    alignment: Alignment.center,
+    child: Text(who.initials, style: style),
+  );
+}
+
+/// Leader tile: 56 avatar + yellow crown badge, name, "On the throne · held 2m", amount.
+/// When it's you, the tile sits in a green-bordered card (Figma 14 "Tile You").
+class _LeaderTile extends StatelessWidget {
+  const _LeaderTile({super.key, required this.entry});
+  final BidEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final you = entry.who.isYou;
+    final row = Row(
+      children: [
+        SizedBox(
+          width: 58,
+          height: 58,
+          child: Stack(
+            children: [
+              _Avatar(entry.who, size: 56, style: BidText.bodySmallStrong),
+              Positioned(
+                left: 38,
+                top: 38,
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: VC.yellow500,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: VC.white, width: 2),
+                  ),
+                  alignment: Alignment.center,
+                  child: const VSvg(BidAssets.trophy, size: 11),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(entry.who.name, style: BidText.bodyMediumStrong),
+              const SizedBox(height: 2),
+              Text('On the throne · ${heldFor(entry.since)}', style: BidText.caption),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            RollingAmount(value: entry.amount, style: BidText.title),
+            Text('started at ₹1', style: BidText.caption),
+          ],
+        ),
+      ],
+    );
+    if (!you) return row;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+      decoration: BoxDecoration(
+        color: VC.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: VC.green500, width: 1.5),
+        boxShadow: const [BoxShadow(color: Color(0x380ACE82), offset: Offset(0, 6), blurRadius: 9)],
+      ),
+      child: row,
+    );
+  }
+}
+
+/// Ranks 2+: rank, 34 avatar, name, amount. Your row gets a coloured card (yellow #2, red #3+).
+class _RankRow extends StatelessWidget {
+  const _RankRow({required this.entry, required this.rank, required this.standing});
+  final BidEntry entry;
+  final int rank;
+  final BidStanding standing;
+
+  @override
+  Widget build(BuildContext context) {
+    final you = entry.who.isYou;
+    final row = Row(
+      children: [
+        SizedBox(
+          width: 18,
+          child: Text('$rank', style: VFont.manrope(13, FontWeight.w700, you ? VC.ink : BidC.text3), maxLines: 1),
+        ),
+        const SizedBox(width: 12),
+        _Avatar(entry.who, size: 34, style: BidText.captionStrong),
+        const SizedBox(width: 12),
+        Expanded(child: Text(entry.who.name, style: BidText.bodySmallStrong, maxLines: 1)),
+        const SizedBox(width: 12),
+        Text(inr(entry.amount), style: VFont.manrope(13, FontWeight.w700, you ? VC.ink : VC.text2)),
+      ],
+    );
+    if (!you) return Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: row);
+    final c = standing == BidStanding.outbid ? VC.yellow500 : BidC.red500;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 320),
+      padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+      decoration: BoxDecoration(
+        color: VC.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: c, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: c.withValues(alpha: 0x38 / 255),
+            offset: const Offset(0, 6),
+            blurRadius: 9,
+          ),
+        ],
+      ),
+      child: row,
+    );
+  }
+}
+
+/// ₹ amount that counts to its new value (Indian grouping kept while rolling).
+class RollingAmount extends StatefulWidget {
+  const RollingAmount({super.key, required this.value, required this.style, this.from});
+  final int value;
+  final int? from;
+  final TextStyle style;
+
+  @override
+  State<RollingAmount> createState() => _RollingAmountState();
+}
+
+class _RollingAmountState extends State<RollingAmount> {
+  late final int _start = widget.from ?? widget.value;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: _start.toDouble(), end: widget.value.toDouble()),
+      duration: const Duration(milliseconds: 700),
+      curve: const Cubic(0.22, 1, 0.36, 1),
+      builder: (_, v, _) => Text(inr(v.round()), style: widget.style, maxLines: 1),
+    );
+  }
+}
+
+/// "Top bid right now ₹816 · Started at ₹1 / Listed yesterday" — or, once you've bid,
+/// "Your bid · #1 of 93 ₹836" with "49 bids left · Withdraw" under it.
+class BidSummary extends StatelessWidget {
+  const BidSummary({super.key, required this.auction, required this.onWithdraw});
+  final Auction auction;
+  final VoidCallback onWithdraw;
+
+  @override
+  Widget build(BuildContext context) {
+    final mine = auction.mine;
+    final label = mine == null ? 'Top bid right now' : 'Your bid · #${auction.myRank} of ${auction.count}';
+    final amount = mine?.amount ?? auction.topBid;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _FadeText(label, style: VFont.manrope(12, FontWeight.w700, VC.text2)),
+                  RollingAmount(value: amount, style: BidText.display),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('Started at ₹1', style: BidText.bodySmallStrong),
+                  Text('Listed yesterday', style: BidText.caption),
+                ],
+              ),
+            ),
+          ],
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 360),
+          curve: const Cubic(0.22, 1, 0.36, 1),
+          alignment: Alignment.topLeft,
+          child: mine == null
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Row(
+                    children: [
+                      Text('${math.max(0, auction.bidsLeft)} bids left  ·', style: BidText.caption),
+                      const SizedBox(width: 6),
+                      Pressable(
+                        onTap: onWithdraw,
+                        child: Text(
+                          'Withdraw',
+                          style: VFont.manrope(
+                            12,
+                            FontWeight.w700,
+                            VC.text2,
+                          ).copyWith(decoration: TextDecoration.underline, decorationColor: VC.text2),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
