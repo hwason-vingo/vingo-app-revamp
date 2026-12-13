@@ -34,7 +34,7 @@ abstract final class VC {
   static const green100 = Color(0xFFB5F0D9);
   static const pink200 = Color(0xFFFDB9DF);
   static const pink100 = Color(0xFFFEDCEF);
-  static const red500 = Color(0xFFFF5A47);
+  static const red500 = Color(0xFFFF4C36);
   static const red200 = Color(0xFFFF9486);
   static const sale = Color(0xFF008A05);
   static const sold = Color(0xFFE8174A);

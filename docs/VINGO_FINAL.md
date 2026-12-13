@@ -44,6 +44,26 @@ assets/vingo/{header,nav,common,home,events,bid}/   exported from Figma (SVG ico
 - **Every visible asset is the Figma export**, downloaded into `assets/vingo/<area>/`. Never ship a Figma MCP URL.
 - `flutter analyze` must be clean (no errors or warnings) before committing.
 
+## What's interactive
+
+- **Home (For You tab):** rolling search, category tabs (canvas colour glides, tile stretches, icon cue), banner
+  carousel (snaps, auto-advances every 5 s), wishlist hearts, all sections from the For You mock.
+- **Top Deals ⇄ Events ⇄ Coming soon:** the promo pills morph into the Events header (one 560 ms morph); the body
+  fades through to the Events hub.
+- **Events:** "Drops of this week" coverflow (drag, snap, haptic), live countdowns (an "Opens in" drop goes live at
+  0), bell reminders, Previous drops → previous-drop page (hero, price chart, top bidders).
+- **Bid flow:** Bid now → PDP (stretchy hero, reactions + 🔥 burst, leaderboard) → Slide to bid or Custom (ruler
+  sheet) → address sheet → map pin → address details → Review (slide to place bid) → Your bid is live →
+  back to the PDP as #1. With simulation on, you're outbid (#2) after ~8 s and fall to #7 ~14 s later.
+
+## QA deep links (web)
+
+`?hub=events|coming` · `?category=N` · `?slow=8` (all motion 8× slower) · `?page=` one of
+`previous-drop`, `pdp`, `pdp-winning`, `pdp-outbid`, `pdp-behind`, `custom-bid`, `how-bidding`, `reactions`,
+`reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`.
+
+Note: `vingo_shots.mjs --scroll` sends wheel deltas; the web build scrolls roughly ¼ px per unit.
+
 ## Run
 
 ```bash
