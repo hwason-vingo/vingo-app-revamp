@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:material_ui/material_ui.dart' show MaterialApp, ThemeData, PageTransitionsTheme, Colors, ColorScheme, NoSplash;
 import 'package:flutter/widgets.dart';
 
@@ -17,6 +18,7 @@ import 'widgets/primitives.dart';
 ///   ?hub=events | coming        open Home with that hub selected
 ///   ?category=3                 open Home with that category tab selected
 ///   ?page=`id`                  push a registered inner page on top (see debug_routes.dart)
+///   &slow=8                     play every animation 8× slower (motion review)
 ///   &bare=1                     no bezel (exact 402 × 874 for pixel diffs)
 class VingoFinalApp extends StatelessWidget {
   const VingoFinalApp({super.key});
@@ -24,6 +26,8 @@ class VingoFinalApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final params = kIsWeb ? Uri.base.queryParameters : const <String, String>{};
+    final slow = double.tryParse(params['slow'] ?? '');
+    if (slow != null && slow > 0) timeDilation = slow;
     return MaterialApp(
       title: 'Vingo',
       debugShowCheckedModeBanner: false,

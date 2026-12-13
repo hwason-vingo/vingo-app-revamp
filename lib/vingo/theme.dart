@@ -52,6 +52,7 @@ abstract final class VFont {
     height: height,
     letterSpacing: ls,
     leadingDistribution: TextLeadingDistribution.even,
+    decoration: TextDecoration.none,
   );
 
   static TextStyle manrope(double size, FontWeight w, Color c, {double? height = 1.4, double? ls}) => TextStyle(
@@ -63,6 +64,7 @@ abstract final class VFont {
     height: height,
     letterSpacing: ls,
     leadingDistribution: TextLeadingDistribution.even,
+    decoration: TextDecoration.none,
   );
 
   static TextStyle onest(double size, FontWeight w, Color c, {double? height = 1.2, double? ls}) => TextStyle(
@@ -74,6 +76,7 @@ abstract final class VFont {
     height: height,
     letterSpacing: ls,
     leadingDistribution: TextLeadingDistribution.even,
+    decoration: TextDecoration.none,
   );
 
   // Named text styles from Figma ("Title/Large", "Body/Small Strong", …)
