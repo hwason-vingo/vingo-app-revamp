@@ -170,6 +170,8 @@ class _ReviewBidPageState extends State<ReviewBidPage> {
                       SlideToConfirm(
                         label: CoCopy.slide,
                         doneLabel: CoCopy.placing,
+                        glossy: false,
+                        labelInset: 16,
                         onConfirmed: () async {
                           setState(() => _placing = true);
                           await s.placeBid(context);

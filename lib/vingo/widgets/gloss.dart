@@ -29,8 +29,11 @@ class Gloss extends StatelessWidget {
     this.width,
     this.height,
     this.padding,
+    this.flat = false,
   });
 
+  /// Plain fill: no sheen and no inset shadows.
+  final bool flat;
   final Color color;
   final double radius;
   final double sheen;
@@ -54,8 +57,8 @@ class Gloss extends StatelessWidget {
       child: ClipRRect(
         borderRadius: r,
         child: CustomPaint(
-          painter: _GlossPainter(color, sheen, radius),
-          foregroundPainter: InsetShadowPainter(insets, radius),
+          painter: _GlossPainter(color, flat ? 0 : sheen, radius),
+          foregroundPainter: flat ? null : InsetShadowPainter(insets, radius),
           child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
         ),
       ),
@@ -137,6 +140,8 @@ class SlideToConfirm extends StatefulWidget {
     this.height = 60,
     this.enabled = true,
     this.doneLabel,
+    this.glossy = true,
+    this.labelInset = 10,
   });
 
   final String label;
@@ -145,6 +150,12 @@ class SlideToConfirm extends StatefulWidget {
   final Color color;
   final double height;
   final bool enabled;
+
+  /// Glossy finish (PDP bottom bar) or flat fill (Review your bid, Figma 12).
+  final bool glossy;
+
+  /// Gap between the knob and the label (10 in the PDP bar, 16 on Review).
+  final double labelInset;
 
   @override
   State<SlideToConfirm> createState() => _SlideToConfirmState();
@@ -234,6 +245,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
             color: widget.color,
             radius: widget.height / 2,
             height: widget.height,
+            flat: !widget.glossy,
             child: AnimatedBuilder(
               animation: _x,
               builder: (context, _) {
@@ -253,7 +265,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
                       ),
                     ),
                     Positioned(
-                      left: _pad + _knob + 10,
+                      left: _pad + _knob + widget.labelInset,
                       right: 18,
                       top: 0,
                       bottom: 0,
