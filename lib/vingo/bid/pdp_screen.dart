@@ -1,12 +1,509 @@
+import 'dart:async';
+import 'dart:ui' show ImageFilter, PointerDeviceKind;
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../theme.dart';
+import '../widgets/cue.dart';
+import '../widgets/primitives.dart';
+import 'auction.dart';
+import 'bid_bar.dart';
 import 'bid_models.dart';
+import 'bid_tokens.dart';
+import 'checkout/checkout_flow.dart';
+import 'custom_bid_sheet.dart';
+import 'how_bidding_sheet.dart';
+import 'leaderboard.dart';
+import 'pdp_sections.dart';
+import 'reactions.dart';
 
-/// Product page for a live drop (Figma "Bid flow · 03 PDP" 1553:30270 and its states). (Placeholder — being built.)
-class BidPdpScreen extends StatelessWidget {
-  const BidPdpScreen({super.key, this.product = datsun});
+export 'auction.dart' show BidDemo;
+
+/// What to open on top of the PDP right away (debug routes).
+enum BidOverlay { none, customBid, howBidding, reactions, burst }
+
+/// Product page for a live drop (Figma "Dev handoff - Final Events": 03 PDP 1553:30270, 04 full
+/// scroll 1553:30592, 05/06 reactions, 07 custom bid, 08 how bidding works, 14/15/16 bid states).
+///
+/// Pushed full-screen over the tab shell; draws its own bottom bar. Slide-to-bid / Custom →
+/// [startCheckout]; on success the page celebrates "You’re #1" and then simulates the live
+/// auction (outbid after ~8 s, pushed to #7 ~14 s later).
+class BidPdpScreen extends StatefulWidget {
+  const BidPdpScreen({
+    super.key,
+    this.product = datsun,
+    this.initialState = BidDemo.idle,
+    this.initialOverlay = BidOverlay.none,
+    this.simulate = true,
+  });
+
+  final BidProduct product;
+  final BidDemo initialState;
+  final BidOverlay initialOverlay;
+
+  /// Run the demo auction (other bidders reacting to yours).
+  final bool simulate;
+
+  @override
+  State<BidPdpScreen> createState() => _BidPdpScreenState();
+}
+
+class _BidPdpScreenState extends State<BidPdpScreen> {
+  late final Auction _auction = Auction(widget.product, demo: widget.initialState)..addListener(_changed);
+  final _scroll = ScrollController();
+  final _rootKey = GlobalKey();
+  final _reactKey = GlobalKey();
+
+  Rect? _pickerAnchor; // picker open when set
+  ({String emoji, Rect anchor, int id})? _burst;
+  int _burstId = 0;
+  int _celebrate = 0;
+  bool _liked = false;
+  Timer? _sim;
+
+  static const _heroH = 400.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleSim();
+    if (widget.initialOverlay != BidOverlay.none) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        switch (widget.initialOverlay) {
+          case BidOverlay.customBid:
+            _custom();
+          case BidOverlay.howBidding:
+            _info();
+          case BidOverlay.reactions:
+            _openReactions();
+          case BidOverlay.burst:
+            _pick('🔥');
+          case BidOverlay.none:
+            break;
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _sim?.cancel();
+    _auction.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  // ── live auction ──
+  void _scheduleSim() {
+    _sim?.cancel();
+    if (!widget.simulate) return;
+    switch (_auction.standing) {
+      case BidStanding.winning:
+        _sim = Timer(const Duration(seconds: 8), () {
+          _auction.outbid();
+          HapticFeedback.mediumImpact();
+          _scheduleSim();
+        });
+      case BidStanding.outbid:
+        _sim = Timer(const Duration(seconds: 14), () {
+          _auction.fallBehind();
+          HapticFeedback.mediumImpact();
+          _scheduleSim();
+        });
+      case BidStanding.none:
+      case BidStanding.behind:
+        break;
+    }
+  }
+
+  void _placeBid(int amount) {
+    _auction.placeMyBid(amount);
+    if (_auction.standing == BidStanding.winning) {
+      _celebrate++;
+      HapticFeedback.lightImpact();
+    }
+    _scheduleSim();
+  }
+
+  Future<void> _bid(int amount) async {
+    final ok = await startCheckout(context, product: widget.product, amount: amount);
+    if (ok && mounted) _placeBid(amount);
+  }
+
+  Future<void> _slide() => _bid(_auction.nextBid);
+
+  Future<void> _custom() async {
+    final amount = await showCustomBidSheet(
+      context,
+      product: widget.product,
+      topBid: _auction.topBid,
+      leaderName: _auction.leader.who.name,
+      minBid: _auction.nextBid,
+    );
+    if (amount != null && mounted) await _bid(amount);
+  }
+
+  Future<void> _info() => showHowBiddingSheet(context, product: widget.product);
+
+  void _withdraw() {
+    _sim?.cancel();
+    _auction.withdraw();
+    HapticFeedback.selectionClick();
+  }
+
+  // ── reactions ──
+  Rect? _reactRect() {
+    final root = _rootKey.currentContext?.findRenderObject() as RenderBox?;
+    final btn = _reactKey.currentContext?.findRenderObject() as RenderBox?;
+    if (root == null || btn == null) return null;
+    return btn.localToGlobal(Offset.zero, ancestor: root) & btn.size;
+  }
+
+  void _openReactions() {
+    final r = _reactRect();
+    if (r == null) return;
+    HapticFeedback.selectionClick();
+    setState(() => _pickerAnchor = r);
+  }
+
+  void _pick(String emoji) {
+    final r = _reactRect();
+    if (r == null) return;
+    setState(() => _burst = (emoji: emoji, anchor: r, id: ++_burstId));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    final bottomSpace = BidBottomBar.barBottom(context) + 176 + 6; // Figma: 201 below the content
+    final a = _auction;
+
+    final content = <Widget>[
+      // New · Sealed
+      Row(
+        children: [
+          for (final (i, t) in ['New', 'Sealed'].indexed) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: BidC.border),
+              ),
+              child: Text(t, style: BidText.captionStrong),
+            ),
+          ],
+        ],
+      ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.product.categoryPath.replaceAll('›', ' › '), style: BidText.caption),
+          const SizedBox(height: 4),
+          Text(widget.product.title, style: BidText.title),
+        ],
+      ),
+      BidsSection(auction: a),
+      BidSummary(auction: a, onWithdraw: _withdraw),
+      ...pdpInfoSections(context, widget.product),
+    ];
+
+    return ColoredBox(
+      color: VC.white,
+      child: Stack(
+        key: _rootKey,
+        children: [
+          // ── page ──
+          Positioned.fill(
+            // Mouse-drag scrolling too, so the web design preview behaves like a phone.
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+              child: SingleChildScrollView(
+                controller: _scroll,
+                physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                child: Stack(
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Hero(product: widget.product, scroll: _scroll, height: _heroH, onLongPress: _openReactions),
+                        const SizedBox(height: 10),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final (i, w) in content.indexed) ...[if (i > 0) const SizedBox(height: 16), w],
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: bottomSpace),
+                      ],
+                    ),
+                    // Reaction button straddling the photo's bottom edge (338, 376).
+                    Positioned(
+                      right: 16,
+                      top: 376,
+                      child: ReactionButton(key: _reactKey, onTap: _openReactions, onLongPress: _openReactions),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // ── header ──
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: _Header(
+              scroll: _scroll,
+              title: widget.product.title,
+              topInset: top,
+              liked: _liked,
+              onBack: () => Navigator.of(context).maybePop(),
+              onShare: () {},
+              onLike: () => setState(() => _liked = !_liked),
+            ),
+          ),
+
+          // ── bottom bar ──
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: BidBottomBar(auction: a, celebrate: _celebrate, onCustom: _custom, onSlide: _slide, onInfo: _info),
+          ),
+
+          // ── reactions ──
+          if (_pickerAnchor != null)
+            Positioned.fill(
+              child: ReactionPicker(
+                anchor: _pickerAnchor!,
+                onPick: _pick,
+                onClose: () => setState(() => _pickerAnchor = null),
+              ),
+            ),
+          if (_burst != null)
+            Positioned.fill(
+              child: ReactionBurst(
+                key: ValueKey(_burst!.id),
+                emoji: _burst!.emoji,
+                anchor: _burst!.anchor,
+                origin: _burst!.anchor.center,
+                onDone: () => setState(() => _burst = null),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 402 × 400 photo: stretches on pull-down overscroll, parallaxes (0.45×) on scroll.
+/// "Freebie Friday · ends in 1h 27m" chip sits at (14, 351).
+class _Hero extends StatelessWidget {
+  const _Hero({required this.product, required this.scroll, required this.height, required this.onLongPress});
+  final BidProduct product;
+  final ScrollController scroll;
+  final double height;
+  final VoidCallback onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: scroll,
+              builder: (_, image) {
+                final off = scroll.hasClients ? scroll.offset : 0.0;
+                if (off < 0) {
+                  // Pull-down: grow upwards so the photo stays pinned to the screen top.
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [Positioned(left: 0, right: 0, top: off, height: height - off, child: image!)],
+                  );
+                }
+                return ClipRect(
+                  child: Transform.translate(offset: Offset(0, off * 0.45), child: image),
+                );
+              },
+              child: GestureDetector(
+                onLongPress: () {
+                  HapticFeedback.mediumImpact();
+                  onLongPress();
+                },
+                child: ColoredBox(
+                  color: VC.bg2,
+                  child: Image.asset(product.image, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+                ),
+              ),
+            ),
+          ),
+          Positioned(left: 14, top: 351, child: _FreebieChip(product: product)),
+        ],
+      ),
+    );
+  }
+}
+
+class _FreebieChip extends StatelessWidget {
+  const _FreebieChip({required this.product});
   final BidProduct product;
 
   @override
-  Widget build(BuildContext context) => const ColoredBox(color: Color(0xFFFFFFFF));
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+      decoration: BoxDecoration(
+        color: VC.white,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: BidShadow.floating,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const VSvg(BidAssets.clock14, size: 14),
+          const SizedBox(width: 8),
+          Text(product.eventLabel, style: BidText.captionStrong),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.circular(999)),
+            child: Text(product.endsIn, style: VFont.manrope(12, FontWeight.w700, VC.white)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Back · share · heart (40 round #F2F2F2 buttons at y = status bar − 8). Once the photo scrolls
+/// away a frosted bar (blur 20, white 78 %) fades in behind them with the product title.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.scroll,
+    required this.title,
+    required this.topInset,
+    required this.liked,
+    required this.onBack,
+    required this.onShare,
+    required this.onLike,
+  });
+  final ScrollController scroll;
+  final String title;
+  final double topInset;
+  final bool liked;
+  final VoidCallback onBack, onShare, onLike;
+
+  @override
+  Widget build(BuildContext context) {
+    final btnTop = topInset - 8;
+    final barH = btnTop + 40 + 8;
+    return AnimatedBuilder(
+      animation: scroll,
+      builder: (context, buttons) {
+        final off = scroll.hasClients ? scroll.offset : 0.0;
+        final p = ((off - (400 - barH - 60)) / 60).clamp(0.0, 1.0);
+        return SizedBox(
+          height: barH,
+          child: Stack(
+            children: [
+              if (p > 0)
+                Positioned.fill(
+                  child: ClipRect(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 20 * p, sigmaY: 20 * p),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: VC.white.withValues(alpha: 0.78 * p),
+                          border: Border(
+                            bottom: BorderSide(color: BidC.border.withValues(alpha: p)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              Positioned(
+                left: 68,
+                right: 112,
+                top: btnTop,
+                height: 40,
+                child: Opacity(
+                  opacity: p,
+                  child: Transform.translate(
+                    offset: Offset(0, 6 * (1 - p)),
+                    child: Center(
+                      child: Text(title, style: BidText.bodyMediumStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
+                ),
+              ),
+              buttons!,
+            ],
+          ),
+        );
+      },
+      child: Stack(
+        children: [
+          Positioned(
+            left: 16,
+            top: btnTop,
+            child: _RoundButton(onTap: onBack, child: const VSvg(BidAssets.arrowLeft, size: 18)),
+          ),
+          Positioned(
+            right: 60,
+            top: btnTop,
+            child: _RoundButton(onTap: onShare, child: const VSvg(BidAssets.share, size: 18)),
+          ),
+          Positioned(
+            right: 12,
+            top: btnTop,
+            child: _RoundButton(
+              onTap: onLike,
+              child: Cue(
+                kind: CueKind.beat,
+                active: liked,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 160),
+                  child: VSvg(liked ? BidAssets.heartFill : BidAssets.heart, key: ValueKey(liked), size: 18),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({required this.onTap, required this.child});
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    onTap: onTap,
+    scale: 0.9,
+    child: Container(
+      width: 40,
+      height: 40,
+      decoration: const BoxDecoration(color: VC.bg2, shape: BoxShape.circle),
+      alignment: Alignment.center,
+      child: child,
+    ),
+  );
 }
