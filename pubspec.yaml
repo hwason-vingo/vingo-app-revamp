@@ -15,6 +15,9 @@ dependencies:
   url_launcher: ^6.3.1
   # Shake the device to reopen the screen gallery (native only).
   sensors_plus: ^6.1.1
+  flutter_svg: ^2.5.1
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
 
 dev_dependencies:
   flutter_test:
@@ -27,6 +30,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    # Final Home + Events (Figma "Dev handoff · Final homepage" / "Dev handoff - Final Events")
+    - assets/vingo/header/
+    - assets/vingo/nav/
+    - assets/vingo/common/
+    - assets/vingo/home/
+    - assets/vingo/events/
+    - assets/vingo/bid/
   fonts:
     - family: PlusJakartaSans
       fonts:
@@ -40,6 +50,13 @@ flutter:
           weight: 700
         - asset: assets/fonts/PlusJakartaSans_800ExtraBold.ttf
           weight: 800
+    # Variable fonts (Google Fonts) — pick the weight with TextStyle.fontVariations (see lib/vingo/theme.dart).
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Variable.ttf
+    - family: Onest
+      fonts:
+        - asset: assets/fonts/Onest-Variable.ttf
 
 # `dart run flutter_launcher_icons` — same icon set as the Expo app.json.
 flutter_launcher_icons:

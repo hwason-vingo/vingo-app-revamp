@@ -1,0 +1,189 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/widgets.dart';
+
+import '../events/coming_soon_body.dart';
+import '../events/events_body.dart';
+import '../home/home_body.dart';
+import '../theme.dart';
+import 'bottom_nav.dart';
+import 'header.dart';
+
+/// The "For You" tab: the themed header plus the feed under it. The promo hubs in the header
+/// switch the feed between the home sections (Top Deals) and the Events page, morphing the
+/// header between its two Figma states.
+class HomeFeed extends StatefulWidget {
+  const HomeFeed({super.key, this.initialHub = HomeHub.topDeals, this.initialCategory = 0});
+  final HomeHub initialHub;
+  final int initialCategory;
+
+  @override
+  State<HomeFeed> createState() => _HomeFeedState();
+}
+
+class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
+  late HomeHub _hub = widget.initialHub;
+  late int _category = widget.initialCategory;
+  final _scroll = ScrollController();
+  final _scrolled = ValueNotifier<double>(0);
+
+  /// Category change: the feed dips (opacity .35, +10 px) and rises back in 320 ms.
+  late final AnimationController _dip = AnimationController(vsync: this, duration: const Duration(milliseconds: 320), value: 1);
+
+  /// Events nav-backdrop fade follows the hub.
+  late final AnimationController _events = AnimationController(
+    vsync: this,
+    duration: VMotion.morph,
+    value: _hub == HomeHub.topDeals ? 0 : 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() => _scrolled.value = _scroll.offset);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _scrolled.dispose();
+    _dip.dispose();
+    _events.dispose();
+    super.dispose();
+  }
+
+  void _setHub(HomeHub h) {
+    if (h == _hub) return;
+    setState(() => _hub = h);
+    if (h == HomeHub.topDeals) {
+      _events.animateBack(0, curve: VMotion.inOut);
+    } else {
+      _events.animateTo(1, curve: VMotion.inOut);
+    }
+    if (_scroll.hasClients && _scroll.offset > 0) {
+      _scroll.animateTo(0, duration: VMotion.morph, curve: VMotion.inOut);
+    }
+  }
+
+  void _setCategory(int c) {
+    if (c == _category) return;
+    setState(() => _category = c);
+    _dip.forward(from: 0);
+  }
+
+  Widget _body() {
+    switch (_hub) {
+      case HomeHub.topDeals:
+        return AnimatedBuilder(
+          key: const ValueKey('home'),
+          animation: _dip,
+          builder: (_, child) {
+            final v = Curves.easeOutCubic.transform(_dip.value);
+            return Opacity(
+              opacity: 0.35 + 0.65 * v,
+              child: Transform.translate(offset: Offset(0, 10 * (1 - v)), child: child),
+            );
+          },
+          child: HomeBody(category: kCategories[_category]),
+        );
+      case HomeHub.events:
+        return const EventsBody(key: ValueKey('events'));
+      case HomeHub.comingSoon:
+        return const ComingSoonBody(key: ValueKey('coming'));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pad = MediaQuery.paddingOf(context);
+    final topInset = pad.top;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: SingleChildScrollView(
+            controller: _scroll,
+            clipBehavior: Clip.none,
+            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HomeHeader(topInset: topInset, hub: _hub, category: _category, onHub: _setHub, onCategory: _setCategory),
+                // Fade-through: the old feed leaves fast, the new one rises in.
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 460),
+                  reverseDuration: const Duration(milliseconds: 160),
+                  switchInCurve: const Interval(0.25, 1, curve: Cubic(0.22, 1, 0.36, 1)),
+                  switchOutCurve: Curves.easeIn,
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.topCenter,
+                    children: [
+                      ...previous.map((p) => Positioned(left: 0, right: 0, top: 0, child: p)),
+                      ?current,
+                    ],
+                  ),
+                  transitionBuilder: (child, a) => FadeTransition(
+                    opacity: a,
+                    child: AnimatedBuilder(
+                      animation: a,
+                      builder: (_, c) => Transform.translate(offset: Offset(0, 18 * (1 - a.value)), child: c),
+                      child: child,
+                    ),
+                  ),
+                  child: _body(),
+                ),
+                SizedBox(height: BottomNav.clearance + pad.bottom),
+              ],
+            ),
+          ),
+        ),
+        // Status-bar scrim: once the header scrolls under the status bar, frost it so the time stays legible.
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: topInset,
+          child: IgnorePointer(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _scrolled,
+              builder: (_, off, _) {
+                final o = ((off - 24) / 40).clamp(0.0, 1.0);
+                if (o == 0) return const SizedBox.shrink();
+                return Opacity(
+                  opacity: o,
+                  child: ClipRect(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                      child: const ColoredBox(color: Color(0xB8FFFFFF)),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        // Events: a warm fade sits behind the floating nav (Figma "Rectangle 1", #F4EFDF00 → #FEF9E6 @58%).
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: BottomNav.clearance + pad.bottom,
+          child: IgnorePointer(
+            child: FadeTransition(
+              opacity: _events,
+              child: const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00F4EFDF), Color(0xFFFEF9E6)],
+                    stops: [0, .58],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

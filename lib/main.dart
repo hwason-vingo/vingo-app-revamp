@@ -14,6 +14,7 @@ import 'app/shell.dart';
 import 'app/types.dart';
 import 'assets/images.dart';
 import 'theme/theme.dart';
+import 'vingo/app.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +31,8 @@ void main() {
       systemNavigationBarIconBrightness: Brightness.dark,
     ));
   }
-  runApp(const VingoApp());
+  // Final Home + Events build (lib/vingo). The earlier design-review gallery is still at ?legacy=1 on web.
+  runApp(readParams().containsKey('legacy') ? const VingoApp() : const VingoFinalApp());
 }
 
 /// Web deep links for review/QA:  ?screen=<id>  &scheme=dark  &bare=1 (no bezel)

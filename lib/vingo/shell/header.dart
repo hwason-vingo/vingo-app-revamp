@@ -1,0 +1,683 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/widgets.dart';
+
+import '../theme.dart';
+import '../widgets/cue.dart';
+import '../widgets/primitives.dart';
+
+/// The three promo hubs under search. Top Deals = the regular home feed; Events (renamed from
+/// "Deals") and Coming soon switch the page into the expanded "event tabs" header.
+enum HomeHub { topDeals, events, comingSoon }
+
+const kCategories = [
+  'For You',
+  'Gaming',
+  'Watches',
+  'Electronics',
+  'Collectibles',
+  'Phones',
+  'Laptops',
+  'Cameras',
+  'Audio',
+  'Sneakers',
+  'Music',
+];
+
+/// header/theme/<category> (Figma "Header theme — canvas colour per category tab").
+const kCategoryTheme = <String, Color>{
+  'For You': Color(0xFF83CAFE),
+  'Gaming': Color(0xFFCBACF8),
+  'Watches': Color(0xFF6CE2B4),
+  'Electronics': Color(0xFFC1E5FF),
+  'Collectibles': Color(0xFFFDB9DF),
+  'Phones': Color(0xFFFF9486),
+  'Laptops': Color(0xFFFFE97F),
+  'Cameras': Color(0xFFE5D6FC),
+  'Audio': Color(0xFFFFF4BF),
+  'Sneakers': Color(0xFFB5F0D9),
+  'Music': Color(0xFFFEDCEF),
+};
+
+const _tabCue = <String, CueKind>{
+  'For You': CueKind.hop,
+  'Gaming': CueKind.dance,
+  'Watches': CueKind.wobble,
+  'Electronics': CueKind.pop,
+  'Collectibles': CueKind.bounce,
+  'Phones': CueKind.tilt,
+  'Laptops': CueKind.pop,
+  'Cameras': CueKind.flash,
+  'Audio': CueKind.beat,
+  'Sneakers': CueKind.step,
+  'Music': CueKind.sway,
+};
+
+const _hubs = [
+  (label: 'Top Deals', asset: 'assets/vingo/header/promo_top_deals.png', cue: CueKind.wobble),
+  (label: 'Events', asset: 'assets/vingo/header/promo_events.png', cue: CueKind.flash),
+  (label: 'Coming soon', asset: 'assets/vingo/header/promo_coming_soon.png', cue: CueKind.bounce),
+];
+
+/// Figma geometry (y measured in the 402-wide frame with a 47 px status bar).
+abstract final class _G {
+  static const homeHeight = 394.0, homeCanvas = 371.0; // Home/Header
+  static const eventsHeight = 277.0; // Home/Header · Events selected
+  static const topBar = 47.0, search = 115.0, promoRow = 173.0, tabBar = 245.0;
+  static const pillTop = promoRow + 16, pillH = 42.0, pillIcon = 28.0;
+  static const colLeft = 16.0, colW = 123.333;
+  static const tabRowTop = 187.0, tabIcon = 40.0, tabIconSel = 50.0, underlineTop = tabRowTop + 82;
+  static const tile = 72.0, tileH = 59.0, tileGap = 6.0, tilePadX = 10.0;
+}
+
+/// Home/Header (Figma 928:1162) and Home/Header · Events selected (1293:13157) as one widget.
+///
+/// Motion:
+/// * hub switch (Top Deals ⇄ Events/Coming soon) — the pills shed their backgrounds while each
+///   icon grows (28 → 40/50) and its label drops beneath it; the category row fades and lifts
+///   away; the canvas cross-fades from the category colour to the yellow events gradient and the
+///   header shortens 394 → 277. Reversible, driven by one controller ([VMotion.morph]).
+/// * hub select inside the events tabs — underline and the 50 px "selected" icon glide (spring).
+/// * category select — canvas colour cross-fades (250 ms), the white tile glides with a slight
+///   stretch, the tab bar auto-scrolls, and the picked glyph plays its micro-cue.
+/// * search placeholder rolls through trending terms every 2.8 s.
+class HomeHeader extends StatefulWidget {
+  const HomeHeader({
+    super.key,
+    required this.topInset,
+    required this.hub,
+    required this.category,
+    required this.onHub,
+    required this.onCategory,
+  });
+
+  /// Height of the status-bar area (47 in Figma; the real safe-area top on device).
+  final double topInset;
+  final HomeHub hub;
+  final int category;
+  final ValueChanged<HomeHub> onHub;
+  final ValueChanged<int> onCategory;
+
+  /// Header height for a given morph progress (0 = home, 1 = events).
+  static double heightFor(double t, double topInset) => lerpDouble(_G.homeHeight, _G.eventsHeight, t)! + (topInset - VFrame.figmaStatusBar);
+
+  @override
+  State<HomeHeader> createState() => _HomeHeaderState();
+}
+
+class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
+  late final AnimationController _morph = AnimationController(
+    vsync: this,
+    duration: VMotion.morph,
+    value: widget.hub == HomeHub.topDeals ? 0 : 1,
+  );
+  late final SpringValue _sel = SpringValue(
+    this,
+    widget.hub.index.toDouble(),
+    spring: const SpringDescription(mass: 1, stiffness: 300, damping: 26),
+  );
+
+  @override
+  void didUpdateWidget(HomeHeader old) {
+    super.didUpdateWidget(old);
+    if (old.hub != widget.hub) {
+      _sel.to(widget.hub.index.toDouble());
+      final expanded = widget.hub != HomeHub.topDeals;
+      if (expanded) {
+        _morph.animateTo(1, curve: VMotion.inOut);
+      } else {
+        _morph.animateBack(0, curve: VMotion.inOut);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _morph.dispose();
+    _sel.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dy = widget.topInset - VFrame.figmaStatusBar;
+    return AnimatedBuilder(
+      animation: Listenable.merge([_morph, _sel.controller]),
+      builder: (context, _) {
+        final t = _morph.value;
+        final height = HomeHeader.heightFor(t, widget.topInset);
+        return SizedBox(
+          height: height,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // ── Canvas (category colour → yellow events gradient) ──
+              Positioned(
+                left: 0,
+                right: 0,
+                top: -800, // runs up into the overscroll area
+                height: 800 + lerpDouble(_G.homeCanvas, _G.eventsHeight, t)! + dy,
+                child: _Canvas(color: kCategoryTheme[kCategories[widget.category]]!, events: t, topRun: 800),
+              ),
+              // ── Top bar · y47 ──
+              Positioned(left: 0, right: 0, top: _G.topBar + dy, height: 52, child: const _TopBar()),
+              // ── Search · y115 ──
+              Positioned(left: 16, right: 16, top: _G.search + dy, height: 58, child: const _SearchBar()),
+              // ── Category tab bar · y245 — fades and lifts away as the hub row expands ──
+              Positioned(
+                left: 0,
+                right: 0,
+                top: _G.tabBar + dy,
+                height: 89,
+                child: IgnorePointer(
+                  ignoring: t > 0.01,
+                  child: Opacity(
+                    opacity: (1 - t * 1.8).clamp(0.0, 1.0),
+                    child: Transform.translate(
+                      offset: Offset(0, -14 * Curves.easeIn.transform(t)),
+                      child: _CategoryBar(selected: widget.category, onSelect: widget.onCategory),
+                    ),
+                  ),
+                ),
+              ),
+              // ── Promo pills ⇄ event tabs ──
+              ..._hubItems(t, dy),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // Pill-mode widths come from the label text (8 + icon 28 + gap 6 + text + 16).
+  static final _pillWidths = <String, double>{};
+  double _pillWidth(String label, bool bold) {
+    final key = '$label$bold';
+    return _pillWidths[key] ??= () {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: VFont.pjs(14, bold ? FontWeight.w600 : FontWeight.w400, VC.ink, height: 20 / 14),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      return 8 + _G.pillIcon + 6 + tp.width + 16 + (bold ? 2 : 0); // selected pill has a 1px white border
+    }();
+  }
+
+  List<Widget> _hubItems(double t, double dy) {
+    final sel = _sel.value;
+    final te = VMotion.out.transform(t); // eased for positions
+    var pillX = _G.colLeft;
+    final out = <Widget>[];
+    for (var i = 0; i < _hubs.length; i++) {
+      final h = _hubs[i];
+      final s = (1 - (sel - i).abs()).clamp(0.0, 1.0); // selectedness 0..1
+      final bold = s > 0.5;
+      final pw = _pillWidth(h.label, bold);
+      // Pill geometry (home)
+      final pillRect = Rect.fromLTWH(pillX, _G.pillTop + dy, pw, _G.pillH);
+      pillX += pw + 10;
+      // Column geometry (events)
+      final colRect = Rect.fromLTWH(_G.colLeft + i * _G.colW, _G.tabRowTop + dy, _G.colW, 90);
+      final box = Rect.lerp(pillRect, colRect, te)!;
+
+      // Icon: 28 at pill-left → 40 (50 when selected) centred in the column
+      final tabIcon = lerpDouble(_G.tabIcon, _G.tabIconSel, s)!;
+      final tabIconTop = lerpDouble(7, 0, s)!;
+      final iconSize = lerpDouble(_G.pillIcon, tabIcon, te)!;
+      final iconLeftPill = 8.0, iconTopPill = 7.0;
+      final iconLeftTab = (box.width - tabIcon) / 2;
+      final iconLeft = lerpDouble(iconLeftPill, iconLeftTab, te)!;
+      final iconTop = lerpDouble(iconTopPill, tabIconTop, te)!;
+
+      // Label: right of the icon → centred under it
+      final labelStyle = VFont.pjs(
+        14,
+        bold ? FontWeight.w600 : FontWeight.w400,
+        Color.lerp(VC.ink, Color.lerp(VC.text2, VC.ink, s)!, t)!,
+        height: 20 / 14,
+      );
+      final tp = TextPainter(
+        text: TextSpan(text: h.label, style: labelStyle),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final labelLeft = lerpDouble(42 + (bold ? 1 : 0), (box.width - tp.width) / 2, te)!;
+      final labelTop = lerpDouble(11, 56, te)!;
+
+      // Pill background: selected = white + shadow, default = white @55%; fades out as the row expands
+      final bgOpacity = (1 - t * 1.6).clamp(0.0, 1.0);
+      final bgColor = Color.lerp(const Color(0x8CFFFFFF), VC.white, s)!;
+
+      out.add(
+        Positioned.fromRect(
+          rect: box,
+          child: Pressable(
+            scale: 0.95,
+            onTap: () => widget.onHub(HomeHub.values[i]),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                if (bgOpacity > 0)
+                  Positioned.fill(
+                    child: Opacity(
+                      opacity: bgOpacity,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: bgColor,
+                          borderRadius: BorderRadius.circular(999),
+                          border: s > 0.5 ? Border.all(color: VC.white) : null,
+                          boxShadow: s > 0.01 ? VShadow.pillSelected.map((b) => b.scale(s)).toList() : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                // yellow glow behind the selected event icon
+                if (t > 0 && s > 0)
+                  Positioned(
+                    left: iconLeft + iconSize / 2 - 34,
+                    top: iconTop + iconSize / 2 - 34,
+                    width: 68,
+                    height: 68,
+                    child: IgnorePointer(
+                      child: Opacity(
+                        opacity: (t * s).clamp(0.0, 1.0),
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(colors: [Color(0x66FFDA2A), Color(0x00FFDA2A)]),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                Positioned(
+                  left: iconLeft,
+                  top: iconTop,
+                  width: iconSize,
+                  height: iconSize,
+                  child: Cue(
+                    kind: h.cue,
+                    active: s > 0.99,
+                    child: Image.asset(h.asset, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+                  ),
+                ),
+                Positioned(
+                  left: labelLeft,
+                  top: labelTop,
+                  child: Text(h.label, style: labelStyle, maxLines: 1, softWrap: false),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    // Underline under the selected event tab (54 × 2.5, r2), glides with the selection spring
+    if (t > 0) {
+      final ux = _G.colLeft + sel * _G.colW + (_G.colW - 54) / 2;
+      out.add(
+        Positioned(
+          left: ux,
+          top: _G.underlineTop + dy,
+          width: 54,
+          height: 2.5,
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: Curves.easeIn.transform(((t - 0.35) / 0.65).clamp(0.0, 1.0)),
+              child: Transform.scale(
+                scaleX: Curves.easeOutBack.transform(((t - 0.35) / 0.65).clamp(0.0, 1.0)),
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.all(Radius.circular(2))),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return out;
+  }
+}
+
+/// Canvas: category colour (250 ms cross-fade) with the white fade on top; the yellow events
+/// gradient cross-fades in over it as [events] goes 0 → 1.
+class _Canvas extends StatelessWidget {
+  const _Canvas({required this.color, required this.events, required this.topRun});
+  final Color color;
+  final double events, topRun;
+
+  static const _fade = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0x00FFFFFF), Color(0x4DFFFFFF), Color(0x8CFFFFFF), Color(0xDBFFFFFF), Color(0xFFFFFFFF)],
+    stops: [0, .45, .7, .88, 1],
+  );
+  static const _eventsGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [VC.yellow200, VC.yellow100, VC.yellow50, VC.white],
+    stops: [0, .5, .85, 1],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<Color?>(
+      tween: ColorTween(end: color),
+      duration: VMotion.theme,
+      curve: Curves.easeOut,
+      builder: (_, c, _) => Column(
+        children: [
+          // overscroll run-up: solid top colour
+          SizedBox(
+            height: topRun,
+            child: ColoredBox(color: Color.lerp(c, VC.yellow200, events)!),
+          ),
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: c!),
+                if (events > 0)
+                  Opacity(
+                    opacity: events,
+                    child: const DecoratedBox(decoration: BoxDecoration(gradient: _eventsGradient)),
+                  ),
+                const DecoratedBox(decoration: BoxDecoration(gradient: _fade)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, right: 16, top: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const VSvg('assets/vingo/header/logo.svg', width: 74, height: 21.891),
+              const SizedBox(height: 6),
+              Pressable(
+                scale: 0.97,
+                onTap: () {},
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const VSvg('assets/vingo/header/pin.svg', size: 16),
+                    const SizedBox(width: 4),
+                    Text('Indiranagar, 560038', style: VFont.pjs(14, FontWeight.w600, VC.ink, height: 20 / 14)),
+                    const SizedBox(width: 4),
+                    const VSvg('assets/vingo/header/chevron_down.svg', size: 16),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Pressable(
+            onTap: () {},
+            child: Container(
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.circular(999)),
+              child: Text('Sign in', style: VFont.pjs(14, FontWeight.w600, VC.white)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SearchBar extends StatelessWidget {
+  const _SearchBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      scale: 0.985,
+      onTap: () {},
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999), boxShadow: VShadow.search),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [VSvg('assets/vingo/header/search.svg', size: 20), SizedBox(width: 8), _RollingSearch()],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Search for iPhones" — the term rolls up to the next trending search every 2.8 s.
+class _RollingSearch extends StatefulWidget {
+  const _RollingSearch();
+
+  @override
+  State<_RollingSearch> createState() => _RollingSearchState();
+}
+
+class _RollingSearchState extends State<_RollingSearch> with SingleTickerProviderStateMixin {
+  static const _terms = ['iPhones', 'PS5 controller', 'Apple Watch', 'film cameras', 'AirPods Pro'];
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 360));
+  late final Timer _timer;
+  var _i = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 2800), (_) {
+      _c.forward(from: 0).whenComplete(() {
+        if (!mounted) return;
+        setState(() => _i = (_i + 1) % _terms.length);
+        _c.value = 0;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = VFont.pjs(14, FontWeight.w600, VC.ink, height: 20 / 14);
+    final next = (_i + 1) % _terms.length;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('Search for ', style: style),
+        ClipRect(
+          child: SizedBox(
+            height: 20,
+            child: AnimatedBuilder(
+              animation: _c,
+              builder: (_, _) {
+                final v = Curves.easeInOutCubic.transform(_c.value);
+                final w0 = _w(_terms[_i], style), w1 = _w(_terms[next], style);
+                return SizedBox(
+                  width: lerpDouble(w0, w1, v),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        left: 0,
+                        top: -20 * v,
+                        child: Opacity(
+                          opacity: 1 - v,
+                          child: Text(_terms[_i], style: style),
+                        ),
+                      ),
+                      Positioned(
+                        left: 0,
+                        top: 20 * (1 - v),
+                        child: Opacity(
+                          opacity: v,
+                          child: Text(_terms[next], style: style),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  static double _w(String s, TextStyle st) => (TextPainter(
+    text: TextSpan(text: s, style: st),
+    textDirection: TextDirection.ltr,
+  )..layout()).width;
+}
+
+/// Home/Category tab bar: 11 tabs (72 × 59, gap 6, padding 10), white tile glides to the
+/// selected tab, bar keeps the selection (plus a neighbour) in view.
+class _CategoryBar extends StatefulWidget {
+  const _CategoryBar({required this.selected, required this.onSelect});
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  State<_CategoryBar> createState() => _CategoryBarState();
+}
+
+class _CategoryBarState extends State<_CategoryBar> with TickerProviderStateMixin {
+  static const _step = _G.tile + _G.tileGap;
+  final _scroll = ScrollController();
+  late final SpringValue _tile = SpringValue(this, widget.selected.toDouble());
+  late final AnimationController _stretch = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+
+  @override
+  void didUpdateWidget(_CategoryBar old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected) {
+      _tile.to(widget.selected.toDouble());
+      _stretch.forward(from: 0);
+      _keepInView();
+    }
+  }
+
+  void _keepInView() {
+    if (!_scroll.hasClients) return;
+    final view = _scroll.position.viewportDimension;
+    final x = _G.tilePadX + widget.selected * _step;
+    final off = _scroll.offset;
+    double? target;
+    if (x - _step < off) target = math.max(0, x - _step);
+    if (x + _G.tile + _step > off + view) target = x + _G.tile + _step - view;
+    if (target != null) {
+      _scroll.animateTo(target.clamp(0, _scroll.position.maxScrollExtent), duration: VMotion.slow, curve: VMotion.out);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _tile.dispose();
+    _stretch.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(_G.tilePadX, 14, _G.tilePadX, 16),
+      child: SizedBox(
+        width: kCategories.length * _step - _G.tileGap,
+        height: _G.tileH,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            AnimatedBuilder(
+              animation: Listenable.merge([_tile.controller, _stretch]),
+              builder: (_, _) {
+                // quick stretch then settle — the tile "leans" into the move
+                final st = _stretch.isAnimating ? math.sin(_stretch.value * math.pi) * (1 - _stretch.value * .4) : 0.0;
+                return Positioned(
+                  left: _tile.value * _step,
+                  top: 0,
+                  width: _G.tile,
+                  height: _G.tileH,
+                  child: Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.diagonal3Values(1 + .08 * st, 1 - .04 * st, 1),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(16), boxShadow: VShadow.tabSelected),
+                    ),
+                  ),
+                );
+              },
+            ),
+            for (var i = 0; i < kCategories.length; i++)
+              Positioned(
+                left: i * _step,
+                top: 0,
+                width: _G.tile,
+                height: _G.tileH,
+                child: Pressable(
+                  scale: 0.93,
+                  onTap: () => widget.onSelect(i),
+                  child: _CategoryTab(name: kCategories[i], selected: i == widget.selected),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryTab extends StatelessWidget {
+  const _CategoryTab({required this.name, required this.selected});
+  final String name;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final file = name.toLowerCase().replaceAll(' ', '_');
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        children: [
+          Cue(kind: _tabCue[name]!, active: selected, child: VSvg('assets/vingo/header/tab_$file.svg', size: 22)),
+          const SizedBox(height: 5),
+          // Labels may run wider than the 72 px tab ("Collectibles") — let them overflow centred, as in Figma.
+          SizedBox(
+            height: 16,
+            child: OverflowBox(
+              maxWidth: 90,
+              child: Text(
+                name,
+                maxLines: 1,
+                softWrap: false,
+                style: VFont.pjs(12, selected ? FontWeight.w600 : FontWeight.w500, VC.ink, height: 16 / 12),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

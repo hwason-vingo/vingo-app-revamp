@@ -1,0 +1,62 @@
+# Final Home + Events (lib/vingo)
+
+The app now launches into the final homepage and Events tab, built 1:1 from two Figma pages in
+file `5O9okqX3nC2RU5GPTQ0YRO`:
+
+| Figma page | Node | What it holds |
+|---|---|---|
+| Dev handoff · Final homepage | `714:15` | Header (11 category themes), promo pills, banner, sections, bottom nav, tokens, mock `936:1181` |
+| Dev handoff - Final Events | `1327:16078` | Events hub (header "Events selected" `1293:13157`), drop carousel, previous drops, previous-drop page, bid flow 01–16 |
+
+The earlier design-review build (gallery of all older screens) is still in `lib/app`, `lib/screens`; open it on web with `?legacy=1`.
+
+## Layout
+
+```
+lib/vingo/
+  app.dart              MaterialApp (material_ui), iOS-style page transitions, VingoRoot (tabs + floating nav)
+  theme.dart            VC colours · VFont (Plus Jakarta Sans / Manrope / Onest) · VShadow · VMotion · VFrame
+  widgets/primitives.dart   VSvg, Pressable (spring press + haptic), SpringValue, pushPage/fadePage, Entrance
+  widgets/cue.dart      icon micro-cues (hop, wobble, pop, …) played when an item becomes selected
+  widgets/device_frame.dart  web only: iPhone 16 Pro frame (62 pt status bar, 34 pt home indicator)
+  shell/header.dart     Home/Header ⇄ Header · Events selected — one widget, one morph controller
+  shell/home_feed.dart  For You tab: header + feed; switches HomeBody / EventsBody / ComingSoonBody
+  shell/bottom_nav.dart Home/Bottom nav (yellow selected pill glides between tabs)
+  home/                 home sections (banner, picked for you, browse categories, …)
+  events/               Events hub body, previous drops, previous-drop page
+  bid/                  PDP + live bid states, reactions, custom bid + how-bidding-works sheets
+  bid/checkout/         select address, map pin, address details, review, bid is live
+  debug_routes.dart     ?page=<id> deep links for QA
+assets/vingo/{header,nav,common,home,events,bid}/   exported from Figma (SVG icons, PNG/JPG photos)
+```
+
+## Rules
+
+- **Figma is the source of truth.** Sizes, colours, radii, type, shadows come from `get_design_context` on the
+  handoff nodes. Use `VC`, `VFont`, `VShadow`, `VMotion`; add a token to `theme.dart` rather than hard-coding a
+  value that the handoff names.
+- **Safe areas, not Figma's status bar.** Home/Events frames assume a 47 pt status bar, bid-flow frames 62 pt.
+  In code, the status bar is `MediaQuery.paddingOf(context).top` (62 on iPhone 16 Pro and in the web frame);
+  offset Figma y-coordinates accordingly. Bottom bars sit above `MediaQuery.paddingOf(context).bottom`.
+- **Motion vocabulary.** Presses: `Pressable` (spring to 0.96, bouncy release, selection haptic). Selections glide
+  on springs (`SpringValue`). Entrances: fade + 12 px rise with `VMotion.out`. Pushes: Cupertino slide with
+  edge-swipe back (`pushPage`). Sheets slide up on a spring with a dimmed scrim.
+- **Every visible asset is the Figma export**, downloaded into `assets/vingo/<area>/`. Never ship a Figma MCP URL.
+- `flutter analyze` must be clean (no errors or warnings) before committing.
+
+## Run
+
+```bash
+flutter pub get
+flutter run                       # iOS Simulator / connected iPhone (open ios/Runner.xcworkspace once to set signing)
+flutter run -d chrome             # web, inside the iPhone frame
+```
+
+Screenshots for review (web build):
+
+```bash
+flutter build web --no-web-resources-cdn
+python3 -m http.server 8090 -d build/web &
+node tool/vingo_shots.mjs "hub=events" out/events.png
+node tool/vingo_shots.mjs "page=pdp" out/pdp.png --scroll 600
+```
