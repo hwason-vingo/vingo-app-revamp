@@ -1,5 +1,12 @@
 import 'package:flutter/widgets.dart';
 
+import 'bid/checkout/checkout_flow.dart';
+import 'bid/checkout/co_address_details.dart';
+import 'bid/checkout/co_bid_live.dart';
+import 'bid/checkout/co_debug.dart';
+import 'bid/checkout/co_map_pin.dart';
+import 'bid/checkout/co_review_bid.dart';
+
 /// Inner pages reachable with the web deep link `?page=<id>` (QA screenshots). Each area adds its
 /// own pages here: the key is a short id, the value builds the page with demo data.
 final Map<String, Widget Function(BuildContext)> debugPages = {
@@ -13,4 +20,10 @@ final Map<String, Widget Function(BuildContext)> debugPages = {
 final Map<String, Widget Function(BuildContext)> homeDebugPages = {};
 final Map<String, Widget Function(BuildContext)> eventsDebugPages = {};
 final Map<String, Widget Function(BuildContext)> bidDebugPages = {};
-final Map<String, Widget Function(BuildContext)> checkoutDebugPages = {};
+final Map<String, Widget Function(BuildContext)> checkoutDebugPages = {
+  'checkout': (_) => const CheckoutDemoPage(),
+  'map-pin': (_) => MapPinPage(session: CheckoutSession.demo()),
+  'address-details': (_) => AddressDetailsPage(session: CheckoutSession.demo()),
+  'review-bid': (_) => ReviewBidPage(session: CheckoutSession.demo()),
+  'bid-live': (_) => BidLivePage(session: CheckoutSession.demo()),
+};
