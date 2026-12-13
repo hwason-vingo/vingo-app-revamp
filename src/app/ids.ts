@@ -11,6 +11,9 @@ export const SCREEN_IDS = [
   'categories', 'search-results', 'product', 'won-tracking', 'new-listing', 'explore-v1',
   // Events
   'freebie-collectible',
+  'bid-result-unlock-won', 'bid-result-unlock-line', 'bid-result-unlock-lost',
+  'bid-result-levelup-won', 'bid-result-levelup-line', 'bid-result-levelup-lost',
+  'bid-result-spotlight-won', 'bid-result-spotlight-line', 'bid-result-spotlight-lost',
   // Sheets / overlays
   'bid-sheet', 'quick-switch',
 ] as const;
