@@ -1,6 +1,6 @@
 # Reviewing the build (for designers)
 
-1. Open the app (browser link from the maintainer, or `npm start` → Expo Go / simulator).
+1. Open the app (browser link from the maintainer, or `flutter run` on a simulator / phone).
 2. The **Screen gallery** lists every frame from Figma with its node id. Tap a row to open that screen, or **Figma ↗** to open the frame.
 3. Flip **Dark mode** in the gallery to check dark tokens.
 4. Run through the flows with *Run the app from the start*:

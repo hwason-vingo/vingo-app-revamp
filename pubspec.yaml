@@ -1,0 +1,66 @@
+name: vingo
+description: "Vingo — pre-owned, re-verified, delivered tomorrow. Design-review build of the Vingo app (Flutter)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # SVG path data (Figma icon exports) -> Flutter Path.
+  path_drawing: ^1.0.1
+  # Gallery "Figma ↗" links.
+  url_launcher: ^6.3.1
+  # Shake the device to reopen the screen gallery (native only).
+  sensors_plus: ^6.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+  flutter_native_splash: ^2.4.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans_400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans_500Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans_700Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans_800ExtraBold.ttf
+          weight: 800
+
+# `dart run flutter_launcher_icons` — same icon set as the Expo app.json.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#5A2EF5"
+  adaptive_icon_foreground: "assets/android-icon-foreground.png"
+  adaptive_icon_monochrome: "assets/android-icon-monochrome.png"
+  web:
+    generate: true
+    image_path: "assets/icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#5A2EF5"
+
+# `dart run flutter_native_splash:create` — same splash as the Expo app.json (contain, white).
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/splash-icon.png
+  android_12:
+    color: "#FFFFFF"
+    image: assets/splash-icon.png
+  web: false

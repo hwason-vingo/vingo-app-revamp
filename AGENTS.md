@@ -1,41 +1,49 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is a **Flutter** mobile application (iOS, Android, plus a web preview for design review).
+All code in this repository is written in Flutter / Dart. Do **not** add React Native, Expo, TypeScript
+or any other UI framework — every new screen, component, fix or feature is written in Flutter.
 
-## Expo has changed — do not trust your training data
+## Flutter moves fast — do not trust your training data
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+Before writing code that touches a Flutter or package API:
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+1. Read the Flutter / Dart SDK constraint in `pubspec.yaml` and run `flutter --version`.
+2. Check the current API docs (https://api.flutter.dev, https://dart.dev) and the package page on https://pub.dev.
+   Deprecated APIs are flagged by `flutter analyze` — fix them, don't silence them.
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+flutter pub get                               # install dependencies
+flutter pub add <package>                     # add a dependency (resolves a compatible version)
+flutter run                                   # run on the connected emulator / device
+flutter run -d chrome                         # web preview (phone frame + screen gallery)
+flutter analyze                               # lint + type check
+flutter test                                  # tests (when present)
+flutter build web --no-web-resources-cdn      # static web build (build/web)
+flutter build apk | flutter build ipa         # release builds
+dart run flutter_launcher_icons               # regenerate app icons from assets/icon.png
+dart run flutter_native_splash:create         # regenerate the splash screen
 ```
 
-Run lint and typecheck before declaring any task done.
+Run `flutter analyze` (zero errors / warnings) before declaring any task done.
 
-## Navigation & Routing
+## Project rules
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
-
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- **Pixel fidelity to Figma** is the point of this repo. Every size, colour, radius, font, shadow and
+  animation timing is taken from Figma (or from the original React Native build it replaced) — keep them exact.
+- **Tokens only.** Colours via `context.colors` (light / dark `VColors` in `lib/theme/tokens.dart`),
+  text via `T.*` + `VText`, spacing `Spacing`, radius `Radii`, shadows `shadow(Elevation.x)`.
+  Never hard-code a colour or font that exists as a token.
+- **Components** live in `lib/components/` (one per Figma component). Reuse them; don't fork a copy inside a screen.
+- **Screens** live in `lib/screens/<area>/`, one file per Figma frame, plus `data.dart` (copy) and
+  `index.dart` (the `screens` list with id, Figma frame name and node id). Register new areas in `lib/app/registry.dart`.
+- **Navigation** is the small custom navigator in `lib/app/nav.dart` (`Nav.of(context).go / back / goTab / closeLayer`):
+  `base` screen + pushed `stack` + one `layer` (sheet / overlay). Route changes are instant (no transitions).
+- **Motion** must match the original build: use the curves in `lib/ui/motion.dart`
+  (exact ease-out cubic for sheets, RN-equivalent springs for slide-to-confirm). Taps use `Tap` (no Material ripple).
+- **Chrome:** on web the status bar / tab bar / home indicator are drawn (`kFakeChrome`); on devices the real
+  safe-area insets are used via `Chrome.of(context)`. Use `Chrome.of(context).top / tabBar / bottom` for padding.
+- **Native projects** (`android/`, `ios/`) are checked in. Application id / bundle id `com.vingo.app`, portrait only,
+  phone only. Edit them directly when native config is needed.
+- **Assets:** images in `assets/images/` (referenced through `lib/assets/images.dart`), fonts in `assets/fonts/`
+  (Plus Jakarta Sans, bundled — no runtime font download).
