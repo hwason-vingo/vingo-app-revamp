@@ -38,3 +38,4 @@ ios/Runner/GeneratedPluginRegistrant.*
 
 # macOS
 .DS_Store
+.claude/worktrees/
