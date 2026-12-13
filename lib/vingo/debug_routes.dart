@@ -34,6 +34,7 @@ final Map<String, Widget Function(BuildContext)> checkoutDebugPages = {
 final Map<String, Widget Function(BuildContext)> bidDebugPages = {
   'pdp': (_) => const BidPdpScreen(),
   'pdp-winning': (_) => const BidPdpScreen(initialState: BidDemo.winning, simulate: false),
+  'pdp-live': (_) => const BidPdpScreen(initialState: BidDemo.winning),
   'pdp-outbid': (_) => const BidPdpScreen(initialState: BidDemo.outbid, simulate: false),
   'pdp-behind': (_) => const BidPdpScreen(initialState: BidDemo.behind, simulate: false),
   'custom-bid': (_) => const BidPdpScreen(initialOverlay: BidOverlay.customBid),

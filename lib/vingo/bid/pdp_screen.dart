@@ -28,7 +28,7 @@ enum BidOverlay { none, customBid, howBidding, reactions, burst }
 ///
 /// Pushed full-screen over the tab shell; draws its own bottom bar. Slide-to-bid / Custom →
 /// [startCheckout]; on success the page celebrates "You’re #1" and then simulates the live
-/// auction (outbid after ~8 s, pushed to #7 ~14 s later).
+/// auction: every 5 s someone overtakes you (green #1 → yellow #2–3 → red #4–5, then you bid back).
 class BidPdpScreen extends StatefulWidget {
   const BidPdpScreen({
     super.key,
@@ -100,26 +100,23 @@ class _BidPdpScreenState extends State<BidPdpScreen> {
   }
 
   // ── live auction ──
+  /// Live-auction demo: every 5 s the bidder right below you overtakes everyone, so you slip
+  /// #1 (green) → #2, #3 (yellow) → #4, #5 (red); then you bid back to #1 and it repeats.
+  static const _simEvery = Duration(seconds: 5);
+
   void _scheduleSim() {
     _sim?.cancel();
-    if (!widget.simulate) return;
-    switch (_auction.standing) {
-      case BidStanding.winning:
-        _sim = Timer(const Duration(seconds: 8), () {
-          _auction.outbid();
-          HapticFeedback.mediumImpact();
-          _scheduleSim();
-        });
-      case BidStanding.outbid:
-        _sim = Timer(const Duration(seconds: 14), () {
-          _auction.fallBehind();
-          HapticFeedback.mediumImpact();
-          _scheduleSim();
-        });
-      case BidStanding.none:
-      case BidStanding.behind:
-        break;
-    }
+    if (!widget.simulate || _auction.standing == BidStanding.none) return;
+    _sim = Timer(_simEvery, () {
+      if (!mounted) return;
+      if ((_auction.myRank ?? 1) >= 5) {
+        _placeBid(_auction.nextBid);
+        return;
+      }
+      _auction.rivalOutbids();
+      HapticFeedback.mediumImpact();
+      _scheduleSim();
+    });
   }
 
   void _placeBid(int amount) {

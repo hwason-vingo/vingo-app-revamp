@@ -33,7 +33,9 @@ class _EventsBodyState extends State<EventsBody> {
 
   void _toggleBell(Drop d) => setState(() => _reminded.contains(d.id) ? _reminded.remove(d.id) : _reminded.add(d.id));
 
-  void _open(Drop d) => pushPage(context, d.product != null ? const BidPdpScreen() : BidPdpScreen(product: d.bidProduct));
+  void _open(Drop d) => pushPage(context, d.product != null
+        ? const BidPdpScreen(initialState: BidDemo.winning)
+        : BidPdpScreen(product: d.bidProduct, initialState: BidDemo.winning));
 
   @override
   Widget build(BuildContext context) {

@@ -94,10 +94,11 @@ class Auction extends ChangeNotifier {
     return i < 0 ? null : i + 1;
   }
 
+  /// Bar colour: #1 green, #2–#3 yellow, #4 and below red.
   BidStanding get standing => switch (myRank) {
     null => BidStanding.none,
     1 => BidStanding.winning,
-    2 => BidStanding.outbid,
+    2 || 3 => BidStanding.outbid,
     _ => BidStanding.behind,
   };
 
@@ -116,6 +117,19 @@ class Auction extends ChangeNotifier {
     if (m == null) return;
     final e = _entry(Bidders.malcolm);
     e
+      ..amount = topBid + 20
+      ..since = DateTime.now();
+    count += 1;
+    _sort();
+    notifyListeners();
+  }
+
+  /// The bidder right below the user jumps to #1 (top bid + ₹20): their row glides up past
+  /// everyone and the user slips one place. Demo loop: #1 → #2 → #3 → #4 → #5.
+  void rivalOutbids() {
+    final r = myRank;
+    if (r == null || r >= _entries.length) return;
+    _entries[r]
       ..amount = topBid + 20
       ..since = DateTime.now();
     count += 1;

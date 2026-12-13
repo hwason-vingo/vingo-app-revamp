@@ -131,19 +131,7 @@ class _BidBottomBarState extends State<BidBottomBar> with SingleTickerProviderSt
               child: Pressable(
                 onTap: widget.onInfo,
                 scale: 0.98,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 380),
-                  switchInCurve: const Cubic(0.22, 1, 0.36, 1),
-                  switchOutCurve: const Cubic(0.4, 0, 1, 1),
-                  transitionBuilder: (child, anim) => FadeTransition(
-                    opacity: anim,
-                    child: SlideTransition(
-                      position: Tween(begin: const Offset(0, 0.35), end: Offset.zero).animate(anim),
-                      child: child,
-                    ),
-                  ),
-                  child: _StatusPill(key: ValueKey('$s-${a.myRank}-${a.topBid}'), auction: a, fromRank: _prevRank),
-                ),
+                child: _StatusPill(auction: a, fromRank: _prevRank),
               ),
             ),
           ),
@@ -188,9 +176,11 @@ class _BidBottomBarState extends State<BidBottomBar> with SingleTickerProviderSt
 /// The 36-tall status row. Before bidding: white, 3D gavel, "Bid ₹836 to take #1". After:
 /// green "#1 You’re winning · hold on", yellow "#2 ₹20 behind · bid ₹876", red "#7 ₹120 behind…".
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({super.key, required this.auction, this.fromRank});
+  const _StatusPill({required this.auction, this.fromRank});
   final Auction auction;
   final int? fromRank;
+
+  static const Curve _ease = Cubic(0.22, 1, 0.36, 1);
 
   @override
   Widget build(BuildContext context) {
@@ -202,34 +192,68 @@ class _StatusPill extends StatelessWidget {
       BidStanding.winning => 'You’re winning · hold on',
       _ => '${inr(a.topBid - (mine?.amount ?? 0))} behind · bid ${inr(a.nextBid)}',
     };
-    return Gloss(
-      color: s == BidStanding.none ? VC.white : standingColor(s),
-      radius: 18,
-      height: 36,
-      shadows: s == BidStanding.none
-          ? const [BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 4)]
-          : const [],
-      padding: const EdgeInsets.only(left: 4, right: 14),
+    final target = s == BidStanding.none ? VC.white : standingColor(s);
+    // The fill blends green → yellow → red in place (no swap), the rank chip counts, and the copy
+    // cross-fades with a small rise.
+    return TweenAnimationBuilder<Color?>(
+      tween: ColorTween(end: target),
+      duration: const Duration(milliseconds: 520),
+      curve: Curves.easeInOut,
+      builder: (_, c, child) => Gloss(
+        color: c ?? target,
+        radius: 18,
+        height: 36,
+        shadows: s == BidStanding.none
+            ? const [BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 4)]
+            : const [],
+        padding: const EdgeInsets.only(left: 4, right: 14),
+        child: child,
+      ),
       child: Row(
         children: [
-          if (s == BidStanding.none)
-            const Icon3d(BidAssets.i3dGavel, size: 28)
-          else
-            Container(
-              width: 28,
-              height: 28,
-              decoration: const BoxDecoration(color: VC.white, shape: BoxShape.circle),
-              alignment: Alignment.center,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: (fromRank ?? a.myRank!).toDouble(), end: a.myRank!.toDouble()),
-                duration: const Duration(milliseconds: 650),
-                curve: const Cubic(0.22, 1, 0.36, 1),
-                builder: (_, v, _) => Text('#${v.round()}', style: VFont.manrope(11, FontWeight.w700, VC.ink)),
-              ),
-            ),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 320),
+            child: s == BidStanding.none
+                ? const Icon3d(BidAssets.i3dGavel, key: ValueKey('gavel'), size: 28)
+                : Container(
+                    key: const ValueKey('rank'),
+                    width: 28,
+                    height: 28,
+                    decoration: const BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: (fromRank ?? a.myRank!).toDouble(), end: a.myRank!.toDouble()),
+                      duration: const Duration(milliseconds: 650),
+                      curve: _ease,
+                      builder: (_, v, _) => Text('#${v.round()}', style: VFont.manrope(11, FontWeight.w700, VC.ink)),
+                    ),
+                  ),
+          ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(text, style: BidText.bodySmallStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
+            child: ClipRect(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 380),
+                switchInCurve: _ease,
+                switchOutCurve: const Cubic(0.4, 0, 1, 1),
+                layoutBuilder: (current, previous) =>
+                    Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: SlideTransition(
+                    position: Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(anim),
+                    child: child,
+                  ),
+                ),
+                child: Text(
+                  text,
+                  key: ValueKey(text),
+                  style: BidText.bodySmallStrong,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
           ),
         ],
       ),
