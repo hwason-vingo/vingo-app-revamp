@@ -24,7 +24,6 @@ final Map<String, Widget Function(BuildContext)> homeDebugPages = {};
 final Map<String, Widget Function(BuildContext)> eventsDebugPages = {
   'previous-drop': (_) => PreviousDropPage(drop: kPreviousDrops[1]),
 };
-final Map<String, Widget Function(BuildContext)> bidDebugPages = {};
 final Map<String, Widget Function(BuildContext)> checkoutDebugPages = {
   'checkout': (_) => const CheckoutDemoPage(),
   'map-pin': (_) => MapPinPage(session: CheckoutSession.demo()),
@@ -32,7 +31,6 @@ final Map<String, Widget Function(BuildContext)> checkoutDebugPages = {
   'review-bid': (_) => ReviewBidPage(session: CheckoutSession.demo()),
   'bid-live': (_) => BidLivePage(session: CheckoutSession.demo()),
 };
-final Map<String, Widget Function(BuildContext)> eventsDebugPages = {};
 final Map<String, Widget Function(BuildContext)> bidDebugPages = {
   'pdp': (_) => const BidPdpScreen(),
   'pdp-winning': (_) => const BidPdpScreen(initialState: BidDemo.winning, simulate: false),
@@ -43,4 +41,3 @@ final Map<String, Widget Function(BuildContext)> bidDebugPages = {
   'reactions': (_) => const BidPdpScreen(initialOverlay: BidOverlay.reactions),
   'reaction-burst': (_) => const BidPdpScreen(initialOverlay: BidOverlay.burst),
 };
-final Map<String, Widget Function(BuildContext)> checkoutDebugPages = {};
