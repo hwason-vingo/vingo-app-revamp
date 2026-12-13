@@ -32,7 +32,10 @@ class EventsBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const topRun = _top - _header; // 521
+    // Clip.none: on a short page (Coming soon) the yellow → white blend runs on past the content
+    // and finishes in white, instead of being cut off mid-cream.
     return Stack(
+      clipBehavior: Clip.none,
       children: [
         const Positioned(
           left: 0,

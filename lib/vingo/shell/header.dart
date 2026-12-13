@@ -379,7 +379,9 @@ class _Canvas extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                ColoredBox(color: c!),
+                // Ends 2 px short, under the opaque bottom of the white fade: two layers ending on
+                // the same fractional pixel otherwise leave a hairline of colour mid-scroll.
+                Padding(padding: const EdgeInsets.only(bottom: 2), child: ColoredBox(color: c!)),
                 if (events > 0)
                   Opacity(
                     opacity: events,

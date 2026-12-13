@@ -116,8 +116,28 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
     final topInset = pad.top;
+    final tint = _hub == HomeHub.topDeals ? kCategoryTheme[kCategories[_category]]! : VC.yellow200;
     return Stack(
       children: [
+        // Pull-down run-up: when the feed is dragged past the top, the gap above the header is
+        // filled with the header's own top colour (never white), and grows exactly with the pull.
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          child: IgnorePointer(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _scrolled,
+              builder: (_, off, _) => off >= 0
+                  ? const SizedBox.shrink()
+                  : TweenAnimationBuilder<Color?>(
+                      tween: ColorTween(end: tint),
+                      duration: VMotion.theme,
+                      builder: (_, c, _) => SizedBox(height: -off + 2, child: ColoredBox(color: c!)),
+                    ),
+            ),
+          ),
+        ),
         Positioned.fill(
           child: SingleChildScrollView(
             controller: _scroll,
@@ -168,7 +188,6 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
               builder: (_, off, _) {
                 final o = ((off - 8) / 32).clamp(0.0, 1.0);
                 if (o == 0) return const SizedBox.shrink();
-                final tint = _hub == HomeHub.topDeals ? kCategoryTheme[kCategories[_category]]! : VC.yellow200;
                 return Opacity(
                   opacity: o,
                   child: TweenAnimationBuilder<Color?>(
