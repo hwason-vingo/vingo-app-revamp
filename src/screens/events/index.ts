@@ -1,6 +1,7 @@
 import type { ScreenDef } from '../../app/types';
 import { FreebieCollectibleScreen } from './FreebieCollectibleScreen';
 import { BidResultScreen, type Direction, type Outcome } from './bidResult/BidResultScreen';
+import { ShareCardScreen, type ShareStyle } from './shareCard/ShareCardScreen';
 
 const DIRS: [Direction, string][] = [['pop', 'Pop'], ['flip', 'Flip'], ['ribbon', 'Ribbon'], ['holo', 'Holo'], ['pack', 'Pack'], ['spotlight', 'Spotlight'], ['reel', 'Reel'], ['stamp', 'Stamp'],
   ['gilded', 'Gilded'], ['medal', 'Medal'], ['halo', 'Halo'], ['podium', 'Podium']];
@@ -27,6 +28,18 @@ const bidResults: ScreenDef[] = DIRS.flatMap(([d, dn]) => OUTS.map(([o, on]) => 
   component: BidResultScreen, props: { direction: d, outcome: o },
 })));
 
+/** Share card after paying (Figma Events page, one line under the end-of-bid rows; a 9:16 story export sits under each). */
+const SHARE: [ShareStyle, string, string, string][] = [
+  ['ticket', '01 Golden ticket', '1650:29967', 'Dark'], ['polaroid', '02 Polaroid', '1650:30218', 'Dark'], ['poster', '03 Poster', '1650:30317', 'Dark'],
+  ['holo', '04 Holo', '1652:30036', 'Light'], ['receipt', '05 Receipt', '1652:30205', 'Dark'], ['magazine', '06 Magazine', '1653:30232', 'Dark'],
+  ['boarding', '07 Boarding pass', '1654:30093', 'Dark'], ['certificate', '08 Certificate', '1654:30290', 'Light'], ['orbit', '09 Orbit', '1654:30472', 'Dark'],
+  ['stamp', '10 Stamp', '1657:30207', 'Dark'], ['blackcard', '11 Black card', '1657:30639', 'Light'], ['stats', '12 Stats', '1657:30948', 'Dark'],
+];
+const shareCards: ScreenDef[] = SHARE.map(([v, name, node, bar]) => ({
+  id: `share-card-${v}` as ScreenDef['id'], title: `Share card · ${name}`, group: 'Events', kind: 'stack' as const,
+  statusBar: bar as 'Dark' | 'Light', figmaFrame: `Share card · ${name}`, figmaNodeId: node, component: ShareCardScreen, props: { variant: v },
+}));
+
 /** Figma page "Events" (208:15): event experiences (Freebie Friday). Product page = 233:1035. */
 export const screens: ScreenDef[] = [
   {
@@ -35,4 +48,5 @@ export const screens: ScreenDef[] = [
     figmaFrame: 'Freebie · Collectible', figmaNodeId: '229:719', component: FreebieCollectibleScreen,
   },
   ...bidResults,
+  ...shareCards,
 ];

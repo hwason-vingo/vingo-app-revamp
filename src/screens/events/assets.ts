@@ -8,4 +8,6 @@ export const eventAssets = {
   gavel: require('../../../assets/images/3d-gavel.png'),
   // Home "Drops of this week" card photo (Dev handoff 1558:30104).
   dropPhoto: require('../../../assets/images/photo-datsun-drop.jpg'),
+  // Blister-pack cutout (transparent), Figma image fill used by the share cards.
+  pack: require('../../../assets/images/cutout-datsun-pack.png'),
 } as const satisfies Record<string, ImageSourcePropType>;

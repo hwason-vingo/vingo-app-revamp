@@ -860,7 +860,7 @@ function Pedestal({ m, w = 236, h = 52 }: { m: Metal; w?: number; h?: number }) 
         <Ellipse cx={w / 2} cy={eh / 2} rx={w / 2 - 0.75} ry={eh / 2 - 0.75} fill="url(#ptop)" stroke={m.hi} strokeWidth={1.5} />
         <Ellipse cx={w / 2} cy={eh / 2 + 4 - 4} rx={(w - 26) / 2} ry={(eh - 8) / 2} fill="url(#ptop2)" fillOpacity={0.8} />
       </Svg>
-      <Text style={[styles.plate, { color: m.ink, top: eh / 2 + h / 2 - 5 }]}>FREEBIE FRIDAY  ·  DEC 13</Text>
+      <Text style={[styles.plate, { color: m.ink, top: eh / 2 + h / 2 - 5 }]}>FREEBIE FRIDAY  ·  DEC 11</Text>
     </View>
   );
 }
