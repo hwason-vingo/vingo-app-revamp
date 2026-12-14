@@ -156,12 +156,12 @@ function Puff({ x, y, size, k, delay }: { x: number; y: number; size: number; k:
 
 // ───────────────────────── confetti (with gravity) ─────────────────────────
 const CONF = [Y.y500, Y.g500, Y.r500, '#5A8CFF', '#FF8CC8', Y.y200];
-export function Confetti({ cx, cy, count = 34, delay = 0, power = 1 }: { cx: number; cy: number; count?: number; delay?: number; power?: number }) {
+export function Confetti({ cx, cy, count = 34, delay = 0, power = 1, colors = CONF }: { cx: number; cy: number; count?: number; delay?: number; power?: number; colors?: readonly string[] }) {
   const parts = useMemo(() => Array.from({ length: count }, (_, i) => {
     const a = -Math.PI / 2 + ((i / count) - 0.5) * Math.PI * 1.7 + ((i * 37) % 10) / 40;
     const v = (150 + ((i * 53) % 110)) * power;
-    return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 6 + (i % 3) * 2, h: 10 + (i % 2) * 5, c: CONF[i % CONF.length], spin: (i % 2 ? 1 : -1) * (360 + (i * 47) % 540), round: i % 5 === 0 };
-  }), [count, power]);
+    return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 6 + (i % 3) * 2, h: 10 + (i % 2) * 5, c: colors[i % colors.length], spin: (i % 2 ? 1 : -1) * (360 + (i * 47) % 540), round: i % 5 === 0 };
+  }), [count, power, colors]);
   return <>{parts.map((p, i) => <Bit key={i} p={p} cx={cx} cy={cy} delay={delay + (i % 6) * 18} />)}</>;
 }
 function Bit({ p, cx, cy, delay }: { p: any; cx: number; cy: number; delay: number }) {

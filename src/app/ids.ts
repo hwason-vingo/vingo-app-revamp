@@ -11,9 +11,10 @@ export const SCREEN_IDS = [
   'categories', 'search-results', 'product', 'won-tracking', 'new-listing', 'explore-v1',
   // Events
   'freebie-collectible',
-  'bid-result-unlock-won', 'bid-result-unlock-line', 'bid-result-unlock-lost',
-  'bid-result-levelup-won', 'bid-result-levelup-line', 'bid-result-levelup-lost',
-  'bid-result-spotlight-won', 'bid-result-spotlight-line', 'bid-result-spotlight-lost',
+  'bid-result-pop-won', 'bid-result-pop-line', 'bid-result-pop-lost',
+  'bid-result-flip-won', 'bid-result-flip-line', 'bid-result-flip-lost',
+  'bid-result-ribbon-won', 'bid-result-ribbon-line', 'bid-result-ribbon-lost',
+  'bid-result-holo-won', 'bid-result-holo-line', 'bid-result-holo-lost',
   // Sheets / overlays
   'bid-sheet', 'quick-switch',
 ] as const;

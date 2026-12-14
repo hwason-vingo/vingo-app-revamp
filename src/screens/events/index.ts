@@ -2,13 +2,14 @@ import type { ScreenDef } from '../../app/types';
 import { FreebieCollectibleScreen } from './FreebieCollectibleScreen';
 import { BidResultScreen, type Direction, type Outcome } from './bidResult/BidResultScreen';
 
-const DIRS: [Direction, string][] = [['unlock', 'A · Medallion'], ['levelup', 'B · Pedestal'], ['spotlight', 'C · Collector card']];
-const OUTS: [Outcome, string][] = [['won', 'You won'], ['line', 'Next in line'], ['lost', 'Better luck next time']];
-/** End of bid (Figma Events page 208:15): 3 motion directions × 3 outcomes. Tap the hero to replay the animation. */
+const DIRS: [Direction, string][] = [['pop', 'Pop'], ['flip', 'Flip'], ['ribbon', 'Ribbon'], ['holo', 'Holo']];
+const OUTS: [Outcome, string][] = [['won', 'won'], ['line', 'line'], ['lost', 'lost']];
+/** End of bid (Figma Events page 208:15): 4 motion directions × 3 outcomes. Tap the card to replay the animation. */
 const NODES: Record<string, string> = {
-  'unlock-won': '1598:29253', 'unlock-line': '1598:29303', 'unlock-lost': '1598:29342',
-  'levelup-won': '1598:29375', 'levelup-line': '1598:29429', 'levelup-lost': '1598:29472',
-  'spotlight-won': '1598:29509', 'spotlight-line': '1598:29589', 'spotlight-lost': '1598:29638',
+  'pop-won': '1631:30730', 'pop-line': '1631:30908', 'pop-lost': '1631:31065',
+  'flip-won': '1631:29773', 'flip-line': '1631:29908', 'flip-lost': '1631:30042',
+  'ribbon-won': '1631:30179', 'ribbon-line': '1631:30273', 'ribbon-lost': '1631:30366',
+  'holo-won': '1631:30462', 'holo-line': '1631:30551', 'holo-lost': '1631:30639',
 };
 const bidResults: ScreenDef[] = DIRS.flatMap(([d, dn]) => OUTS.map(([o, on]) => ({
   id: `bid-result-${d}-${o}` as ScreenDef['id'], title: `End of bid · ${dn} · ${on}`, group: 'Events', kind: 'stack' as const,
