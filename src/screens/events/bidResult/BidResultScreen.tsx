@@ -4,16 +4,16 @@
 import React, { useEffect, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
 import { Text } from '../../../components';
 import { Icon, type IconName } from '../../../icons/Icon';
 import { ScreenFrame } from '../../../app/chrome';
 import { fontFamily, fontFamilyExtraBold } from '../../../theme';
 import { eventAssets } from '../assets';
-import { Confetti, Glow, Rays, Sparkle, Y, useLoop, usePop, useTimeline } from './fx';
+import { Confetti, Glow, Motes, ND, Rays, Sparkle, Y, useLoop, usePop, useTimeline } from './fx';
 
 export type Outcome = 'won' | 'line' | 'lost';
-export type Direction = 'pop' | 'flip' | 'ribbon' | 'holo';
+export type Direction = 'pop' | 'flip' | 'ribbon' | 'holo' | 'pack' | 'spotlight' | 'reel' | 'stamp';
 
 const W = 402;
 const CX = 201;
@@ -42,7 +42,7 @@ const COPY: Record<Outcome, { title: string; sub: Run[]; chip: [IconName, string
 };
 
 /** When the copy starts, per motion (ms). */
-const TEXT_AT: Record<Direction, number> = { pop: 1050, flip: 1450, ribbon: 1350, holo: 1150 };
+const TEXT_AT: Record<Direction, number> = { pop: 1050, flip: 1450, ribbon: 1350, holo: 1150, pack: 1750, spotlight: 1450, reel: 1900, stamp: 1500 };
 
 export function BidResultScreen({ direction = 'pop', outcome = 'won' }: { direction?: Direction; outcome?: Outcome }) {
   const [run, setRun] = useState(0);
@@ -63,6 +63,10 @@ function Body({ direction, outcome, onReplay }: { direction: Direction; outcome:
         {direction === 'flip' && <FlipHero outcome={outcome} />}
         {direction === 'ribbon' && <RibbonHero outcome={outcome} />}
         {direction === 'holo' && <HoloHero outcome={outcome} />}
+        {direction === 'pack' && <PackHero outcome={outcome} />}
+        {direction === 'spotlight' && <SpotlightHero outcome={outcome} />}
+        {direction === 'reel' && <ReelHero outcome={outcome} />}
+        {direction === 'stamp' && <StampHero outcome={outcome} />}
       </Pressable>
       <Copy outcome={outcome} at={TEXT_AT[direction]} />
     </View>
@@ -369,6 +373,213 @@ function HoloHero({ outcome }: { outcome: Outcome }) {
   );
 }
 
+// ───────────────────────── 5 · Pack (foil pack rip) ─────────────────────────
+const PACK_W = 236;
+const PACK_H = 150;
+const PACK_PATH = (() => {
+  let d = 'M0 8';
+  const n = Math.floor(PACK_W / 12);
+  for (let i = 1; i <= n; i++) d += ` L${((i * PACK_W) / n).toFixed(1)} ${i % 2 ? ((i * 7) % 5) + 1 : ((i * 5) % 7) + 6}`;
+  d += ` L${PACK_W} ${PACK_H - 6}`;
+  const m = Math.floor(PACK_W / 8);
+  for (let i = m; i >= 0; i--) d += ` L${((i * PACK_W) / m).toFixed(1)} ${i % 2 ? PACK_H : PACK_H - 6}`;
+  return d + ' Z';
+})();
+const STRIP_PATH = (() => {
+  let d = 'M0 6';
+  for (let i = 1; i <= 10; i++) d += ` L${i * 12} ${i % 2 ? 0 : 6}`;
+  d += ' L120 18';
+  for (let i = 10; i >= 0; i--) d += ` L${i * 12} ${i % 2 ? 14 : 20}`;
+  return d + ' Z';
+})();
+const FOIL = ['#FFE45C', '#FFF6B8', '#FFD21F', '#FFC400', '#FFF0A0', '#FFCF1A'];
+function FoilFill({ id }: { id: string }) {
+  return (
+    <Defs>
+      <SvgGradient id={id} x1="0" y1="0" x2="1" y2="0">
+        {FOIL.map((c, i) => <Stop key={i} offset={i / (FOIL.length - 1)} stopColor={c} />)}
+      </SvgGradient>
+    </Defs>
+  );
+}
+
+function PackHero({ outcome }: { outcome: Outcome }) {
+  const rays = useTimeline(80, 700);
+  const spin = useLoop(30000);
+  const arch = useTimeline(120, 520, Easing.out(Easing.back(1.4)));
+  const drop = usePop(200, 6, 110);
+  const shake = useTimeline(760, 520, Easing.linear);
+  const tear = useTimeline(1240, 560, Easing.out(Easing.cubic));
+  const rise = useTimeline(1340, 760, Easing.out(Easing.back(1.3)));
+  const sheen = useTimeline(1950, 900, Easing.inOut(Easing.cubic));
+  const packTop = 288;
+  return (
+    <>
+      <RaysAt t={rays} spin={spin} opacity={0.45} y={230} />
+      <Arch outcome={outcome} t={arch} />
+      {/* card rises out of the pack; clipped at the pack's lower edge */}
+      <View pointerEvents="none" style={[styles.abs, { left: 0, top: 0, width: W, height: packTop + PACK_H - 20, overflow: 'hidden' }]}>
+        <At x={CX} y={212} w={CW} h={CH} style={{ opacity: rise.interpolate({ inputRange: [0, 0.05], outputRange: [0, 1], extrapolate: 'clamp' }),
+          transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [200, 0] }) }, { rotate: rise.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-4deg'] }) }, { scale: 0.86 }] }}>
+          <View style={styles.shadow}><DropCard outcome={outcome} sheen={sheen} /></View>
+        </At>
+      </View>
+      <At x={CX} y={packTop + PACK_H / 2} w={PACK_W} h={PACK_H} style={{ opacity: drop.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: [{ translateY: drop.interpolate({ inputRange: [0, 1], outputRange: [-420, 0] }) },
+          { rotate: shake.interpolate({ inputRange: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 1], outputRange: ['0deg', '-5deg', '5deg', '-4deg', '4deg', '-2deg', '0deg'] }) }] }}>
+        <View style={styles.pack}>
+          <Svg width={PACK_W} height={PACK_H} style={StyleSheet.absoluteFill}>
+            <FoilFill id="packfoil" />
+            <Path d={PACK_PATH} fill="url(#packfoil)" />
+          </Svg>
+          <View style={styles.crimp}>{Array.from({ length: 47 }, (_, i) => <View key={i} style={{ width: 2, height: 18, marginRight: 3, backgroundColor: i % 2 ? 'rgba(255,255,255,0.28)' : 'rgba(201,151,0,0.28)' }} />)}</View>
+          <Image source={eventAssets.wordmark} style={{ width: 106, height: (106 * 107) / 360, tintColor: Y.ink, marginTop: 50 }} resizeMode="contain" />
+          <Text style={styles.packTx}>FREEBIE FRIDAY</Text>
+        </View>
+        <Animated.View style={{ position: 'absolute', left: (PACK_W - 120) / 2, top: -6,
+          transform: [{ translateX: tear.interpolate({ inputRange: [0, 1], outputRange: [0, 82] }) }, { translateY: tear.interpolate({ inputRange: [0, 1], outputRange: [0, -22] }) },
+            { rotate: tear.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '24deg'] }) }] }}>
+          <Svg width={120} height={20}><FoilFill id="stripfoil" /><Path d={STRIP_PATH} fill="url(#stripfoil)" /></Svg>
+        </Animated.View>
+      </At>
+      {outcome !== 'lost' && <Confetti cx={CX} cy={250} count={outcome === 'won' ? 36 : 18} power={outcome === 'won' ? 1.1 : 0.75} delay={1420} colors={CONF_COLORS[outcome]} />}
+    </>
+  );
+}
+
+// ───────────────────────── 6 · Spotlight (stage beams) ─────────────────────────
+function Beam({ side, t, sway }: { side: 1 | -1; t: Animated.Value; sway: Animated.Value }) {
+  const id = side < 0 ? 'beamL' : 'beamR';
+  return (
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -20, left: side < 0 ? -10 : W + 10 - 250, width: 250, height: 440,
+      opacity: t.interpolate({ inputRange: [0, 0.3, 0.45, 0.6, 1], outputRange: [0, 1, 0.35, 1, 1] }), transformOrigin: side < 0 ? 'top left' : 'top right',
+      transform: [{ rotate: sway.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['-2deg', '2deg', '-2deg'] }) }], filter: 'blur(8px)' } as any}>
+      <Svg width={250} height={440}>
+        <Defs>
+          <SvgGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={1} />
+            <Stop offset="0.65" stopColor="#FFFFFF" stopOpacity={0.45} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          </SvgGradient>
+        </Defs>
+        <Path d={side < 0 ? 'M0 0 L70 0 L250 440 L90 440 Z' : 'M250 0 L180 0 L0 440 L160 440 Z'} fill={`url(#${id})`} />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+function SpotlightHero({ outcome }: { outcome: Outcome }) {
+  const p = PAL[outcome];
+  const lights = useTimeline(700, 900, Easing.out(Easing.quad));
+  const left = useTimeline(220, 520, Easing.linear);
+  const right = useTimeline(480, 520, Easing.linear);
+  const sway = useLoop(5200, 1000, Easing.inOut(Easing.sin));
+  const floor = useTimeline(760, 700);
+  const card = useTimeline(820, 900, Easing.out(Easing.back(1.2)));
+  const float = useLoop(3600, 1800, Easing.inOut(Easing.sin));
+  const sheen = useTimeline(1500, 900, Easing.inOut(Easing.cubic));
+  return (
+    <>
+      <LinearGradient pointerEvents="none" colors={[p.deep + '57', p.deep + '14', p.deep + '00']} locations={[0, 0.75, 1]} style={[styles.abs, { left: 0, top: 0, width: W, height: 460 }]} />
+      <Beam side={-1} t={left} sway={sway} />
+      <Beam side={1} t={right} sway={sway} />
+      <At x={CX} y={CY + 160} w={320} h={80} style={{ opacity: floor, transform: [{ scaleX: floor }] }}><Glow size={320} color="#FFFFFF" opacity={1} /></At>
+      <At x={CX} y={CY - 6} w={CW} h={CH} style={[styles.shadow, { boxShadow: `0px 18px 34px ${p.deep}47`, opacity: card.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: [{ translateY: Animated.add(card.interpolate({ inputRange: [0, 1], outputRange: [130, 0] }), float.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -5, 0] })) },
+          { scale: card.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1] }) }] }]}>
+        <DropCard outcome={outcome} sheen={sheen} />
+      </At>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: lights.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), backgroundColor: 'rgba(26,26,26,0.45)' }]} />
+      <View pointerEvents="none" style={[styles.abs, { left: 0, top: 60, width: W, height: 360 }]}><Motes w={W} h={360} color="#FFFFFF" /></View>
+    </>
+  );
+}
+
+// ───────────────────────── 7 · Reel (slot window) ─────────────────────────
+const PITCH = CH * 0.92 + 24;
+function ReelHero({ outcome }: { outcome: Outcome }) {
+  const p = PAL[outcome];
+  const win = useTimeline(80, 520, Easing.out(Easing.back(1.3)));
+  const reel = useTimeline(260, 1500, Easing.bezier(0.2, 0.7, 0.25, 1.06));
+  const land = usePop(1720, 5, 160);
+  const rays = useTimeline(1700, 700);
+  const spin = useLoop(30000);
+  const sheen = useTimeline(1800, 900, Easing.inOut(Easing.cubic));
+  const N = 7;
+  const blur = reel.interpolate({ inputRange: [0, 0.15, 0.8, 1], outputRange: [0, 7, 3, 0] });
+  const items = [-1, ...Array.from({ length: N }, (_, k) => k + 1)];
+  return (
+    <>
+      <RaysAt t={rays} spin={spin} opacity={0.4} />
+      <Animated.View style={[styles.reel, { opacity: win, transform: [{ scale: win.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }]}>
+        <LinearGradient colors={[p.soft, p.mid + '8C']} style={StyleSheet.absoluteFill} />
+        <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: 270, height: 344, transform: [{ translateY: reel.interpolate({ inputRange: [0, 1], outputRange: [-N * PITCH, 0] }) }],
+          ...(ND ? {} : { filter: blur.interpolate({ inputRange: [0, 10], outputRange: ['blur(0px)', 'blur(10px)'] }) }) } as any}>
+          {items.map((k) => (
+            <View key={k} style={{ position: 'absolute', left: (270 - CW) / 2, top: 46 + k * PITCH - (CH - CH * 0.92) / 2, width: CW, height: CH, transform: [{ scale: 0.92 }], opacity: 0.85 }}>
+              <CardBack />
+            </View>
+          ))}
+          <Animated.View style={{ position: 'absolute', left: (270 - CW) / 2, top: 46 - (CH - CH * 0.92) / 2, width: CW, height: CH,
+            transform: [{ scale: land.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.92, 0.98, 0.92] }) }] }}>
+            <View style={styles.shadowSoft}><DropCard outcome={outcome} sheen={sheen} /></View>
+          </Animated.View>
+        </Animated.View>
+      </Animated.View>
+      {([[60, 150, 14, '#FFFFFF'], [344, 190, 18, '#FFFFFF'], [330, 110, 8, p.deep], [70, 360, 10, p.deep]] as const).map(([x, y, s, c], i) => (
+        <Sparkle key={i} x={x} y={y} size={s} color={c} delay={1800 + i * 220} period={1900} />
+      ))}
+      {outcome === 'won' && <Confetti cx={CX} cy={140} count={28} power={0.9} delay={1760} colors={CONF_COLORS.won} />}
+    </>
+  );
+}
+
+// ───────────────────────── 8 · Stamp (seal slams on) ─────────────────────────
+const SEAL: Record<Outcome, string> = { won: 'WON', line: '#2', lost: '#7' };
+function StampHero({ outcome }: { outcome: Outcome }) {
+  const p = PAL[outcome];
+  const rays = useTimeline(80, 700);
+  const spin = useLoop(30000);
+  const arch = useTimeline(120, 520, Easing.out(Easing.back(1.4)));
+  const card = usePop(260, 6, 110);
+  const slam = useTimeline(1000, 260, Easing.in(Easing.quad));
+  const hit = useTimeline(1260, 460, Easing.linear);
+  const ink = useTimeline(1260, 520, Easing.out(Easing.cubic));
+  const sheen = useTimeline(1500, 900, Easing.inOut(Easing.cubic));
+  const tc = outcome === 'line' ? Y.ink : '#FFFFFF';
+  const sx = CX + 94;
+  const sy = CY - 112;
+  const shake = hit.interpolate({ inputRange: [0, 0.15, 0.35, 0.55, 0.75, 1], outputRange: [0, -7, 6, -4, 2, 0] });
+  return (
+    <>
+      <RaysAt t={rays} spin={spin} opacity={0.45} />
+      <Arch outcome={outcome} t={arch} />
+      <At x={CX - 8} y={CY + 4} w={CW} h={CH} style={[styles.shadow, { opacity: card.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: [{ translateX: shake }, { scale: card.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }, { rotate: '-3deg' }] }]}>
+        <DropCard outcome={outcome} sheen={sheen} />
+      </At>
+      <At x={sx} y={sy} w={108} h={108} style={{ opacity: hit.interpolate({ inputRange: [0, 0.01, 1], outputRange: [0, 0.8, 0] }), transform: [{ scale: hit.interpolate({ inputRange: [0, 1], outputRange: [1, 2.2] }) }] }}>
+        <View style={{ width: 108, height: 108, borderRadius: 54, borderWidth: 3, borderColor: p.mid }} />
+      </At>
+      {([[-62, -30, 5], [58, 44, 4], [-48, 52, 3], [66, -40, 3], [4, -64, 4], [-70, 8, 2.5]] as const).map(([dx, dy, r], i) => (
+        <Animated.View key={i} pointerEvents="none" style={{ position: 'absolute', left: sx - r, top: sy - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: p.mid, opacity: ink.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.85, 0.8] }),
+          transform: [{ translateX: ink.interpolate({ inputRange: [0, 1], outputRange: [dx * 0.4, dx] }) }, { translateY: ink.interpolate({ inputRange: [0, 1], outputRange: [dy * 0.4, dy] }) }] }} />
+      ))}
+      <At x={sx} y={sy} w={108} h={108} style={{ opacity: slam.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: [{ scale: Animated.add(slam.interpolate({ inputRange: [0, 1], outputRange: [2.6, 1] }), hit.interpolate({ inputRange: [0, 0.2, 0.5, 1], outputRange: [0, -0.07, 0.02, 0] })) },
+          { rotate: slam.interpolate({ inputRange: [0, 1], outputRange: ['-34deg', '-14deg'] }) }] }}>
+        <View style={[styles.seal, { boxShadow: `0px 6px 14px ${p.deep}59, inset 0px 2px 3px rgba(255,255,255,0.45), inset 0px -3px 6px rgba(0,0,0,0.15)` } as ViewStyle]}>
+          <LinearGradient colors={[p.mid, p.deep]} start={{ x: 0.3, y: 0.2 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
+          <View style={[styles.sealRing, { borderColor: tc }]} />
+          <Text style={[styles.sealSmall, { color: tc, marginTop: 4 }]}>FREEBIE FRIDAY</Text>
+          <Text style={[styles.sealBig, { color: tc, fontSize: outcome === 'won' ? 28 : 32 }]}>{SEAL[outcome]}</Text>
+          <Text style={[styles.sealSmall, { color: tc, letterSpacing: 0.6 }]}>13 · 12 · 26</Text>
+        </View>
+      </At>
+    </>
+  );
+}
+
 const RAISED = 'inset 0px 2px 2px rgba(255,255,255,0.6), inset 0px -4px 8px rgba(0,0,0,0.16)';
 const GLOSS = ['rgba(255,255,255,0.32)', 'rgba(255,255,255,0)'] as const;
 
@@ -407,5 +618,14 @@ const styles = StyleSheet.create({
   band: { position: 'absolute', left: 23, right: 23, top: 0, height: 34, borderRadius: 5, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
     boxShadow: 'inset 0px 2px 2px rgba(255,255,255,0.6), 0px 4px 10px rgba(0,0,0,0.18)' } as ViewStyle,
   bandTx: { fontFamily: fontFamilyExtraBold, fontSize: 14, letterSpacing: 1.7 },
+  pack: { width: PACK_W, height: PACK_H, alignItems: 'center', ...(ND ? {} : { filter: 'drop-shadow(0px 12px 12px rgba(138,106,0,0.28))' }) } as ViewStyle,
+  crimp: { position: 'absolute', left: 0, right: 0, bottom: 6, height: 18, flexDirection: 'row', overflow: 'hidden' },
+  packTx: { marginTop: 6, fontFamily: fontFamilyExtraBold, fontSize: 10, letterSpacing: 1.4, color: 'rgba(26,26,26,0.7)' },
+  reel: { position: 'absolute', left: CX - 135, top: 90, width: 270, height: 344, borderTopLeftRadius: 135, borderTopRightRadius: 135, borderBottomLeftRadius: 28, borderBottomRightRadius: 28,
+    overflow: 'hidden', boxShadow: 'inset 0px 3px 6px rgba(255,255,255,0.7)' } as ViewStyle,
+  seal: { width: 108, height: 108, borderRadius: 54, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  sealRing: { position: 'absolute', left: 9, top: 9, width: 90, height: 90, borderRadius: 45, borderWidth: 1.5, borderStyle: 'dashed', opacity: 0.85 },
+  sealSmall: { fontFamily: fontFamilyExtraBold, fontSize: 7, lineHeight: 9, letterSpacing: 1 },
+  sealBig: { fontFamily: fontFamilyExtraBold, lineHeight: 36, letterSpacing: -0.6 },
   floor: { width: 180, height: 22, borderRadius: 999, backgroundColor: 'rgba(26,26,26,0.14)', filter: 'blur(10px)' } as ViewStyle,
 });

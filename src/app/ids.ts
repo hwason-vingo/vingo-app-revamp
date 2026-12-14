@@ -15,6 +15,10 @@ export const SCREEN_IDS = [
   'bid-result-flip-won', 'bid-result-flip-line', 'bid-result-flip-lost',
   'bid-result-ribbon-won', 'bid-result-ribbon-line', 'bid-result-ribbon-lost',
   'bid-result-holo-won', 'bid-result-holo-line', 'bid-result-holo-lost',
+  'bid-result-pack-won', 'bid-result-pack-line', 'bid-result-pack-lost',
+  'bid-result-spotlight-won', 'bid-result-spotlight-line', 'bid-result-spotlight-lost',
+  'bid-result-reel-won', 'bid-result-reel-line', 'bid-result-reel-lost',
+  'bid-result-stamp-won', 'bid-result-stamp-line', 'bid-result-stamp-lost',
   // Sheets / overlays
   'bid-sheet', 'quick-switch',
 ] as const;
