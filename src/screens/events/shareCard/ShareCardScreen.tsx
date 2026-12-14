@@ -113,9 +113,9 @@ function Round({ dark, children }: { dark: boolean; children: React.ReactNode })
   return <View style={[s.round, dark ? { backgroundColor: 'rgba(255,255,255,0.12)' } : s.roundLight]}>{children}</View>;
 }
 
-type GlyphKey = 'ig' | 'wa' | 'ln' | 'dl' | 'mo';
-const TARGETS: [GlyphKey, string][] = [['ig', 'Story'], ['wa', 'WhatsApp'], ['ln', 'Copy link'], ['dl', 'Save'], ['mo', 'More']];
-function Glyph({ k, c, size = 24 }: { k: GlyphKey; c: string; size?: number }) {
+export type GlyphKey = 'ig' | 'wa' | 'ln' | 'dl' | 'mo';
+export const TARGETS: [GlyphKey, string][] = [['ig', 'Story'], ['wa', 'WhatsApp'], ['ln', 'Copy link'], ['dl', 'Save'], ['mo', 'More']];
+export function Glyph({ k, c, size = 24 }: { k: GlyphKey; c: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       {k === 'dl' && <Path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" stroke={c} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />}
@@ -138,7 +138,7 @@ function Target({ k, dark }: { k: GlyphKey; dark: boolean }) {
 }
 
 /** Card entrance: rises, untwists and settles, then floats. */
-function CardIn({ w, h, rot, children }: { w: number; h: number; rot: number; children: React.ReactNode }) {
+export function CardIn({ w, h, rot, children }: { w: number; h: number; rot: number; children: React.ReactNode }) {
   const t = usePop(120, 7, 60);
   const fl = useLoop(4200, 1400, Easing.inOut(Easing.sin));
   const ty = Animated.add(t.interpolate({ inputRange: [0, 1], outputRange: [70, 0] }), fl.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -5, 0] }));
@@ -151,7 +151,7 @@ function CardIn({ w, h, rot, children }: { w: number; h: number; rot: number; ch
 }
 
 /** One diagonal light sweep, then again every few seconds. Place inside a clipped view. */
-function Sweep({ w, h, delay = 900, strength = 0.45 }: { w: number; h: number; delay?: number; strength?: number }) {
+export function Sweep({ w, h, delay = 900, strength = 0.45 }: { w: number; h: number; delay?: number; strength?: number }) {
   const t = useLoop(4200, delay, Easing.inOut(Easing.cubic));
   const tx = t.interpolate({ inputRange: [0, 0.4, 1], outputRange: [-160, w + 120, w + 120] });
   return (

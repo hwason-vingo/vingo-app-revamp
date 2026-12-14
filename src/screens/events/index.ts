@@ -2,6 +2,7 @@ import type { ScreenDef } from '../../app/types';
 import { FreebieCollectibleScreen } from './FreebieCollectibleScreen';
 import { BidResultScreen, type Direction, type Outcome } from './bidResult/BidResultScreen';
 import { ShareCardScreen, type ShareStyle } from './shareCard/ShareCardScreen';
+import { GlassShareScreen } from './shareCard/GlassShareScreen';
 
 const DIRS: [Direction, string][] = [['pop', 'Pop'], ['flip', 'Flip'], ['ribbon', 'Ribbon'], ['holo', 'Holo'], ['pack', 'Pack'], ['spotlight', 'Spotlight'], ['reel', 'Reel'], ['stamp', 'Stamp'],
   ['gilded', 'Gilded'], ['medal', 'Medal'], ['halo', 'Halo'], ['podium', 'Podium']];
@@ -40,6 +41,15 @@ const shareCards: ScreenDef[] = SHARE.map(([v, name, node, bar]) => ({
   statusBar: bar as 'Dark' | 'Light', figmaFrame: `Share card · ${name}`, figmaNodeId: node, component: ShareCardScreen, props: { variant: v },
 }));
 
+/** Refined share card (Figma Dev handoff, right of the final end-of-bid rows): Polaroid and Poster, light and dark. */
+const GLASS: [string, 'polaroid' | 'poster', boolean, string][] = [
+  ['Polaroid', 'polaroid', false, '1664:30247'], ['Polaroid', 'polaroid', true, '1664:30390'], ['Poster', 'poster', false, '1664:30484'], ['Poster', 'poster', true, '1664:30588'],
+];
+const glassShare: ScreenDef[] = GLASS.map(([name, kind, dark, node]) => ({
+  id: `share-${kind}-${dark ? 'dark' : 'light'}` as ScreenDef['id'], title: `Share card · ${name} · ${dark ? 'dark' : 'light'}`, group: 'Events', kind: 'stack' as const,
+  statusBar: dark ? 'Light' as const : 'Dark' as const, figmaFrame: `Share card · ${name} · ${dark ? 'dark' : 'light'}`, figmaNodeId: node, component: GlassShareScreen, props: { kind, dark },
+}));
+
 /** Figma page "Events" (208:15): event experiences (Freebie Friday). Product page = 233:1035. */
 export const screens: ScreenDef[] = [
   {
@@ -48,5 +58,6 @@ export const screens: ScreenDef[] = [
     figmaFrame: 'Freebie · Collectible', figmaNodeId: '229:719', component: FreebieCollectibleScreen,
   },
   ...bidResults,
+  ...glassShare,
   ...shareCards,
 ];

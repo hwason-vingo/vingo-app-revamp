@@ -25,6 +25,7 @@ export const SCREEN_IDS = [
   'bid-result-podium-won', 'bid-result-podium-line', 'bid-result-podium-lost',
   // Share card (after paying for a Freebie Friday win)
   'share-card-ticket', 'share-card-polaroid', 'share-card-poster', 'share-card-holo', 'share-card-receipt', 'share-card-magazine', 'share-card-boarding', 'share-card-certificate', 'share-card-orbit', 'share-card-stamp', 'share-card-blackcard', 'share-card-stats',
+  'share-polaroid-light', 'share-polaroid-dark', 'share-poster-light', 'share-poster-dark',
   // Sheets / overlays
   'bid-sheet', 'quick-switch',
 ] as const;
