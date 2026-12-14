@@ -2,7 +2,8 @@ import type { ScreenDef } from '../../app/types';
 import { FreebieCollectibleScreen } from './FreebieCollectibleScreen';
 import { BidResultScreen, type Direction, type Outcome } from './bidResult/BidResultScreen';
 
-const DIRS: [Direction, string][] = [['pop', 'Pop'], ['flip', 'Flip'], ['ribbon', 'Ribbon'], ['holo', 'Holo'], ['pack', 'Pack'], ['spotlight', 'Spotlight'], ['reel', 'Reel'], ['stamp', 'Stamp']];
+const DIRS: [Direction, string][] = [['pop', 'Pop'], ['flip', 'Flip'], ['ribbon', 'Ribbon'], ['holo', 'Holo'], ['pack', 'Pack'], ['spotlight', 'Spotlight'], ['reel', 'Reel'], ['stamp', 'Stamp'],
+  ['gilded', 'Gilded'], ['medal', 'Medal'], ['halo', 'Halo'], ['podium', 'Podium']];
 const OUTS: [Outcome, string][] = [['won', 'won'], ['line', 'line'], ['lost', 'lost']];
 /** End of bid (Figma Events page 208:15): 8 motion directions × 3 outcomes. Tap the card to replay the animation. */
 const NODES: Record<string, string> = {
@@ -14,6 +15,11 @@ const NODES: Record<string, string> = {
   'spotlight-won': '1634:31099', 'spotlight-line': '1634:31188', 'spotlight-lost': '1634:31276',
   'reel-won': '1634:30410', 'reel-line': '1634:30545', 'reel-lost': '1634:30679',
   'stamp-won': '1634:31367', 'stamp-line': '1634:31461', 'stamp-lost': '1634:31554',
+  // gold set, on the Dev handoff page beside the final directions
+  'gilded-won': '1640:31376', 'gilded-line': '1640:31522', 'gilded-lost': '1640:31649',
+  'medal-won': '1640:31756', 'medal-line': '1640:31953', 'medal-lost': '1640:32127',
+  'halo-won': '1641:31482', 'halo-line': '1641:31635', 'halo-lost': '1641:31763',
+  'podium-won': '1641:31880', 'podium-line': '1641:32030', 'podium-lost': '1641:32155',
 };
 const bidResults: ScreenDef[] = DIRS.flatMap(([d, dn]) => OUTS.map(([o, on]) => ({
   id: `bid-result-${d}-${o}` as ScreenDef['id'], title: `End of bid · ${dn} · ${on}`, group: 'Events', kind: 'stack' as const,

@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgGradient, Path, Rect, Stop } from 'react-native-svg';
 import { Text } from '../../../components';
 import { Icon, type IconName } from '../../../icons/Icon';
 import { ScreenFrame } from '../../../app/chrome';
@@ -13,7 +13,7 @@ import { eventAssets } from '../assets';
 import { Confetti, Glow, Motes, ND, Rays, Sparkle, Y, useLoop, usePop, useTimeline } from './fx';
 
 export type Outcome = 'won' | 'line' | 'lost';
-export type Direction = 'pop' | 'flip' | 'ribbon' | 'holo' | 'pack' | 'spotlight' | 'reel' | 'stamp';
+export type Direction = 'pop' | 'flip' | 'ribbon' | 'holo' | 'pack' | 'spotlight' | 'reel' | 'stamp' | 'gilded' | 'medal' | 'halo' | 'podium';
 
 const W = 402;
 const CX = 201;
@@ -42,7 +42,8 @@ const COPY: Record<Outcome, { title: string; sub: Run[]; chip: [IconName, string
 };
 
 /** When the copy starts, per motion (ms). */
-const TEXT_AT: Record<Direction, number> = { pop: 1050, flip: 1450, ribbon: 1350, holo: 1150, pack: 1750, spotlight: 1450, reel: 1900, stamp: 1500 };
+const TEXT_AT: Record<Direction, number> = { pop: 1050, flip: 1450, ribbon: 1350, holo: 1150, pack: 1750, spotlight: 1450, reel: 1900, stamp: 1500,
+  gilded: 1150, medal: 1500, halo: 1150, podium: 1350 };
 
 export function BidResultScreen({ direction = 'pop', outcome = 'won' }: { direction?: Direction; outcome?: Outcome }) {
   const [run, setRun] = useState(0);
@@ -67,23 +68,40 @@ function Body({ direction, outcome, onReplay }: { direction: Direction; outcome:
         {direction === 'spotlight' && <SpotlightHero outcome={outcome} />}
         {direction === 'reel' && <ReelHero outcome={outcome} />}
         {direction === 'stamp' && <StampHero outcome={outcome} />}
+        {direction === 'gilded' && <GildedHero outcome={outcome} />}
+        {direction === 'medal' && <MedalHero outcome={outcome} />}
+        {direction === 'halo' && <HaloHero outcome={outcome} />}
+        {direction === 'podium' && <PodiumHero outcome={outcome} />}
       </Pressable>
-      <Copy outcome={outcome} at={TEXT_AT[direction]} />
+      <Copy outcome={outcome} at={TEXT_AT[direction]} metal={GOLD_SET.includes(direction) ? metalFor(outcome) : undefined} />
     </View>
   );
 }
 
 // ───────────────────────── copy ─────────────────────────
-function Copy({ outcome, at }: { outcome: Outcome; at: number }) {
+function Copy({ outcome, at, metal }: { outcome: Outcome; at: number; metal?: Metal }) {
   const p = PAL[outcome];
   const c = COPY[outcome];
   const eye = usePop(at, 6, 140);
+  const eyeSheen = useTimeline(at + 420, 900, Easing.inOut(Easing.cubic));
   return (
     <>
       <View pointerEvents="box-none" style={[styles.abs, { left: 0, right: 0, top: 452, alignItems: 'center' }]}>
-        <Animated.View style={[styles.eyebrow, { backgroundColor: p.soft, borderColor: p.mid + '73', opacity: eye.interpolate({ inputRange: [0, 0.5], outputRange: [0, 1], extrapolate: 'clamp' }),
-          transform: [{ scale: eye.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }]}>
-          <Text style={[styles.eyebrowTx, { color: p.eyeTx }]}>{p.eye}</Text>
+        <Animated.View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, opacity: eye.interpolate({ inputRange: [0, 0.5], outputRange: [0, 1], extrapolate: 'clamp' }),
+          transform: [{ scale: eye.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>
+          {metal && <Laurel m={metal} />}
+          {metal ? (
+            <View style={[styles.eyebrow, styles.eyeGold, { borderColor: metal.lo + '99', boxShadow: `0px 2px 6px ${metal.lo}40, inset 0px 1px 1px rgba(255,255,255,0.7)` } as ViewStyle]}>
+              <LinearGradient colors={metal.g} locations={GLOC} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+              <Sheen t={eyeSheen} w={110} h={30} />
+              <Text style={[styles.eyebrowTx, { color: metal.ink }]}>{p.eye}</Text>
+            </View>
+          ) : (
+            <View style={[styles.eyebrow, { backgroundColor: p.soft, borderColor: p.mid + '73' }]}>
+              <Text style={[styles.eyebrowTx, { color: p.eyeTx }]}>{p.eye}</Text>
+            </View>
+          )}
+          {metal && <View style={{ transform: [{ scaleX: -1 }] }}><Laurel m={metal} /></View>}
         </Animated.View>
         <View style={styles.titleRow}>
           {c.title.split(' ').map((w, i, a) => <Word key={i} word={i < a.length - 1 ? w + ' ' : w} delay={at + 120 + i * 90} />)}
@@ -142,10 +160,10 @@ function Countdown() {
 
 // ───────────────────────── card pieces ─────────────────────────
 /** The home "Drops of this week" card, ended state. */
-function DropCard({ outcome, sheen, foil }: { outcome: Outcome; sheen?: Animated.Value; foil?: Animated.Value }) {
+function DropCard({ outcome, sheen, foil, rim }: { outcome: Outcome; sheen?: Animated.Value; foil?: Animated.Value; rim?: boolean }) {
   const p = PAL[outcome];
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, rim && styles.cardRim]}>
       <Image source={eventAssets.dropPhoto} style={styles.photo} resizeMode="cover" />
       <LinearGradient colors={['rgba(26,26,26,0.35)', 'rgba(26,26,26,0)', 'rgba(26,26,26,0)', 'rgba(26,26,26,0.94)']} locations={[0, 0.22, 0.42, 0.8]} style={StyleSheet.absoluteFill} />
       {foil && <Foil t={foil} />}
@@ -174,11 +192,12 @@ function DropCard({ outcome, sheen, foil }: { outcome: Outcome; sheen?: Animated
 }
 
 /** Diagonal light band that sweeps across the card once per 0→1. */
-function Sheen({ t }: { t: Animated.Value }) {
-  const tx = t.interpolate({ inputRange: [0, 1], outputRange: [-150, CW + 90] });
+function Sheen({ t, w = CW, h = CH, strength = 0.55 }: { t: Animated.Value; w?: number; h?: number; strength?: number }) {
+  const tx = t.interpolate({ inputRange: [0, 1], outputRange: [-150, w + 90] });
+  const bw = Math.min(80, w * 0.45);
   return (
-    <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -CH * 0.4, left: 0, width: 80, height: CH * 1.8, transform: [{ translateX: tx }, { rotate: '22deg' }] }}>
-      <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.55)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -h * 0.4, left: 0, width: bw, height: h * 1.8, transform: [{ translateX: tx }, { rotate: '22deg' }] }}>
+      <LinearGradient colors={['rgba(255,255,255,0)', `rgba(255,255,255,${strength})`, 'rgba(255,255,255,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
     </Animated.View>
   );
 }
@@ -580,6 +599,305 @@ function StampHero({ outcome }: { outcome: Outcome }) {
   );
 }
 
+// ───────────────────────── gold set (9–12) ─────────────────────────
+// Metal accents on the same composition: gold for won / next in line, rose gold for lost.
+type Metal = { g: readonly [string, string, string, string, string]; ink: string; hi: string; lo: string; mid: string; glow: string };
+const GOLD: Metal = { g: ['#FFF4C8', '#F8D467', '#C58A12', '#FCE08C', '#A06A08'], ink: '#5E4100', hi: '#FFF4C8', lo: '#A06A08', mid: '#E7B238', glow: '#FFD966' };
+const ROSE: Metal = { g: ['#FFE9DF', '#F3B9A1', '#B6604A', '#F7CAB8', '#8E4A36'], ink: '#6E2C1C', hi: '#FFE9DF', lo: '#8E4A36', mid: '#D98B70', glow: '#FFC9B5' };
+const GLOC = [0, 0.2, 0.46, 0.68, 1] as const;
+const GOLD_SET: Direction[] = ['gilded', 'medal', 'halo', 'podium'];
+const metalFor = (o: Outcome) => (o === 'lost' ? ROSE : GOLD);
+const goldConf = (o: Outcome, m: Metal) => [m.mid, m.lo, m.hi, '#F8D467', m.mid, PAL[o].mid, '#FFFFFF'] as const;
+
+/** Five-leaf laurel sprig (left side; mirror with scaleX -1). */
+function Laurel({ m, size = 22 }: { m: Metal; size?: number }) {
+  const leaves = Array.from({ length: 5 }, (_, i) => { const a = 96 + i * 31; const th = (a * Math.PI) / 180; return { x: 14 + 9 * Math.cos(th), y: 10 + 9 * Math.sin(th), r: a - 38 }; });
+  return (
+    <Svg width={size} height={size} viewBox="0 0 22 22">
+      <Defs><SvgGradient id="laurel" x1="0" y1="0" x2="1" y2="1">{m.g.map((c, i) => <Stop key={i} offset={GLOC[i]} stopColor={c} />)}</SvgGradient></Defs>
+      {leaves.map((l, i) => <Ellipse key={i} cx={l.x} cy={l.y} rx={1.7} ry={3.9} fill="url(#laurel)" transform={`rotate(${l.r} ${l.x} ${l.y})`} />)}
+    </Svg>
+  );
+}
+
+/** Metallic gradient plate (bezel, rim). */
+function Metallic({ m, style, children, angle = 'diag' }: { m: Metal; style?: any; children?: React.ReactNode; angle?: 'diag' | 'h' }) {
+  return (
+    <View style={[{ overflow: 'hidden' }, style]}>
+      <LinearGradient colors={m.g} locations={GLOC} start={{ x: 0, y: 0 }} end={angle === 'h' ? { x: 1, y: 0 } : { x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      {children}
+    </View>
+  );
+}
+
+/** Drop card on a thin gold rim. */
+function RimCard({ outcome, m, sheen }: { outcome: Outcome; m: Metal; sheen?: Animated.Value }) {
+  return (
+    <Metallic m={m} style={{ width: CW, height: CH, borderRadius: 22, padding: 3 }}>
+      <DropCard outcome={outcome} sheen={sheen} rim />
+    </Metallic>
+  );
+}
+
+/** Twinkling gold dust, kept clear of the card. */
+function GoldDust({ m, count, seed = 3 }: { m: Metal; count: number; seed?: number }) {
+  const pts = React.useMemo(() => {
+    let r = seed; const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    const out: { x: number; y: number; s: number; d: number; c: string }[] = [];
+    while (out.length < count) {
+      const x = 16 + rnd() * 370, y = 70 + rnd() * 360;
+      if (x > CX - 120 && x < CX + 120 && y > CY - 160 && y < CY + 170) continue;
+      out.push({ x, y, s: 4 + rnd() * 7, d: 300 + rnd() * 1800, c: rnd() < 0.7 ? m.mid : '#FFFFFF' });
+    }
+    return out;
+  }, [count, seed, m]);
+  return <>{pts.map((p, i) => <Sparkle key={i} x={p.x} y={p.y} size={p.s} color={p.c} delay={p.d} period={1400 + (i % 5) * 260} />)}</>;
+}
+
+/** Arch line with a gold stroke that fades towards the bottom. */
+function GoldArch({ m, w, h, top, weight, fill, id }: { m: Metal; w: number; h: number; top: number; weight: number; fill?: boolean; id: string }) {
+  const r = w / 2 - weight;
+  const d = `M${weight} ${h} L${weight} ${w / 2} A${r} ${r} 0 0 1 ${w - weight} ${w / 2} L${w - weight} ${h}`;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: CX - w / 2, top, width: w, height: h }}>
+      <Svg width={w} height={h}>
+        <Defs>
+          <SvgGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={m.lo} /><Stop offset="0.35" stopColor={m.mid} /><Stop offset="0.7" stopColor={m.mid} stopOpacity={0.5} /><Stop offset="1" stopColor={m.mid} stopOpacity={0} />
+          </SvgGradient>
+          <SvgGradient id={id + 'f'} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.45} /><Stop offset="0.7" stopColor="#FFFFFF" stopOpacity={0.2} /><Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          </SvgGradient>
+        </Defs>
+        {fill && <Path d={d + ' Z'} fill={`url(#${id}f)`} />}
+        <Path d={d} stroke={`url(#${id})`} strokeWidth={weight} fill="none" />
+      </Svg>
+    </View>
+  );
+}
+
+// 9 · Gilded — the card is set into a gold bezel; light runs round the frame.
+function GildedHero({ outcome }: { outcome: Outcome }) {
+  const m = metalFor(outcome);
+  const rays = useTimeline(80, 800);
+  const spin = useLoop(40000);
+  const glow = useTimeline(120, 900);
+  const arch = useTimeline(200, 700, Easing.out(Easing.cubic));
+  const frame = usePop(340, 6, 110);
+  const rimRun = useTimeline(760, 1100, Easing.inOut(Easing.cubic));
+  const sheen = useTimeline(1000, 900, Easing.inOut(Easing.cubic));
+  const BW = CW + 16, BH = CH + 16;
+  return (
+    <>
+      <RaysAt t={rays} spin={spin} color={m.mid} size={820} count={40} opacity={outcome === 'lost' ? 0.16 : 0.22} y={CY} />
+      <At x={CX} y={CY} w={380} h={380} style={{ opacity: glow }}><Glow size={380} color={m.glow} opacity={0.6} /></At>
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: arch, transform: [{ translateY: arch.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }] }]}>
+        <View style={[StyleSheet.absoluteFill, { opacity: 0.7 }]}><GoldArch m={m} w={284} h={330} top={CY - 180} weight={1} id="gaO" /></View>
+        <GoldArch m={m} w={256} h={310} top={CY - 158} weight={2} fill id="gaI" />
+      </Animated.View>
+      <At x={CX} y={CY + 2} w={BW} h={BH} style={{ opacity: frame.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: [{ translateY: frame.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }, { scale: frame.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0.94] }) }] }}>
+        <Metallic m={m} style={[styles.bezel, { boxShadow: `0px 14px 30px ${m.lo}59, inset 0px 1.5px 1px rgba(255,255,255,0.75), inset 0px -1.5px 2px ${m.lo}80` }]}>
+          <Sheen t={rimRun} w={BW} h={BH} strength={0.9} />
+          <View style={[styles.bezelLine, { borderColor: m.lo + '8C' }]} />
+          <View style={{ position: 'absolute', left: 8, top: 8 }}><DropCard outcome={outcome} sheen={sheen} /></View>
+        </Metallic>
+      </At>
+      {([[64, 132, 22], [338, 116, 30], [350, 336, 18], [60, 350, 26], [116, 84, 12], [296, 404, 12]] as const).map(([x, y, s], i) => (
+        <Sparkle key={i} x={x} y={y} size={s} color={i % 2 ? m.mid : m.lo} delay={900 + i * 180} period={2000} />
+      ))}
+      {outcome !== 'lost' && <GoldDust m={m} count={outcome === 'won' ? 22 : 12} seed={9} />}
+    </>
+  );
+}
+
+/** Rosette medal with ribbon tails. */
+const rosette = (R: number, n = 22, k = 0.84) => {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + (i * Math.PI) / n; const r = i % 2 ? R * k : R; d += `${i ? 'L' : 'M'}${(R + Math.cos(a) * r).toFixed(1)} ${(R + Math.sin(a) * r).toFixed(1)} `; }
+  return d + 'Z';
+};
+const MEDAL: Record<Outcome, string> = { won: '1ST', line: '2ND', lost: '7TH' };
+function Medal({ outcome, m, shine }: { outcome: Outcome; m: Metal; shine: Animated.Value }) {
+  const p = PAL[outcome];
+  const R = 40, dr = R * 0.76;
+  return (
+    <View style={{ width: R * 2, height: R * 2 + 50, alignItems: 'center' }}>
+      {([-1, 1] as const).map((sd) => (
+        <View key={sd} style={{ position: 'absolute', left: R - 12 + sd * 15, top: R * 0.95 - 29 + 24, width: 24, height: 58, transform: [{ rotate: `${-sd * 18}deg` }] }}>
+          <Svg width={24} height={58}>
+            <Defs><SvgGradient id={`tail${sd}`} x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor={p.mid} /><Stop offset="1" stopColor={p.deep} /></SvgGradient></Defs>
+            <Path d="M0 0 L24 0 L24 58 L12 48 L0 58 Z" fill={`url(#tail${sd})`} />
+            <Rect x={9.5} y={0} width={5} height={50} fill="#FFFFFF" fillOpacity={0.35} />
+          </Svg>
+        </View>
+      ))}
+      <View style={{ width: R * 2, height: R * 2, ...(ND ? {} : { filter: `drop-shadow(0px 5px 7px ${m.lo}73)` }) } as ViewStyle}>
+        <Svg width={R * 2} height={R * 2}>
+          <Defs><SvgGradient id="rose" x1="0" y1="0" x2="1" y2="1">{m.g.map((c, i) => <Stop key={i} offset={GLOC[i]} stopColor={c} />)}</SvgGradient></Defs>
+          <Path d={rosette(R)} fill="url(#rose)" />
+        </Svg>
+        <View style={{ position: 'absolute', left: R - dr, top: R - dr, width: dr * 2, height: dr * 2, borderRadius: dr, overflow: 'hidden', borderWidth: 1.5, borderColor: m.hi + 'E6', alignItems: 'center', justifyContent: 'center',
+          boxShadow: `inset 0px -2px 4px ${m.lo}73, inset 0px 2px 2px rgba(255,255,255,0.8)` } as ViewStyle}>
+          <LinearGradient colors={[...m.g].reverse() as unknown as Metal['g']} locations={GLOC} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <View style={{ position: 'absolute', left: 5, top: 5, right: 5, bottom: 5, borderRadius: dr, borderWidth: 1, borderStyle: 'dashed', borderColor: m.lo + '8C' }} />
+          <Sheen t={shine} w={dr * 2} h={dr * 2} strength={0.8} />
+          <Text style={[styles.medalBig, { color: m.ink }]}>{MEDAL[outcome]}</Text>
+          <Text style={[styles.medalSmall, { color: m.ink }]}>FREEBIE FRI</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+// 10 · Medal — stacked deck fans out, then a gold rosette drops onto the corner and swings.
+function MedalHero({ outcome }: { outcome: Outcome }) {
+  const m = metalFor(outcome);
+  const rays = useTimeline(80, 700);
+  const spin = useLoop(34000);
+  const arch = useTimeline(120, 520, Easing.out(Easing.back(1.4)));
+  const enter = useTimeline(120, 620, Easing.out(Easing.cubic));
+  const fan = useTimeline(560, 600, Easing.out(Easing.back(1.6)));
+  const card = usePop(420, 6, 110);
+  const drop = usePop(1000, 4, 90);
+  const swing = useLoop(3200, 1500, Easing.inOut(Easing.sin));
+  const shine = useTimeline(1500, 900, Easing.inOut(Easing.cubic));
+  const sheen = useTimeline(900, 900, Easing.inOut(Easing.cubic));
+  const side = (dir: 1 | -1) => ({ transform: [
+    { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [420, 16] }) },
+    { translateX: fan.interpolate({ inputRange: [0, 1], outputRange: [0, dir * 58] }) },
+    { rotate: fan.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${dir * 12}deg`] }) },
+    { scale: 0.87 }] });
+  const mx = CX + 88, my = CY - 104;
+  return (
+    <>
+      <RaysAt t={rays} spin={spin} opacity={0.45} />
+      <Arch outcome={outcome} t={arch} />
+      <At x={CX} y={CY} w={CW} h={CH} style={[styles.shadowSoft, side(-1)]}><CardBack /></At>
+      <At x={CX} y={CY} w={CW} h={CH} style={[styles.shadowSoft, side(1)]}><CardBack /></At>
+      <At x={CX - 6} y={CY + 2} w={CW} h={CH} style={[styles.shadow, { opacity: card.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: [{ translateY: card.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }, { scale: card.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0.98] }) }, { rotate: '-3deg' }] }]}>
+        <RimCard outcome={outcome} m={m} sheen={sheen} />
+      </At>
+      {outcome !== 'lost' && <Confetti cx={mx} cy={my} count={outcome === 'won' ? 36 : 18} power={outcome === 'won' ? 1 : 0.7} delay={1080} colors={goldConf(outcome, m)} />}
+      <At x={mx} y={my + 25} w={80} h={130} style={{ opacity: drop.interpolate({ inputRange: [0, 0.2], outputRange: [0, 1], extrapolate: 'clamp' }), transformOrigin: 'top center',
+        transform: [{ translateY: drop.interpolate({ inputRange: [0, 1], outputRange: [-140, 0] }) }, { scale: drop.interpolate({ inputRange: [0, 1], outputRange: [1.6, 1] }) },
+          { rotate: Animated.add(drop.interpolate({ inputRange: [0, 1], outputRange: [-40, 0] }), swing.interpolate({ inputRange: [0, 0.5, 1], outputRange: [-4, 4, -4] })).interpolate({ inputRange: [-90, 90], outputRange: ['-90deg', '90deg'] }) }] } as any}>
+        <Medal outcome={outcome} m={m} shine={shine} />
+      </At>
+      {([[70, 124, 22], [346, 320, 18], [58, 360, 26]] as const).map(([x, y, s], i) => <Sparkle key={i} x={x} y={y} size={s} color={m.mid} delay={1300 + i * 240} period={2100} />)}
+    </>
+  );
+}
+
+/** Ring with a gold stroke fading towards the bottom. */
+function HaloRing({ m, r, w, dash, id }: { m: Metal; r: number; w: number; dash?: string; id: string }) {
+  return (
+    <Svg width={r * 2 + w} height={r * 2 + w}>
+      <Defs>
+        <SvgGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={m.mid} /><Stop offset="0.5" stopColor={m.lo} stopOpacity={0.9} /><Stop offset="0.82" stopColor={m.mid} stopOpacity={0.25} /><Stop offset="1" stopColor={m.mid} stopOpacity={0} />
+        </SvgGradient>
+      </Defs>
+      <Circle cx={r + w / 2} cy={r + w / 2} r={r} stroke={`url(#${id})`} strokeWidth={w} strokeDasharray={dash} fill="none" />
+    </Svg>
+  );
+}
+
+// 11 · Halo — gold rings ripple out, a spark orbits, the card rises into the glow.
+function HaloHero({ outcome }: { outcome: Outcome }) {
+  const m = metalFor(outcome);
+  const glow = useTimeline(60, 900);
+  const breathe = useLoop(3200, 900, Easing.inOut(Easing.sin));
+  const r1 = useTimeline(200, 800, Easing.out(Easing.back(1.3)));
+  const r2 = useTimeline(320, 800, Easing.out(Easing.back(1.3)));
+  const r3 = useTimeline(440, 800, Easing.out(Easing.back(1.3)));
+  const turn = useLoop(26000);
+  const orbit = useLoop(5200, 900);
+  const card = useTimeline(380, 900, Easing.out(Easing.back(1.25)));
+  const float = useLoop(3600, 1300, Easing.inOut(Easing.sin));
+  const sheen = useTimeline(1100, 900, Easing.inOut(Easing.cubic));
+  const ring = (t: Animated.Value, op: number) => ({ opacity: t.interpolate({ inputRange: [0, 0.4], outputRange: [0, op], extrapolate: 'clamp' }), transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }] });
+  return (
+    <>
+      <At x={CX} y={CY} w={420} h={420} style={{ opacity: glow, transform: [{ scale: breathe.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 1.06, 1] }) }] }}><Glow size={420} color={m.glow} opacity={0.8} /></At>
+      <At x={CX} y={CY} w={272} h={272} style={ring(r1, 1)}><HaloRing m={m} r={134} w={2.5} id="hr1" /></At>
+      <At x={CX} y={CY} w={314} h={314} style={ring(r2, 0.7)}><HaloRing m={m} r={156} w={1} id="hr2" /></At>
+      <At x={CX} y={CY} w={364} h={364} style={[ring(r3, 0.8), { transform: [...ring(r3, 0.8).transform, { rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}>
+        <HaloRing m={m} r={180} w={1.5} dash="1.5 6" id="hr3" />
+      </At>
+      <At x={CX} y={CY} w={268} h={268} style={{ opacity: r1, transform: [{ rotate: orbit.interpolate({ inputRange: [0, 1], outputRange: ['-120deg', '240deg'] }) }] }}>
+        <View style={{ position: 'absolute', left: 134 - 6, top: -6, width: 12, height: 12, borderRadius: 6, backgroundColor: '#FFFFFF', boxShadow: `0px 0px 10px 4px ${m.glow}` } as ViewStyle} />
+      </At>
+      {([-150, -30, -100] as const).map((a, i) => (
+        <Sparkle key={i} x={CX + 134 * Math.cos((a * Math.PI) / 180)} y={CY + 134 * Math.sin((a * Math.PI) / 180)} size={a === -100 ? 20 : 14} color={m.mid} delay={800 + i * 260} period={1900} />
+      ))}
+      <GoldDust m={m} count={outcome === 'lost' ? 8 : outcome === 'line' ? 14 : 24} seed={21} />
+      <At x={CX} y={CY} w={CW} h={CH} style={{ boxShadow: `0px 18px 40px ${m.lo}59`, borderRadius: 22, opacity: card.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: [{ translateY: Animated.add(card.interpolate({ inputRange: [0, 1], outputRange: [140, 0] }), float.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -6, 0] })) },
+          { scale: card.interpolate({ inputRange: [0, 1], outputRange: [0.8, 0.98] }) }] } as any}>
+        <RimCard outcome={outcome} m={m} sheen={sheen} />
+      </At>
+    </>
+  );
+}
+
+/** Gold display plinth. */
+function Pedestal({ m, w = 236, h = 52 }: { m: Metal; w?: number; h?: number }) {
+  const eh = w * 0.15;
+  const cyl = [[0, m.lo], [0.12, m.mid], [0.3, m.hi], [0.5, m.mid], [0.78, m.lo], [1, m.mid]] as const;
+  return (
+    <View style={{ width: w, height: h + eh, alignItems: 'center' }}>
+      <Svg width={w} height={h + eh} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <SvgGradient id="cyl" x1="0" y1="0" x2="1" y2="0">{cyl.map(([o, c], i) => <Stop key={i} offset={o} stopColor={c} />)}</SvgGradient>
+          <SvgGradient id="ptop" x1="0.2" y1="0" x2="0.8" y2="1"><Stop offset="0" stopColor={m.hi} /><Stop offset="0.5" stopColor={m.mid} /><Stop offset="1" stopColor={m.lo} /></SvgGradient>
+          <SvgGradient id="ptop2" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={m.mid} /><Stop offset="1" stopColor={m.hi} /></SvgGradient>
+        </Defs>
+        <Ellipse cx={w / 2} cy={eh / 2 + h} rx={w / 2} ry={eh / 2} fill="url(#cyl)" />
+        <Rect x={0} y={eh / 2} width={w} height={h} fill="url(#cyl)" />
+        <Rect x={0} y={eh / 2 + h - 8} width={w} height={2} fill={m.hi} fillOpacity={0.8} />
+        <Ellipse cx={w / 2} cy={eh / 2} rx={w / 2 - 0.75} ry={eh / 2 - 0.75} fill="url(#ptop)" stroke={m.hi} strokeWidth={1.5} />
+        <Ellipse cx={w / 2} cy={eh / 2 + 4 - 4} rx={(w - 26) / 2} ry={(eh - 8) / 2} fill="url(#ptop2)" fillOpacity={0.8} />
+      </Svg>
+      <Text style={[styles.plate, { color: m.ink, top: eh / 2 + h / 2 - 5 }]}>FREEBIE FRIDAY  ·  DEC 13</Text>
+    </View>
+  );
+}
+
+// 12 · Podium — a gold plinth rises, the card lands on it with a bump and a gold burst.
+function PodiumHero({ outcome }: { outcome: Outcome }) {
+  const m = metalFor(outcome);
+  const rays = useTimeline(500, 800);
+  const spin = useLoop(32000);
+  const glow = useTimeline(600, 800);
+  const ped = useTimeline(80, 620, Easing.out(Easing.back(1.2)));
+  const fall = useTimeline(520, 420, Easing.in(Easing.quad));
+  const land = useTimeline(940, 520, Easing.linear);
+  const sheen = useTimeline(1200, 900, Easing.inOut(Easing.cubic));
+  const PW = 236, EH = PW * 0.15, TOP = 350;
+  const squash = land.interpolate({ inputRange: [0, 0.18, 0.45, 0.7, 1], outputRange: [0, 1, -0.4, 0.15, 0] });
+  return (
+    <>
+      <RaysAt t={rays} spin={spin} y={210} size={760} count={20} opacity={0.5} />
+      <At x={CX} y={210} w={340} h={340} style={{ opacity: glow }}><Glow size={340} color={m.glow} opacity={0.65} /></At>
+      <Animated.View style={{ position: 'absolute', left: CX - PW / 2, top: TOP - EH / 2, opacity: ped.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: [{ translateY: Animated.add(ped.interpolate({ inputRange: [0, 1], outputRange: [120, 0] }), squash.interpolate({ inputRange: [-1, 1], outputRange: [-2, 5] })) }] }}>
+        <View style={[styles.pedShadow, { width: PW * 1.25, left: -PW * 0.125, top: 52 + EH * 0.2 }]} />
+        <Pedestal m={m} w={PW} h={52} />
+      </Animated.View>
+      {outcome !== 'lost' && <Confetti cx={CX} cy={TOP - 30} count={outcome === 'won' ? 40 : 20} power={outcome === 'won' ? 1.1 : 0.75} delay={960} colors={goldConf(outcome, m)} />}
+      <At x={CX} y={222} w={CW} h={CH} style={[styles.shadow, { opacity: fall.interpolate({ inputRange: [0, 0.15], outputRange: [0, 1], extrapolate: 'clamp' }), transformOrigin: 'bottom center',
+        transform: [{ translateY: Animated.add(fall.interpolate({ inputRange: [0, 1], outputRange: [-360, 0] }), squash.interpolate({ inputRange: [-1, 1], outputRange: [-8, 5] })) },
+          { scaleY: squash.interpolate({ inputRange: [-1, 1], outputRange: [0.885, 0.84] }) }, { scaleX: squash.interpolate({ inputRange: [-1, 1], outputRange: [0.855, 0.9] }) }] } as any]}>
+        <RimCard outcome={outcome} m={m} sheen={sheen} />
+      </At>
+      {outcome === 'lost' && ([[80, 130, 20], [326, 110, 26], [340, 300, 16]] as const).map(([x, y, s], i) => <Sparkle key={i} x={x} y={y} size={s} color={m.mid} delay={1100 + i * 220} period={2000} />)}
+      {([[62, 250, 24], [344, 200, 18]] as const).map(([x, y, s], i) => <Sparkle key={'s' + i} x={x} y={y} size={s} color={m.mid} delay={1200 + i * 300} period={2200} />)}
+    </>
+  );
+}
+
 const RAISED = 'inset 0px 2px 2px rgba(255,255,255,0.6), inset 0px -4px 8px rgba(0,0,0,0.16)';
 const GLOSS = ['rgba(255,255,255,0.32)', 'rgba(255,255,255,0)'] as const;
 
@@ -627,5 +945,13 @@ const styles = StyleSheet.create({
   sealRing: { position: 'absolute', left: 9, top: 9, width: 90, height: 90, borderRadius: 45, borderWidth: 1.5, borderStyle: 'dashed', opacity: 0.85 },
   sealSmall: { fontFamily: fontFamilyExtraBold, fontSize: 7, lineHeight: 9, letterSpacing: 1 },
   sealBig: { fontFamily: fontFamilyExtraBold, lineHeight: 36, letterSpacing: -0.6 },
+  cardRim: { width: CW - 6, height: CH - 6, borderRadius: 19, borderWidth: 0 },
+  eyeGold: { overflow: 'hidden', borderWidth: 1 },
+  bezel: { width: CW + 16, height: CH + 16, borderRadius: 30 } as ViewStyle,
+  bezelLine: { position: 'absolute', left: 3, top: 3, right: 3, bottom: 3, borderRadius: 27, borderWidth: 1 },
+  medalBig: { fontFamily: fontFamilyExtraBold, fontSize: 20, lineHeight: 22, letterSpacing: -0.4, marginTop: -2 },
+  medalSmall: { fontFamily: fontFamilyExtraBold, fontSize: 6.5, lineHeight: 8, letterSpacing: 0.9, opacity: 0.8 },
+  plate: { position: 'absolute', left: 0, right: 0, textAlign: 'center', fontFamily: fontFamilyExtraBold, fontSize: 8, lineHeight: 10, letterSpacing: 1.8, opacity: 0.8 },
+  pedShadow: { position: 'absolute', height: 46, borderRadius: 999, backgroundColor: 'rgba(26,26,26,0.16)', filter: 'blur(10px)' } as ViewStyle,
   floor: { width: 180, height: 22, borderRadius: 999, backgroundColor: 'rgba(26,26,26,0.14)', filter: 'blur(10px)' } as ViewStyle,
 });
