@@ -18,7 +18,7 @@ const PAGES = 5; // Figma pager shows 5 dots
 const B = H.banner;
 const SNAP = B.width + B.gap;
 
-/** Home/Banner carousel (Figma 929:912): scroll-snap track (330 cards, 12 gap, 20 inset) + pager dots. */
+/** Home/Banner carousel (Figma 929:912): scroll-snap track (370×360 near-square cards, 12 gap, 16 inset) + pager dots. */
 export function BannerCarousel() {
   const [index, setIndex] = React.useState(0);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -69,7 +69,7 @@ export function BannerCarousel() {
 
 const styles = StyleSheet.create({
   // Explicit 100% size: absoluteFill alone lets react-native-web render the photo at its natural size.
-  fillImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  fillImage: { position: 'absolute', top: 0, left: 0, width: B.width, height: B.height },
   card: { width: B.width, height: B.height, borderRadius: B.radius, overflow: 'hidden', backgroundColor: B.fallback },
   content: { position: 'absolute', left: B.inset, right: B.inset, bottom: B.inset, gap: B.contentGap, alignItems: 'flex-start' },
   eyebrow: t(F.onest.semibold, 11, B.eyebrow.plum, { letterSpacing: 0.9 }),
