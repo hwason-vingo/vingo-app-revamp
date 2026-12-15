@@ -2,22 +2,24 @@
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Chip, ListingCard, Text } from '../../../components';
+import { Chip, ProductCard, Text, type ProductCondition } from '../../../components';
 import { Icon } from '../../../icons/Icon';
 import { useNav } from '../../../app/nav';
 import { ScreenFrame, useChrome } from '../../../app/chrome';
 import { radius, useTheme } from '../../../theme';
 import { eventAssets } from '../assets';
 
-type Item = { title: string; meta: string; price: string; note: string; img: ImageSourcePropType; verified?: boolean };
+type Item = { title: string; condition: ProductCondition; price: string; was: string; save: string; meta: string; img: ImageSourcePropType };
 const ITEMS: Item[] = [
-  { title: 'Supra Turbo ’89', meta: 'Sealed · 1:64', price: '₹640', note: '★ 4.9', img: eventAssets.similarSupra, verified: true },
-  { title: 'Laurel 2000SGX', meta: 'Loose · 1:64', price: '₹720', note: '★ 4.8', img: eventAssets.similarLaurel },
-  { title: 'Skyline 2000GT ’72', meta: 'Sealed · 1:64', price: '₹950', note: '★ 5.0', img: eventAssets.similarSkyline, verified: true },
-  { title: 'RX-7 FC ’89', meta: 'Loose · 1:64', price: '₹780', note: '★ 4.7', img: eventAssets.similarRx7 },
-  { title: '911 S ’69', meta: 'Loose · 1:64', price: '₹890', note: '★ 4.9', img: eventAssets.similar911 },
-  { title: 'Bluebird 510 ’70', meta: 'Loose · 1:64', price: '₹560', note: '★ 4.8', img: eventAssets.similarBluebird },
+  { title: 'Supra Turbo ’89', condition: 'Sealed', price: '₹640', was: '₹800', save: 'Save ₹160', meta: '★ 4.9 · 1:64', img: eventAssets.similarSupra },
+  { title: 'Laurel 2000SGX', condition: 'Like new', price: '₹720', was: '₹900', save: 'Save ₹180', meta: '★ 4.8 · 1:64', img: eventAssets.similarLaurel },
+  { title: 'Skyline 2000GT ’72', condition: 'Sealed', price: '₹950', was: '₹1,200', save: 'Save ₹250', meta: '★ 5.0 · 1:64', img: eventAssets.similarSkyline },
+  { title: 'RX-7 FC ’89', condition: 'Good', price: '₹780', was: '₹950', save: 'Save ₹170', meta: '★ 4.7 · 1:64', img: eventAssets.similarRx7 },
+  { title: '911 S ’69', condition: 'Like new', price: '₹890', was: '₹1,100', save: 'Save ₹210', meta: '★ 4.9 · 1:64', img: eventAssets.similar911 },
+  { title: 'Bluebird 510 ’70', condition: 'Fair', price: '₹560', was: '₹700', save: 'Save ₹140', meta: '★ 4.8 · 1:64', img: eventAssets.similarBluebird },
 ];
+/** Home/Product card at 169: two columns, 16 gap, 24 side padding. */
+const CARD_W = 169;
 const FILTERS = ['All', '1:64', 'Sealed', 'Loose', 'Under ₹1,000', 'JDM'];
 
 export function SimilarListingsScreen() {
@@ -78,10 +80,10 @@ export function SimilarListingsScreen() {
           {rows.map((row, i) => (
             <View key={i} style={styles.gridRow}>
               {row.map((it) => (
-                <ListingCard
-                  key={it.title} size="Rail" type="Buy now" source={it.img} title={it.title} meta={it.meta}
-                  price={it.price} priceNote={it.note} badge={it.verified ? 'Verified' : null}
-                  saved={!!saved[it.title]} onToggleSave={() => setSaved((s) => ({ ...s, [it.title]: !s[it.title] }))}
+                <ProductCard
+                  key={it.title} width={CARD_W} source={it.img} title={it.title} condition={it.condition}
+                  price={it.price} was={it.was} save={it.save} meta={it.meta}
+                  wishlisted={!!saved[it.title]} onToggleWishlist={() => setSaved((s) => ({ ...s, [it.title]: !s[it.title] }))}
                   onPress={() => nav.go('product')}
                 />
               ))}
@@ -103,5 +105,5 @@ const styles = StyleSheet.create({
   chips: { gap: 8, paddingHorizontal: 24, paddingTop: 20 },
   countRow: { marginTop: 20, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { marginTop: 16, paddingHorizontal: 24, gap: 20 },
-  gridRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  gridRow: { flexDirection: 'row', gap: 16 },
 });

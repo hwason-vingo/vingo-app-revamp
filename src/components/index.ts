@@ -19,6 +19,7 @@ export * from './BidStepper';
 export * from './OutbidStrip';
 export * from './SlideToConfirm';
 export * from './ListingCard';
+export * from './ProductCard';
 export * from './CategoryTile';
 export * from './CollectionTile';
 export * from './MomentCard';
