@@ -4,6 +4,8 @@ import { BidResultScreen, type Direction, type Outcome } from './bidResult/BidRe
 import { ShareCardScreen, type ShareStyle } from './shareCard/ShareCardScreen';
 import { GlassShareScreen } from './shareCard/GlassShareScreen';
 import { SimilarListingsScreen } from './bidResult/SimilarListingsScreen';
+import { WonPayOverlay } from './win/WonPayOverlay';
+import { BaggedItScreen } from './win/BaggedItScreen';
 
 const DIRS: [Direction, string][] = [['pop', 'Pop'], ['flip', 'Flip'], ['ribbon', 'Ribbon'], ['holo', 'Holo'], ['pack', 'Pack'], ['spotlight', 'Spotlight'], ['reel', 'Reel'], ['stamp', 'Stamp'],
   ['gilded', 'Gilded'], ['medal', 'Medal'], ['halo', 'Halo'], ['podium', 'Podium'], ['final', 'Final']];
@@ -30,7 +32,10 @@ const bidResults: ScreenDef[] = DIRS.flatMap(([d, dn]) => OUTS.map(([o, on]) => 
   id: `bid-result-${d}-${o}` as ScreenDef['id'], title: `End of bid · ${dn} · ${on}`, group: 'Events', kind: 'stack' as const,
   statusBar: 'Dark' as const, figmaFrame: `End of bid · ${dn} · ${on}`, figmaNodeId: NODES[`${d}-${o}`],
   component: BidResultScreen, props: { direction: d, outcome: o },
-})));
+}))).map((def) => def.id === 'bid-result-final-won'
+  // the winner pays first (bid-won-pay), then lands here: "You bagged it!" with the gold-win entrance
+  ? { ...def, title: 'End of bid · Final · won · You bagged it', figmaFrame: 'End of bid · Final · won · Bagged it', component: BaggedItScreen, props: undefined }
+  : def);
 
 /** Share card after paying (Figma Events page, one line under the end-of-bid rows; a 9:16 story export sits under each). */
 const SHARE: [ShareStyle, string, string, string][] = [
@@ -59,6 +64,10 @@ export const screens: ScreenDef[] = [
     id: 'freebie-collectible', title: 'Freebie Friday · Collectible', group: 'Events', kind: 'tab',
     mode: 'buying', tab: 'explore', statusBar: 'Dark',
     figmaFrame: 'Freebie · Collectible', figmaNodeId: '229:719', component: FreebieCollectibleScreen,
+  },
+  {
+    id: 'bid-won-pay', title: 'End of bid · Final · won · Pay now', group: 'Events', kind: 'overlay', behind: 'freebie-collectible', statusBar: 'Light',
+    figmaFrame: 'End of bid · Final · won · Pay now', figmaNodeId: '1777:1923', component: WonPayOverlay,
   },
   ...bidResults,
   {

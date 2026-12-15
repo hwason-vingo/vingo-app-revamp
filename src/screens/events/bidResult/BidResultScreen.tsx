@@ -11,7 +11,7 @@ import { ScreenFrame } from '../../../app/chrome';
 import { fontFamily, fontFamilyExtraBold } from '../../../theme';
 import { useNav } from '../../../app/nav';
 import { eventAssets } from '../assets';
-import { SimilarRail, SlideToPay } from './finalParts';
+import { SimilarRail } from './finalParts';
 import { Confetti, Glow, Motes, ND, Rays, Sparkle, Y, useLoop, usePop, useTimeline } from './fx';
 
 export type Outcome = 'won' | 'line' | 'lost';
@@ -97,7 +97,7 @@ function Copy({ outcome, at, metal, final }: { outcome: Outcome; at: number; met
   const c = { ...COPY[outcome], ...(final ? FINAL_COPY[outcome] : undefined) };
   const rail = final && outcome === 'lost';
   const nav = useNav();
-  const slide = final && outcome === 'won';
+  const goldWon = final && outcome === 'won';
   const eye = usePop(at, 6, 140);
   const eyeSheen = useTimeline(at + 420, 900, Easing.inOut(Easing.cubic));
   return (
@@ -129,19 +129,17 @@ function Copy({ outcome, at, metal, final }: { outcome: Outcome; at: number; met
         </Rise>
         {!rail && <Rise delay={at + 520} style={{ marginTop: 18 }}>
           <View style={styles.chip}>
-            <Icon name={c.chip[0]} size={16} color={slide ? GOLD.lo : p.eyeTx} />
+            <Icon name={c.chip[0]} size={16} color={goldWon ? GOLD.lo : p.eyeTx} />
             <Text variant="bodySmallStrong" style={{ color: Y.ink }}>{c.chip[1]}{outcome === 'won' ? <Countdown /> : null}</Text>
           </View>
         </Rise>}
       </View>
       {rail && <Rise delay={at + 560} style={[styles.abs, { left: 0, right: 0, top: 604 }]}><SimilarRail /></Rise>}
       <Rise delay={at + 680} dy={30} style={[styles.abs, { left: 20, right: 20, top: 744 }]}>
-        {slide ? <SlideToPay label="Slide to pay ₹836" /> : (
-          <Pressable onPress={rail ? () => nav.go('similar-listings') : undefined} style={({ pressed }) => [styles.btn, pressed && { transform: [{ scale: 0.98 }] }]}>
-            <LinearGradient colors={GLOSS} locations={[0, 0.6]} style={[StyleSheet.absoluteFill, { borderRadius: 999 }]} />
-            <Text variant="labelButton" style={{ color: Y.ink }}>{c.cta}</Text>
-          </Pressable>
-        )}
+        <Pressable onPress={rail ? () => nav.go('similar-listings') : undefined} style={({ pressed }) => [styles.btn, pressed && { transform: [{ scale: 0.98 }] }]}>
+          <LinearGradient colors={GLOSS} locations={[0, 0.6]} style={[StyleSheet.absoluteFill, { borderRadius: 999 }]} />
+          <Text variant="labelButton" style={{ color: Y.ink }}>{c.cta}</Text>
+        </Pressable>
         <Pressable style={styles.link}><Text variant="labelButton" style={{ color: Y.ink }}>{c.link}</Text></Pressable>
       </Rise>
     </>
