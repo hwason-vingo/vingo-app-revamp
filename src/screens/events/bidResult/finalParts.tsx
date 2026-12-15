@@ -8,6 +8,7 @@ import { Text } from '../../../components';
 import { Icon } from '../../../icons/Icon';
 import { fontFamily } from '../../../theme';
 import { eventAssets } from '../assets';
+import { useNav } from '../../../app/nav';
 import { ND, Y, useLoop } from './fx';
 
 const TRACK = 362;
@@ -90,15 +91,16 @@ const SIMILAR: Similar[] = [
 
 /** Listings that are available to buy now, for people who still want the car. */
 export function SimilarRail() {
+  const nav = useNav();
   return (
     <View>
       <View style={s.railHead}>
         <Text style={s.railTitle}>Still want one?</Text>
-        <Pressable hitSlop={8}><Text style={s.seeAll}>See all</Text></Pressable>
+        <Pressable hitSlop={8} onPress={() => nav.go('similar-listings')}><Text style={s.seeAll}>See all</Text></Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 10, paddingBottom: 14 }} style={{ marginTop: 10, marginBottom: -14 }}>
         {SIMILAR.map((it) => (
-          <Pressable key={it.name} style={({ pressed }) => [s.item, pressed && { transform: [{ scale: 0.98 }] }]}>
+          <Pressable key={it.name} onPress={() => nav.go('product')} style={({ pressed }) => [s.item, pressed && { transform: [{ scale: 0.98 }] }]}>
             <Image source={it.img} resizeMode="cover" style={s.itemImg} />
             <View style={{ flex: 1 }}>
               <Text numberOfLines={1} style={s.itemName}>{it.name}</Text>

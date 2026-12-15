@@ -14,4 +14,8 @@ export const eventAssets = {
   similarSupra: require('../../../assets/images/photo-similar-supra.jpg'),
   similarLaurel: require('../../../assets/images/photo-similar-laurel.jpg'),
   similar911: require('../../../assets/images/photo-similar-nine11.jpg'),
+  // "See all" similar listings (Figma Assets, Photo/similar-skyline-pack, -rx7, -bluebird).
+  similarSkyline: require('../../../assets/images/photo-similar-skyline.jpg'),
+  similarRx7: require('../../../assets/images/photo-similar-rx7.jpg'),
+  similarBluebird: require('../../../assets/images/photo-similar-bluebird.jpg'),
 } as const satisfies Record<string, ImageSourcePropType>;

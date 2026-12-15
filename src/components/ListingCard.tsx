@@ -4,7 +4,7 @@
  *   Full/Buy now (8:42, 354x424), Full/Auction (8:65).
  */
 import React, { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import { photos } from '../assets/images';
 import { Icon } from '../icons/Icon';
 import { neutral, radius, useTheme } from '../theme';
@@ -26,6 +26,8 @@ export interface ListingCardProps {
   priceNote?: string;
   /** Key into `photos` from src/assets/images.ts. */
   image?: keyof typeof photos;
+  /** Any image source; overrides `image`. */
+  source?: ImageSourcePropType;
   /** Photo badge. Defaults: Verified for Buy now, Live for Auction. `null` hides it. */
   badge?: ListingBadgeType | null;
   /** Overrides the badge label. Live badges default to `LIVE · <countdown>`. */
@@ -75,6 +77,7 @@ export function ListingCard({
   price = '₹62,000',
   priceNote = '★ 4.9',
   image = 'phone',
+  source,
   badge,
   badgeLabel,
   countdown = '2h 14m',
@@ -99,7 +102,7 @@ export function ListingCard({
   return (
     <Pressable onPress={onPress} style={[full ? styles.full : styles.rail, style]}>
       <View style={[styles.photo, full ? styles.photoFull : styles.photoRail]}>
-        <Image source={photos[image]} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" />
+        <Image source={source ?? photos[image]} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" />
         {badgeType ? (
           <View style={{ position: 'absolute', left: inset, top: inset }}>
             <Badge type={badgeType} label={label} />

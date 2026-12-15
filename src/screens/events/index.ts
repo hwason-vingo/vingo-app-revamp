@@ -3,6 +3,7 @@ import { FreebieCollectibleScreen } from './FreebieCollectibleScreen';
 import { BidResultScreen, type Direction, type Outcome } from './bidResult/BidResultScreen';
 import { ShareCardScreen, type ShareStyle } from './shareCard/ShareCardScreen';
 import { GlassShareScreen } from './shareCard/GlassShareScreen';
+import { SimilarListingsScreen } from './bidResult/SimilarListingsScreen';
 
 const DIRS: [Direction, string][] = [['pop', 'Pop'], ['flip', 'Flip'], ['ribbon', 'Ribbon'], ['holo', 'Holo'], ['pack', 'Pack'], ['spotlight', 'Spotlight'], ['reel', 'Reel'], ['stamp', 'Stamp'],
   ['gilded', 'Gilded'], ['medal', 'Medal'], ['halo', 'Halo'], ['podium', 'Podium'], ['final', 'Final']];
@@ -60,6 +61,10 @@ export const screens: ScreenDef[] = [
     figmaFrame: 'Freebie · Collectible', figmaNodeId: '229:719', component: FreebieCollectibleScreen,
   },
   ...bidResults,
+  {
+    id: 'similar-listings', title: 'Similar listings · See all', group: 'Events', kind: 'stack', statusBar: 'Dark',
+    figmaFrame: 'Similar listings · See all', figmaNodeId: '1718:1328', component: SimilarListingsScreen,
+  },
   ...glassShare,
   ...shareCards,
 ];

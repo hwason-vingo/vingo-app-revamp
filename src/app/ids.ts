@@ -24,6 +24,7 @@ export const SCREEN_IDS = [
   'bid-result-halo-won', 'bid-result-halo-line', 'bid-result-halo-lost',
   'bid-result-podium-won', 'bid-result-podium-line', 'bid-result-podium-lost',
   'bid-result-final-won', 'bid-result-final-line', 'bid-result-final-lost',
+  'similar-listings',
   // Share card (after paying for a Freebie Friday win)
   'share-card-ticket', 'share-card-polaroid', 'share-card-poster', 'share-card-holo', 'share-card-receipt', 'share-card-magazine', 'share-card-boarding', 'share-card-certificate', 'share-card-orbit', 'share-card-stamp', 'share-card-blackcard', 'share-card-stats',
   'share-polaroid-light', 'share-polaroid-dark', 'share-poster-light', 'share-poster-dark',
