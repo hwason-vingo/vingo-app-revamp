@@ -1,0 +1,2181 @@
+{
+ "name": "Vingo · Freebie Friday · motion spec",
+ "generated_from": "the React Native prototype in this repo (exact values, not eyeballed)",
+ "conventions": {
+  "time": "milliseconds from the moment each screen / overlay mounts (its own clock)",
+  "units": "logical px on the 402 × 874 design frame; angles in degrees; opacity 0…1",
+  "keys_ms": "[[ms, value], …] interpolated per segment with curve_per_segment, clamped (RN interpolate / motion.tsx kf)",
+  "transforms": "about the element centre, in RN order (translate → rotate → rotateY/X → scale)",
+  "springs": "RN Animated.spring physics; Flutter SpringDescription(mass: 1, stiffness, damping) with Tolerance(0.001, 0.001) is identical"
+ },
+ "curves": {
+  "linear": {
+   "rn": "Easing.linear",
+   "formula": "t",
+   "flutter": "Curves.linear"
+  },
+  "easeInQuad": {
+   "rn": "Easing.in(Easing.quad)",
+   "formula": "t²",
+   "flutter": "RnCurve(RnEasing.easeInQuad)"
+  },
+  "easeOutQuad": {
+   "rn": "Easing.out(Easing.quad)",
+   "formula": "1 − (1 − t)²",
+   "flutter": "RnCurve(RnEasing.easeOutQuad)"
+  },
+  "easeInOutQuad": {
+   "rn": "Easing.inOut(Easing.quad)",
+   "formula": "t < .5 ? 2t² : 1 − 2(1 − t)²",
+   "flutter": "RnCurve(RnEasing.easeInOutQuad)",
+   "note": "default of motion.tsx kf()"
+  },
+  "easeInCubic": {
+   "rn": "Easing.in(Easing.cubic)",
+   "formula": "t³",
+   "flutter": "RnCurve(RnEasing.easeInCubic)"
+  },
+  "easeOutCubic": {
+   "rn": "Easing.out(Easing.cubic)",
+   "formula": "1 − (1 − t)³",
+   "flutter": "RnCurve(RnEasing.easeOutCubic)",
+   "note": "default of fx.tsx useTimeline(). Not Flutter Curves.easeOutCubic (a bezier approximation)."
+  },
+  "easeInOutCubic": {
+   "rn": "Easing.inOut(Easing.cubic)",
+   "formula": "t < .5 ? 4t³ : 1 − 4(1 − t)³",
+   "flutter": "RnCurve(RnEasing.easeInOutCubic)"
+  },
+  "easeInOutSine": {
+   "rn": "Easing.inOut(Easing.sin)",
+   "formula": "(1 − cos(πt)) / 2",
+   "flutter": "RnCurve(RnEasing.easeInOutSine)"
+  },
+  "easeOutBack(1.3)": {
+   "rn": "Easing.out(Easing.back(1.3))",
+   "formula": "1 − b(1 − t), b(x) = x²(2.3x − 1.3)",
+   "flutter": "RnCurve(RnEasing.easeOutBack(1.3))"
+  },
+  "easeOutBack(1.25)": {
+   "rn": "Easing.out(Easing.back(1.25))",
+   "formula": "1 − b(1 − t), b(x) = x²(2.25x − 1.25)",
+   "flutter": "RnCurve(RnEasing.easeOutBack(1.25))"
+  },
+  "rnTimingDefault": {
+   "rn": "Animated.timing default = Easing.inOut(Easing.ease), ease = bezier(.42, 0, 1, 1)",
+   "flutter": "RnCurve(RnEasing.timingDefault)"
+  }
+ },
+ "screens": [
+  {
+   "id": "bid-won-pay",
+   "name": "You won the bid! · pay-now overlay",
+   "figma": "1777:1923",
+   "source": "src/screens/events/win/WonPayOverlay.tsx",
+   "trigger": "Shown over the item page when the auction ends and you are the winner. Dismiss: CTA, scrim tap, or swipe down.",
+   "lottie": {
+    "screen": "lottie/screens/ff_pay_now_overlay.json",
+    "markers": {
+     "enter": [
+      0,
+      1000
+     ],
+     "dismiss": [
+      1000,
+      1220
+     ]
+    }
+   },
+   "animations": [
+    {
+     "id": "pay.scrim.in",
+     "name": "Scrim fade in",
+     "trigger": "mount",
+     "start_ms": 0,
+     "duration_ms": 240,
+     "properties": [
+      {
+       "property": "opacity",
+       "from": 0,
+       "to": 1,
+       "curve": "easeOutCubic"
+      }
+     ],
+     "lottie": "lottie/elements/ff_pay_scrim.json",
+     "source": "src/screens/events/win/WonPayOverlay.tsx:32",
+     "note": "Scrim = expo-blur (dark, intensity 30) + #161616 at 80 %. Flutter: BackdropFilter(ImageFilter.blur(sigmaX: 6, sigmaY: 6)) under the Lottie scrim.",
+     "flutter": "dart/vingo_motion.dart · PayNowMotion.scrim(ms)"
+    },
+    {
+     "id": "pay.sheet.in",
+     "name": "Sheet springs up",
+     "trigger": "mount",
+     "start_ms": 0,
+     "duration_ms": 1433,
+     "properties": [
+      {
+       "property": "translateY",
+       "from": 520,
+       "to": 0,
+       "unit": "px",
+       "curve": {
+        "type": "spring",
+        "name": "payIn",
+        "rn": "{ stiffness: 220, damping: 20, mass: 1 }",
+        "mass": 1,
+        "stiffness": 220,
+        "damping": 20,
+        "dampingRatio": 0.6742,
+        "settles_ms": 1433,
+        "rest_threshold": 0.001,
+        "flutter": "SpringDescription(mass: 1, stiffness: 220, damping: 20)"
+       }
+      }
+     ],
+     "source": "src/screens/events/win/WonPayOverlay.tsx:33",
+     "note": "Overshoots to −29 px at ~300 ms; within 0.03 px of rest by 1000 ms; RN stops it at 1433 ms.",
+     "flutter": "dart/vingo_motion.dart · PayNowMotion.sheetY(ms)"
+    },
+    {
+     "id": "pay.rings.in",
+     "name": "Rings + highlight bloom",
+     "trigger": "mount",
+     "start_ms": 120,
+     "duration_ms": 400,
+     "properties": [
+      {
+       "property": "opacity",
+       "from": 0,
+       "to": 1,
+       "curve": "easeOutCubic"
+      },
+      {
+       "property": "scale",
+       "from": 0.9,
+       "to": 1,
+       "curve": "easeOutCubic",
+       "origin": "sheet centre"
+      }
+     ],
+     "lottie": "lottie/elements/ff_pay_rings.json",
+     "source": "src/screens/events/win/WonPayOverlay.tsx:34,70",
+     "flutter": "dart/vingo_motion.dart · PayNowMotion.rings(ms), ringsScale(ms)"
+    },
+    {
+     "id": "pay.haptic",
+     "name": "Success haptic",
+     "trigger": "mount",
+     "start_ms": 320,
+     "duration_ms": 0,
+     "properties": [
+      {
+       "property": "haptic",
+       "value": "notification success",
+       "flutter": "HapticFeedback.heavyImpact() (or a success pattern plugin)"
+      }
+     ],
+     "source": "src/screens/events/win/WonPayOverlay.tsx:36",
+     "flutter": "dart/vingo_motion.dart · PayNowMotion.hapticSuccessAtMs"
+    },
+    {
+     "id": "pay.countdown",
+     "name": "Countdown tick",
+     "trigger": "screen clock",
+     "start_ms": 0,
+     "duration_ms": 1000,
+     "properties": [
+      {
+       "property": "text",
+       "value": "hh:mm:ss to the pay-by deadline, recomputed every 1000 ms (no tween)"
+      }
+     ],
+     "loop": {
+      "period_ms": 1000
+     },
+     "source": "src/screens/events/win/shared.tsx:42-46"
+    },
+    {
+     "id": "pay.dismiss",
+     "name": "Dismiss",
+     "trigger": "CTA tap, scrim tap, or swipe released with dy > 110 px or vy > 1 px/ms",
+     "start_ms": 0,
+     "duration_ms": 220,
+     "properties": [
+      {
+       "property": "translateY",
+       "from": "current",
+       "to": 520,
+       "curve": "easeInCubic",
+       "duration_ms": 220
+      },
+      {
+       "property": "scrim opacity",
+       "from": 1,
+       "to": 0,
+       "curve": "rnTimingDefault",
+       "duration_ms": 200
+      }
+     ],
+     "source": "src/screens/events/win/WonPayOverlay.tsx:41-43",
+     "flutter": "dart/vingo_motion.dart · PayNowMotion.dismissY(ms, from), dismissScrim(ms)"
+    },
+    {
+     "id": "pay.swipe",
+     "name": "Swipe to dismiss",
+     "trigger": "vertical drag (> 6 px, more vertical than horizontal)",
+     "start_ms": 0,
+     "duration_ms": null,
+     "properties": [
+      {
+       "property": "translateY",
+       "value": "follows the finger, max(0, dy)"
+      },
+      {
+       "property": "translateY",
+       "on_release_short": {
+        "type": "spring",
+        "name": "payBack",
+        "rn": "{ stiffness: 260, damping: 20 }",
+        "mass": 1,
+        "stiffness": 260,
+        "damping": 20,
+        "dampingRatio": 0.6202,
+        "settles_ms": 1250,
+        "rest_threshold": 0.001,
+        "flutter": "SpringDescription(mass: 1, stiffness: 260, damping: 20)"
+       }
+      }
+     ],
+     "source": "src/screens/events/win/WonPayOverlay.tsx:50-56",
+     "flutter": "dart/vingo_motion.dart · PayNowMotion.swipeDismissDistance / swipeDismissVelocity, RnSpring.payBack"
+    }
+   ]
+  },
+  {
+   "id": "bid-won-bagged",
+   "name": "You bagged it!",
+   "figma": "1690:1363",
+   "source": "src/screens/events/win/GoldWin.tsx",
+   "trigger": "After payment succeeds. One linear clock t: 0 → 7900 ms. Buttons interactive at 5270; idle loops from 5670. Tap anywhere before 5270 to skip (t → 7900, loops start). Reduce motion: no entrance, end state, twinkle fixed at 0.5. Tap the card (when ready) to replay.",
+   "layout_unit": "u = min(h / 874, w / 390) × (h < 720 ? 0.92 : 1); every px below × u (u = 1 on the 402 × 874 frame)",
+   "lottie": {
+    "screen": "lottie/screens/ff_bagged_it.json",
+    "markers": {
+     "entrance": [
+      0,
+      5670
+     ],
+     "idle": [
+      5670,
+      117470
+     ],
+     "reduced_motion": [
+      117470,
+      117520
+     ],
+     "haptic_success": [
+      1231,
+      1231
+     ],
+     "interactive": [
+      5270,
+      5270
+     ]
+    }
+   },
+   "animations": [
+    {
+     "id": "won.card",
+     "name": "Card: drops face down, charges, flips, bounces, settles",
+     "trigger": "screen clock",
+     "start_ms": 0,
+     "duration_ms": 4070,
+     "properties": [
+      {
+       "property": "translateY",
+       "keys_ms": [
+        [
+         0,
+         -70
+        ],
+        [
+         530,
+         0
+        ],
+        [
+         1130,
+         0
+        ],
+        [
+         1260,
+         -26
+        ],
+        [
+         1900,
+         -32
+        ],
+        [
+         2110,
+         -8
+        ],
+        [
+         2200,
+         10
+        ],
+        [
+         2300,
+         -3
+        ],
+        [
+         2400,
+         0
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp",
+       "unit": "px"
+      },
+      {
+       "property": "translateX (shake)",
+       "keys_ms": [
+        [
+         560,
+         0
+        ],
+        [
+         600,
+         4
+        ],
+        [
+         640,
+         -4
+        ],
+        [
+         680,
+         4
+        ],
+        [
+         720,
+         -4
+        ],
+        [
+         760,
+         4
+        ],
+        [
+         800,
+         -4
+        ],
+        [
+         840,
+         4
+        ],
+        [
+         880,
+         -4
+        ],
+        [
+         920,
+         4
+        ],
+        [
+         960,
+         -4
+        ],
+        [
+         1000,
+         4
+        ],
+        [
+         1040,
+         0
+        ]
+       ],
+       "curve_per_segment": "linear",
+       "extrapolate": "clamp",
+       "unit": "px"
+      },
+      {
+       "property": "rotate",
+       "keys_ms": [
+        [
+         0,
+         12
+        ],
+        [
+         180,
+         -10
+        ],
+        [
+         360,
+         5
+        ],
+        [
+         530,
+         0
+        ],
+        [
+         1130,
+         0
+        ],
+        [
+         1260,
+         -5
+        ],
+        [
+         1900,
+         -2
+        ],
+        [
+         2110,
+         0
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp",
+       "unit": "deg"
+      },
+      {
+       "property": "rotateY",
+       "keys_ms": [
+        [
+         1130,
+         0
+        ],
+        [
+         1230,
+         90
+        ],
+        [
+         1231,
+         -90
+        ],
+        [
+         1360,
+         14
+        ],
+        [
+         1480,
+         0
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp",
+       "unit": "deg",
+       "note": "perspective 900. Back face (foil + logo) visible for t < 1231, front face (photo) from 1231."
+      },
+      {
+       "property": "scaleX",
+       "keys_ms": [
+        [
+         0,
+         0.66
+        ],
+        [
+         530,
+         0.56
+        ],
+        [
+         1000,
+         0.52
+        ],
+        [
+         1130,
+         0.66
+        ],
+        [
+         1300,
+         1.24
+        ],
+        [
+         1420,
+         1.16
+        ],
+        [
+         2110,
+         1.1
+        ],
+        [
+         2200,
+         1.22
+        ],
+        [
+         2300,
+         1.11
+        ],
+        [
+         2400,
+         1.14
+        ],
+        [
+         3400,
+         1.14
+        ],
+        [
+         4070,
+         1
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp"
+      },
+      {
+       "property": "scaleY",
+       "keys_ms": [
+        [
+         0,
+         0.7
+        ],
+        [
+         530,
+         0.56
+        ],
+        [
+         1000,
+         0.5
+        ],
+        [
+         1130,
+         0.68
+        ],
+        [
+         1300,
+         1.18
+        ],
+        [
+         1420,
+         1.16
+        ],
+        [
+         2110,
+         1.2
+        ],
+        [
+         2200,
+         1.03
+        ],
+        [
+         2300,
+         1.17
+        ],
+        [
+         2400,
+         1.14
+        ],
+        [
+         3400,
+         1.14
+        ],
+        [
+         4070,
+         1
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp"
+      }
+     ],
+     "source": "src/screens/events/win/GoldWin.tsx:224-237",
+     "note": "Transform order: perspective → translateY → translateX → rotate → rotateY → scaleX/scaleY, about the card centre (201, 257 + slide_up). Phases: 0–530 drop + wobble · 560–1040 shake · 530–1130 squeeze (charge) · 1130–1480 flip · 1900–2400 bounce · 3400–4070 shrink with slide_up. Flutter: BaggedItMotion.cardTransform(ms).",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.cardTransform(ms), showBack(ms)"
+    },
+    {
+     "id": "won.rays",
+     "name": "Rays pulled into the card",
+     "trigger": "screen clock",
+     "start_ms": 380,
+     "duration_ms": 758,
+     "properties": [
+      {
+       "property": "per ray",
+       "rays": [
+        {
+         "i": 0,
+         "angle_deg": -38,
+         "start_ms": 380
+        },
+        {
+         "i": 1,
+         "angle_deg": 205,
+         "start_ms": 442
+        },
+        {
+         "i": 2,
+         "angle_deg": 20,
+         "start_ms": 504
+        },
+        {
+         "i": 3,
+         "angle_deg": 150,
+         "start_ms": 566
+        },
+        {
+         "i": 4,
+         "angle_deg": -80,
+         "start_ms": 628
+        },
+        {
+         "i": 5,
+         "angle_deg": 250,
+         "start_ms": 690
+        },
+        {
+         "i": 6,
+         "angle_deg": 98,
+         "start_ms": 752
+        },
+        {
+         "i": 7,
+         "angle_deg": -20,
+         "start_ms": 814
+        },
+        {
+         "i": 8,
+         "angle_deg": 185,
+         "start_ms": 876
+        },
+        {
+         "i": 9,
+         "angle_deg": 60,
+         "start_ms": 938
+        }
+       ],
+       "shape": "34 × 8 bar, radius 4, #E9C25A, at card centre + 96 px (drop), rotated by angle",
+       "tracks": [
+        {
+         "property": "translateX (along the ray, from the card centre)",
+         "keys_ms": [
+          [
+           "at",
+           135
+          ],
+          [
+           "at + 200",
+           40
+          ]
+         ],
+         "curve_per_segment": "easeInQuad",
+         "extrapolate": "clamp",
+         "unit": "px"
+        },
+        {
+         "property": "scaleX",
+         "keys_ms": [
+          [
+           "at",
+           0.25
+          ],
+          [
+           "at + 110",
+           1.1
+          ],
+          [
+           "at + 200",
+           0.5
+          ]
+         ],
+         "curve_per_segment": "easeInOutQuad",
+         "extrapolate": "clamp"
+        },
+        {
+         "property": "opacity",
+         "value": "1 only during [at, at + 200)"
+        }
+       ]
+      }
+     ],
+     "lottie": "lottie/elements/ff_bagged_rays.json",
+     "source": "src/screens/events/win/motion.tsx:24-38",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.rayAngles, rayTx(i), rayScaleX(i)"
+    },
+    {
+     "id": "won.wash",
+     "name": "White floods to the gold wash",
+     "trigger": "screen clock",
+     "start_ms": 1030,
+     "duration_ms": 100,
+     "properties": [
+      {
+       "property": "opacity",
+       "keys_ms": [
+        [
+         1030,
+         0
+        ],
+        [
+         1130,
+         1
+        ]
+       ],
+       "curve_per_segment": "linear",
+       "extrapolate": "clamp"
+      }
+     ],
+     "lottie": "lottie/elements/ff_bagged_wash.json",
+     "source": "src/screens/events/win/GoldWin.tsx:212",
+     "note": "events/eob/won wash: #FFE280 → #FFF4CC @55 % → #FFFDF5, from (0.1, 0) to (0.8, 1).",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.washOpacity"
+    },
+    {
+     "id": "won.haptic",
+     "name": "Success haptic as the flip lands",
+     "trigger": "screen clock",
+     "start_ms": 1231,
+     "duration_ms": 0,
+     "properties": [
+      {
+       "property": "haptic",
+       "value": "notification success"
+      }
+     ],
+     "source": "src/screens/events/win/GoldWin.tsx:188",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.hapticSuccessAtMs"
+    },
+    {
+     "id": "won.rings",
+     "name": "Rings ripple out",
+     "trigger": "screen clock",
+     "start_ms": 1160,
+     "duration_ms": 760,
+     "properties": [
+      {
+       "property": "per ring",
+       "rings": [
+        {
+         "start_ms": 1160,
+         "r": 134,
+         "stroke": 2.4,
+         "opacity": 1
+        },
+        {
+         "start_ms": 1230,
+         "r": 156,
+         "stroke": 1,
+         "opacity": 0.7
+        },
+        {
+         "start_ms": 1300,
+         "r": 180,
+         "stroke": 1.8,
+         "opacity": 0.7,
+         "dash": [
+          0.1,
+          7.44
+         ],
+         "cap": "round"
+        }
+       ],
+       "tracks": [
+        {
+         "property": "opacity",
+         "keys_ms": [
+          [
+           "at",
+           0
+          ],
+          [
+           "at + 160",
+           1
+          ]
+         ],
+         "curve_per_segment": "linear",
+         "extrapolate": "clamp"
+        },
+        {
+         "property": "scale",
+         "keys_ms": [
+          [
+           "at",
+           0.35
+          ],
+          [
+           "at + 420",
+           1.06
+          ],
+          [
+           "at + 620",
+           1
+          ]
+         ],
+         "curve_per_segment": "easeOutQuad",
+         "extrapolate": "clamp"
+        }
+       ],
+       "gradient": "vertical over the circle: gold/400 → gold/700 90 % @50 → gold/400 25 % @82 → 0"
+      }
+     ],
+     "lottie": "lottie/elements/ff_bagged_rings.json",
+     "source": "src/screens/events/win/GoldWin.tsx:63-86",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.ringStarts, ringOpacity(at), ringScale(at)"
+    },
+    {
+     "id": "won.sparkles",
+     "name": "Sparkle burst",
+     "trigger": "screen clock",
+     "start_ms": 1135,
+     "duration_ms": 1185,
+     "properties": [
+      {
+       "property": "per sparkle",
+       "counts": {
+        "gold dots": 17,
+        "white dots": 15,
+        "stars": 14
+       },
+       "tracks": [
+        {
+         "property": "translate",
+         "keys_ms": [
+          [
+           1135,
+           "0.25 × target"
+          ],
+          [
+           "land",
+           "target"
+          ]
+         ],
+         "curve_per_segment": "easeOutCubic",
+         "extrapolate": "clamp",
+         "unit": "px"
+        },
+        {
+         "property": "scale",
+         "keys_ms": [
+          [
+           1135,
+           0.4
+          ],
+          [
+           1300,
+           2.1
+          ],
+          [
+           "land + 250",
+           1
+          ]
+         ],
+         "curve_per_segment": "easeInOutQuad",
+         "extrapolate": "clamp"
+        },
+        {
+         "property": "opacity",
+         "value": "steps 0 → 1 at 1135"
+        }
+       ],
+       "land_ms": "1750 + (k % 5) × 80, k = i (gold), i + 2 (white), i + 1 (stars)",
+       "targets": "GOLD_DOTS / WHITE_DOTS / STARS in GoldWin.tsx (px from the card centre)"
+      }
+     ],
+     "lottie": "lottie/elements/ff_bagged_sparkles.json",
+     "source": "src/screens/events/win/GoldWin.tsx:31-60",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.sparkleFly / sparkleScale / sparkleVisible"
+    },
+    {
+     "id": "won.card.sweep",
+     "name": "Light sweep across the photo",
+     "trigger": "screen clock",
+     "start_ms": 1400,
+     "duration_ms": 600,
+     "properties": [
+      {
+       "property": "translateX",
+       "keys_ms": [
+        [
+         1400,
+         -117
+        ],
+        [
+         2000,
+         312
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp",
+       "unit": "px",
+       "note": "band 62.4 × 440, rotated 24°, white 0 → 34 % → 0, clipped to the photo window"
+      }
+     ],
+     "lottie": "lottie/elements/ff_bagged_card_light.json (card-local)",
+     "source": "src/screens/events/win/GoldWin.tsx:120",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.sweepTx"
+    },
+    {
+     "id": "won.pill.roll",
+     "name": "\"Highest bid\" rolls out, \"Won at\" rolls in",
+     "trigger": "screen clock",
+     "start_ms": 2430,
+     "duration_ms": 330,
+     "properties": [
+      {
+       "property": "Highest bid · translateY",
+       "keys_ms": [
+        [
+         2430,
+         0
+        ],
+        [
+         2560,
+         33
+        ]
+       ],
+       "curve_per_segment": "easeInQuad",
+       "extrapolate": "clamp",
+       "unit": "px"
+      },
+      {
+       "property": "Highest bid · opacity",
+       "keys_ms": [
+        [
+         2430,
+         1
+        ],
+        [
+         2560,
+         0
+        ]
+       ],
+       "curve_per_segment": "linear",
+       "extrapolate": "clamp"
+      },
+      {
+       "property": "Won at · translateY",
+       "keys_ms": [
+        [
+         2500,
+         -33
+        ],
+        [
+         2650,
+         3
+        ],
+        [
+         2760,
+         0
+        ]
+       ],
+       "curve_per_segment": "easeOutQuad",
+       "extrapolate": "clamp",
+       "unit": "px"
+      }
+     ],
+     "source": "src/screens/events/win/GoldWin.tsx:145-150",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.highestTy, highestOpacity, wonAtTy"
+    },
+    {
+     "id": "won.copy.headline",
+     "name": "Eyebrow + headline fade in",
+     "trigger": "screen clock",
+     "start_ms": 3200,
+     "duration_ms": 340,
+     "properties": [
+      {
+       "property": "opacity",
+       "keys_ms": [
+        [
+         3200,
+         0
+        ],
+        [
+         3540,
+         1
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp"
+      }
+     ],
+     "source": "src/screens/events/win/GoldWin.tsx:245",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.headlineOpacity"
+    },
+    {
+     "id": "won.slide_up",
+     "name": "Everything slides up into place",
+     "trigger": "screen clock",
+     "start_ms": 3400,
+     "duration_ms": 670,
+     "properties": [
+      {
+       "property": "translateY",
+       "keys_ms": [
+        [
+         3400,
+         96
+        ],
+        [
+         4070,
+         0
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp",
+       "unit": "px",
+       "note": "moves the card + rings + sparkles group AND the \"YOU WON\" pill + headline group (the card also shrinks 1.14 → 1, see won.card)"
+      }
+     ],
+     "source": "src/screens/events/win/GoldWin.tsx:207,215,246",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.slideUp"
+    },
+    {
+     "id": "won.copy.details",
+     "name": "Sub + paid chip fade in",
+     "trigger": "screen clock",
+     "start_ms": 4200,
+     "duration_ms": 270,
+     "properties": [
+      {
+       "property": "opacity",
+       "keys_ms": [
+        [
+         4200,
+         0
+        ],
+        [
+         4470,
+         1
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp"
+      }
+     ],
+     "source": "src/screens/events/win/GoldWin.tsx:249",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.detailsOpacity"
+    },
+    {
+     "id": "won.shield.jump",
+     "name": "Paid shield jumps and flips twice",
+     "trigger": "screen clock",
+     "start_ms": 4500,
+     "duration_ms": 1060,
+     "properties": [
+      {
+       "property": "translateY",
+       "keys_ms": [
+        [
+         4500,
+         0
+        ],
+        [
+         4760,
+         -22
+        ],
+        [
+         4900,
+         -20
+        ],
+        [
+         5080,
+         0
+        ],
+        [
+         5230,
+         -4
+        ],
+        [
+         5560,
+         0
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp",
+       "unit": "px"
+      },
+      {
+       "property": "scale",
+       "keys_ms": [
+        [
+         4500,
+         1
+        ],
+        [
+         4700,
+         1.6
+        ],
+        [
+         4900,
+         1.5
+        ],
+        [
+         5080,
+         1
+        ],
+        [
+         5120,
+         0.85
+        ],
+        [
+         5230,
+         1
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp"
+      },
+      {
+       "property": "rotateX",
+       "keys_ms": [
+        [
+         4500,
+         0
+        ],
+        [
+         5060,
+         720
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp",
+       "unit": "deg",
+       "note": "perspective 300"
+      }
+     ],
+     "lottie": "lottie/elements/ff_bagged_paid_icon.json",
+     "source": "src/screens/events/win/GoldWin.tsx:255-258",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.shieldTy, shieldScale, shieldRotXDeg"
+    },
+    {
+     "id": "won.chips",
+     "name": "Chip burst as the shield lands",
+     "trigger": "screen clock",
+     "start_ms": 5090,
+     "duration_ms": 520,
+     "properties": [
+      {
+       "property": "per chip (7)",
+       "formula": {
+        "angle": "i / 7 × 2π + 0.4",
+        "reach": "30 × [1, 0.78, 1.12][i % 3]",
+        "size": "9 × [1, 0.45, 0.7, 0.35][i % 4]",
+        "height": "size × (i odd ? 1 : 0.6)",
+        "colour": "i % 3 == 0 ? #FFFFFF : #E2BC5C"
+       },
+       "tracks": [
+        {
+         "property": "opacity",
+         "keys_ms": [
+          [
+           5089,
+           0
+          ],
+          [
+           5090,
+           1
+          ],
+          [
+           5402,
+           1
+          ],
+          [
+           5610,
+           0
+          ]
+         ],
+         "curve_per_segment": "linear",
+         "extrapolate": "clamp"
+        },
+        {
+         "property": "translate",
+         "keys_ms": [
+          [
+           5090,
+           "0.35 × reach"
+          ],
+          [
+           5610,
+           "reach"
+          ]
+         ],
+         "curve_per_segment": "easeOutCubic",
+         "extrapolate": "clamp",
+         "unit": "px"
+        },
+        {
+         "property": "rotate",
+         "keys_ms": [
+          [
+           5090,
+           "i × 40"
+          ],
+          [
+           5610,
+           "i × 40 + 160"
+          ]
+         ],
+         "curve_per_segment": "easeInOutQuad",
+         "extrapolate": "clamp",
+         "unit": "deg"
+        }
+       ]
+      }
+     ],
+     "lottie": "lottie/elements/ff_bagged_paid_icon.json",
+     "source": "src/screens/events/win/motion.tsx:41-67",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.chipsAt, chipsLife"
+    },
+    {
+     "id": "won.buttons",
+     "name": "Buttons fade in (interactive from 5270)",
+     "trigger": "screen clock",
+     "start_ms": 5270,
+     "duration_ms": 300,
+     "properties": [
+      {
+       "property": "opacity",
+       "keys_ms": [
+        [
+         5270,
+         0
+        ],
+        [
+         5570,
+         1
+        ]
+       ],
+       "curve_per_segment": "easeInOutQuad",
+       "extrapolate": "clamp"
+      }
+     ],
+     "source": "src/screens/events/win/GoldWin.tsx:267",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.buttonsOpacity"
+    },
+    {
+     "id": "won.idle.twinkle",
+     "name": "Star twinkle",
+     "trigger": "screen clock",
+     "start_ms": 5670,
+     "duration_ms": 2600,
+     "properties": [
+      {
+       "property": "twinkle",
+       "keys": "0 → 1 (1300, easeInOutSine) → 0 (1300, easeInOutSine)",
+       "mapping": "odd stars opacity 1 → 0.35, even stars 0.35 → 1"
+      }
+     ],
+     "loop": {
+      "period_ms": 2600,
+      "forever": true
+     },
+     "lottie": "lottie/elements/ff_bagged_sparkles.json#twinkle_loop",
+     "source": "src/screens/events/win/GoldWin.tsx:177",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.twinkle(msSinceLoops)"
+    },
+    {
+     "id": "won.idle.sheen",
+     "name": "Card sheen",
+     "trigger": "screen clock",
+     "start_ms": 5670,
+     "duration_ms": 4300,
+     "properties": [
+      {
+       "property": "translateX",
+       "keys": "wait 3200, then −0.6w → 1.6w over 1100 (easeInOutQuad), jump back"
+      }
+     ],
+     "loop": {
+      "period_ms": 4300,
+      "forever": true
+     },
+     "lottie": "lottie/elements/ff_bagged_card_light.json#sheen_loop",
+     "source": "src/screens/events/win/GoldWin.tsx:178",
+     "flutter": "dart/vingo_motion.dart · BaggedItMotion.sheen(msSinceLoops)"
+    }
+   ]
+  },
+  {
+   "id": "bid-result-final-line",
+   "name": "End of bid · next in line",
+   "figma": "1690:1518",
+   "source": "src/screens/events/bidResult/BidResultScreen.tsx",
+   "trigger": "Shown when the auction ends and you are not the winner. Everything starts at mount (t = 0). Tap the hero to replay.",
+   "metal": "SILVER (#FFFFFF … #8C8880, glow #FFFFFF)",
+   "lottie": {
+    "screen": "lottie/screens/ff_eob_next_in_line.json",
+    "markers": {
+     "entrance": [
+      0,
+      2400
+     ],
+     "idle": [
+      2400,
+      236400
+     ]
+    },
+    "note": "idle = 234 s so the 26 s spin and 3.6 s float repeat exactly; the glow breathe runs at 3205.5 ms there (app 3200 ms). The halo element file is exact (208 s idle)."
+   },
+   "animations": [
+    {
+     "id": "eob.glow",
+     "name": "Glow fades in and breathes",
+     "trigger": "mount",
+     "start_ms": 60,
+     "duration_ms": 900,
+     "properties": [
+      {
+       "property": "opacity",
+       "from": 0,
+       "to": 1,
+       "curve": "easeOutCubic"
+      },
+      {
+       "property": "scale",
+       "loop": "useLoop(3200, delay 900, easeInOutSine) → [0, .5, 1] → [1, 1.06, 1]"
+      }
+     ],
+     "loop": {
+      "period_ms": 3200,
+      "starts_ms": 900,
+      "forever": true
+     },
+     "lottie": "lottie/elements/ff_eob_halo_next_in_line.json",
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:831-832,842",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.glowOpacity(ms), glowScale(ms)"
+    },
+    {
+     "id": "eob.rings",
+     "name": "Three rings bloom",
+     "trigger": "mount",
+     "start_ms": 200,
+     "duration_ms": 1040,
+     "properties": [
+      {
+       "property": "per ring",
+       "rings": [
+        {
+         "start_ms": 200,
+         "r": 134,
+         "stroke": 2.5,
+         "opacity": 1
+        },
+        {
+         "start_ms": 320,
+         "r": 156,
+         "stroke": 1,
+         "opacity": 0.7
+        },
+        {
+         "start_ms": 440,
+         "r": 180,
+         "stroke": 1.5,
+         "opacity": 0.8,
+         "dash": [
+          1.5,
+          6
+         ]
+        }
+       ],
+       "tracks": [
+        {
+         "property": "t",
+         "curve": "easeOutBack(1.3)",
+         "duration_ms": 800
+        },
+        {
+         "property": "opacity",
+         "map": "t [0, 0.4] → [0, ring opacity] (clamp)"
+        },
+        {
+         "property": "scale",
+         "map": "t [0, 1] → [0.55, 1] (overshoots with the curve)"
+        }
+       ]
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:833-835,843-846",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.ring / ringOpacity / ringScale (ms, k)"
+    },
+    {
+     "id": "eob.ring3.spin",
+     "name": "Dashed ring spins",
+     "trigger": "mount",
+     "start_ms": 0,
+     "duration_ms": 26000,
+     "properties": [
+      {
+       "property": "rotate",
+       "from": 0,
+       "to": 360,
+       "curve": "linear"
+      }
+     ],
+     "loop": {
+      "period_ms": 26000,
+      "forever": true
+     },
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:836",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.ring3TurnDeg(ms)"
+    },
+    {
+     "id": "eob.card.rise",
+     "name": "Card rises into the glow",
+     "trigger": "mount",
+     "start_ms": 380,
+     "duration_ms": 900,
+     "properties": [
+      {
+       "property": "t",
+       "curve": "easeOutBack(1.25)"
+      },
+      {
+       "property": "opacity",
+       "map": "t [0, 0.3] → [0, 1] (clamp)"
+      },
+      {
+       "property": "translateY",
+       "map": "t → 140 · (1 − t) px"
+      },
+      {
+       "property": "scale",
+       "map": "t → 0.8 + 0.18 t"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:838,854-856",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.card / cardOpacity / cardScale (ms)"
+    },
+    {
+     "id": "eob.card.float",
+     "name": "Card floats",
+     "trigger": "mount",
+     "start_ms": 1300,
+     "duration_ms": 3600,
+     "properties": [
+      {
+       "property": "translateY",
+       "loop": "useLoop(3600, delay 1300, easeInOutSine) → [0, .5, 1] → [0, −6, 0] px (added to the rise)"
+      }
+     ],
+     "loop": {
+      "period_ms": 3600,
+      "starts_ms": 1300,
+      "forever": true
+     },
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:839,855",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.cardTy(ms) (rise + float)"
+    },
+    {
+     "id": "eob.card.sheen",
+     "name": "Sheen across the card",
+     "trigger": "mount",
+     "start_ms": 1100,
+     "duration_ms": 900,
+     "properties": [
+      {
+       "property": "translateX",
+       "from": -150,
+       "to": 284,
+       "curve": "easeInOutCubic",
+       "band": "80 × 493, rotated 22°, white 0 → 55 % → 0, clipped to the card (188 × 268, r19)"
+      }
+     ],
+     "lottie": "lottie/elements/ff_eob_card_sheen.json (card-local)",
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:213-221,840",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.sheenTx(ms)"
+    },
+    {
+     "id": "eob.eyebrow.pop",
+     "name": "Eyebrow pill pops (\"#2 IN LINE\")",
+     "trigger": "mount",
+     "start_ms": 1150,
+     "duration_ms": 967,
+     "properties": [
+      {
+       "property": "t",
+       "curve": {
+        "type": "spring",
+        "name": "eyebrowPop",
+        "rn": "{ friction: 6, tension: 140 }",
+        "mass": 1,
+        "stiffness": 592.2,
+        "damping": 19,
+        "dampingRatio": 0.3904,
+        "settles_ms": 967,
+        "rest_threshold": 0.001,
+        "flutter": "SpringDescription(mass: 1, stiffness: 592.2, damping: 19)"
+       }
+      },
+      {
+       "property": "opacity",
+       "map": "t [0, 0.5] → [0, 1] (clamp)"
+      },
+      {
+       "property": "scale",
+       "map": "t → 0.6 + 0.4 t"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:101,106-107",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.eyebrow(ms)"
+    },
+    {
+     "id": "eob.title.words",
+     "name": "Title words pop in one by one",
+     "trigger": "mount",
+     "start_ms": 1270,
+     "duration_ms": 873,
+     "properties": [
+      {
+       "property": "t (per word)",
+       "starts_ms": [
+        1270,
+        1360
+       ],
+       "words": [
+        "So",
+        "close!"
+       ],
+       "curve": {
+        "type": "spring",
+        "name": "titleWord",
+        "rn": "{ friction: 7, tension: 120 }",
+        "mass": 1,
+        "stiffness": 519.8,
+        "damping": 22,
+        "dampingRatio": 0.4825,
+        "settles_ms": 783,
+        "rest_threshold": 0.001,
+        "flutter": "SpringDescription(mass: 1, stiffness: 519.8, damping: 22)"
+       }
+      },
+      {
+       "property": "opacity",
+       "map": "t [0, 0.6] → [0, 1] (clamp)"
+      },
+      {
+       "property": "translateY",
+       "map": "t → 26 · (1 − t) px"
+      },
+      {
+       "property": "scale",
+       "map": "t → 0.85 + 0.15 t"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:150-157",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.word(ms, i)"
+    },
+    {
+     "id": "eob.sub.rise",
+     "name": "Sub copy rises",
+     "trigger": "mount",
+     "start_ms": 1530,
+     "duration_ms": 560,
+     "properties": [
+      {
+       "property": "opacity",
+       "from": 0,
+       "to": 1,
+       "curve": "easeOutCubic"
+      },
+      {
+       "property": "translateY",
+       "from": 16,
+       "to": 0,
+       "curve": "easeOutCubic"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:115,160-167",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.rise(ms, 380)"
+    },
+    {
+     "id": "eob.chip.rise",
+     "name": "Info chip rises",
+     "trigger": "mount",
+     "start_ms": 1670,
+     "duration_ms": 560,
+     "properties": [
+      {
+       "property": "opacity",
+       "from": 0,
+       "to": 1,
+       "curve": "easeOutCubic"
+      },
+      {
+       "property": "translateY",
+       "from": 16,
+       "to": 0,
+       "curve": "easeOutCubic"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:120",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.rise(ms, 520)"
+    },
+    {
+     "id": "eob.cta.rise",
+     "name": "CTA + link rise",
+     "trigger": "mount",
+     "start_ms": 1830,
+     "duration_ms": 560,
+     "properties": [
+      {
+       "property": "opacity",
+       "from": 0,
+       "to": 1,
+       "curve": "easeOutCubic"
+      },
+      {
+       "property": "translateY",
+       "from": 30,
+       "to": 0,
+       "curve": "easeOutCubic"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:128",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.rise(ms, 680), translateY 30 · (1 − t)"
+    }
+   ]
+  },
+  {
+   "id": "bid-result-final-lost",
+   "name": "End of bid · lost",
+   "figma": "1690:1628",
+   "source": "src/screens/events/bidResult/BidResultScreen.tsx",
+   "trigger": "Shown when the auction ends and you are not the winner. Everything starts at mount (t = 0). Tap the hero to replay.",
+   "metal": "ROSE (#FFE9DF … #8E4A36, glow #FFC9B5)",
+   "lottie": {
+    "screen": "lottie/screens/ff_eob_lost.json",
+    "markers": {
+     "entrance": [
+      0,
+      2400
+     ],
+     "idle": [
+      2400,
+      236400
+     ]
+    },
+    "note": "idle = 234 s so the 26 s spin and 3.6 s float repeat exactly; the glow breathe runs at 3205.5 ms there (app 3200 ms). The halo element file is exact (208 s idle)."
+   },
+   "animations": [
+    {
+     "id": "eob.glow",
+     "name": "Glow fades in and breathes",
+     "trigger": "mount",
+     "start_ms": 60,
+     "duration_ms": 900,
+     "properties": [
+      {
+       "property": "opacity",
+       "from": 0,
+       "to": 1,
+       "curve": "easeOutCubic"
+      },
+      {
+       "property": "scale",
+       "loop": "useLoop(3200, delay 900, easeInOutSine) → [0, .5, 1] → [1, 1.06, 1]"
+      }
+     ],
+     "loop": {
+      "period_ms": 3200,
+      "starts_ms": 900,
+      "forever": true
+     },
+     "lottie": "lottie/elements/ff_eob_halo_lost.json",
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:831-832,842",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.glowOpacity(ms), glowScale(ms)"
+    },
+    {
+     "id": "eob.rings",
+     "name": "Three rings bloom",
+     "trigger": "mount",
+     "start_ms": 200,
+     "duration_ms": 1040,
+     "properties": [
+      {
+       "property": "per ring",
+       "rings": [
+        {
+         "start_ms": 200,
+         "r": 134,
+         "stroke": 2.5,
+         "opacity": 1
+        },
+        {
+         "start_ms": 320,
+         "r": 156,
+         "stroke": 1,
+         "opacity": 0.7
+        },
+        {
+         "start_ms": 440,
+         "r": 180,
+         "stroke": 1.5,
+         "opacity": 0.8,
+         "dash": [
+          1.5,
+          6
+         ]
+        }
+       ],
+       "tracks": [
+        {
+         "property": "t",
+         "curve": "easeOutBack(1.3)",
+         "duration_ms": 800
+        },
+        {
+         "property": "opacity",
+         "map": "t [0, 0.4] → [0, ring opacity] (clamp)"
+        },
+        {
+         "property": "scale",
+         "map": "t [0, 1] → [0.55, 1] (overshoots with the curve)"
+        }
+       ]
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:833-835,843-846",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.ring / ringOpacity / ringScale (ms, k)"
+    },
+    {
+     "id": "eob.ring3.spin",
+     "name": "Dashed ring spins",
+     "trigger": "mount",
+     "start_ms": 0,
+     "duration_ms": 26000,
+     "properties": [
+      {
+       "property": "rotate",
+       "from": 0,
+       "to": 360,
+       "curve": "linear"
+      }
+     ],
+     "loop": {
+      "period_ms": 26000,
+      "forever": true
+     },
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:836",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.ring3TurnDeg(ms)"
+    },
+    {
+     "id": "eob.card.rise",
+     "name": "Card rises into the glow",
+     "trigger": "mount",
+     "start_ms": 380,
+     "duration_ms": 900,
+     "properties": [
+      {
+       "property": "t",
+       "curve": "easeOutBack(1.25)"
+      },
+      {
+       "property": "opacity",
+       "map": "t [0, 0.3] → [0, 1] (clamp)"
+      },
+      {
+       "property": "translateY",
+       "map": "t → 140 · (1 − t) px"
+      },
+      {
+       "property": "scale",
+       "map": "t → 0.8 + 0.18 t"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:838,854-856",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.card / cardOpacity / cardScale (ms)"
+    },
+    {
+     "id": "eob.card.float",
+     "name": "Card floats",
+     "trigger": "mount",
+     "start_ms": 1300,
+     "duration_ms": 3600,
+     "properties": [
+      {
+       "property": "translateY",
+       "loop": "useLoop(3600, delay 1300, easeInOutSine) → [0, .5, 1] → [0, −6, 0] px (added to the rise)"
+      }
+     ],
+     "loop": {
+      "period_ms": 3600,
+      "starts_ms": 1300,
+      "forever": true
+     },
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:839,855",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.cardTy(ms) (rise + float)"
+    },
+    {
+     "id": "eob.card.sheen",
+     "name": "Sheen across the card",
+     "trigger": "mount",
+     "start_ms": 1100,
+     "duration_ms": 900,
+     "properties": [
+      {
+       "property": "translateX",
+       "from": -150,
+       "to": 284,
+       "curve": "easeInOutCubic",
+       "band": "80 × 493, rotated 22°, white 0 → 55 % → 0, clipped to the card (188 × 268, r19)"
+      }
+     ],
+     "lottie": "lottie/elements/ff_eob_card_sheen.json (card-local)",
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:213-221,840",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.sheenTx(ms)"
+    },
+    {
+     "id": "eob.eyebrow.pop",
+     "name": "Eyebrow pill pops (\"#7 OF 93\")",
+     "trigger": "mount",
+     "start_ms": 1150,
+     "duration_ms": 967,
+     "properties": [
+      {
+       "property": "t",
+       "curve": {
+        "type": "spring",
+        "name": "eyebrowPop",
+        "rn": "{ friction: 6, tension: 140 }",
+        "mass": 1,
+        "stiffness": 592.2,
+        "damping": 19,
+        "dampingRatio": 0.3904,
+        "settles_ms": 967,
+        "rest_threshold": 0.001,
+        "flutter": "SpringDescription(mass: 1, stiffness: 592.2, damping: 19)"
+       }
+      },
+      {
+       "property": "opacity",
+       "map": "t [0, 0.5] → [0, 1] (clamp)"
+      },
+      {
+       "property": "scale",
+       "map": "t → 0.6 + 0.4 t"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:101,106-107",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.eyebrow(ms)"
+    },
+    {
+     "id": "eob.title.words",
+     "name": "Title words pop in one by one",
+     "trigger": "mount",
+     "start_ms": 1270,
+     "duration_ms": 963,
+     "properties": [
+      {
+       "property": "t (per word)",
+       "starts_ms": [
+        1270,
+        1360,
+        1450
+       ],
+       "words": [
+        "Not",
+        "this",
+        "time"
+       ],
+       "curve": {
+        "type": "spring",
+        "name": "titleWord",
+        "rn": "{ friction: 7, tension: 120 }",
+        "mass": 1,
+        "stiffness": 519.8,
+        "damping": 22,
+        "dampingRatio": 0.4825,
+        "settles_ms": 783,
+        "rest_threshold": 0.001,
+        "flutter": "SpringDescription(mass: 1, stiffness: 519.8, damping: 22)"
+       }
+      },
+      {
+       "property": "opacity",
+       "map": "t [0, 0.6] → [0, 1] (clamp)"
+      },
+      {
+       "property": "translateY",
+       "map": "t → 26 · (1 − t) px"
+      },
+      {
+       "property": "scale",
+       "map": "t → 0.85 + 0.15 t"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:150-157",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.word(ms, i)"
+    },
+    {
+     "id": "eob.sub.rise",
+     "name": "Sub copy rises",
+     "trigger": "mount",
+     "start_ms": 1530,
+     "duration_ms": 560,
+     "properties": [
+      {
+       "property": "opacity",
+       "from": 0,
+       "to": 1,
+       "curve": "easeOutCubic"
+      },
+      {
+       "property": "translateY",
+       "from": 16,
+       "to": 0,
+       "curve": "easeOutCubic"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:115,160-167",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.rise(ms, 380)"
+    },
+    {
+     "id": "eob.rail.rise",
+     "name": "\"Still want one?\" rail rises",
+     "trigger": "mount",
+     "start_ms": 1710,
+     "duration_ms": 560,
+     "properties": [
+      {
+       "property": "opacity",
+       "from": 0,
+       "to": 1,
+       "curve": "easeOutCubic"
+      },
+      {
+       "property": "translateY",
+       "from": 16,
+       "to": 0,
+       "curve": "easeOutCubic"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:127",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.rise(ms, 560)"
+    },
+    {
+     "id": "eob.cta.rise",
+     "name": "CTA + link rise",
+     "trigger": "mount",
+     "start_ms": 1830,
+     "duration_ms": 560,
+     "properties": [
+      {
+       "property": "opacity",
+       "from": 0,
+       "to": 1,
+       "curve": "easeOutCubic"
+      },
+      {
+       "property": "translateY",
+       "from": 30,
+       "to": 0,
+       "curve": "easeOutCubic"
+      }
+     ],
+     "source": "src/screens/events/bidResult/BidResultScreen.tsx:128",
+     "flutter": "dart/vingo_motion.dart · EndOfBidMotion.rise(ms, 680), translateY 30 · (1 − t)"
+    }
+   ]
+  }
+ ],
+ "micro_interactions": [
+  {
+   "id": "micro.press",
+   "name": "Press feedback",
+   "trigger": "press",
+   "start_ms": 0,
+   "duration_ms": 0,
+   "properties": [
+    {
+     "property": "scale",
+     "value": 0.98,
+     "note": "instant while pressed, no tween"
+    }
+   ],
+   "source": "src/screens/events/win/shared.tsx:85, BidResultScreen.tsx:139, finalParts.tsx:30, ProductCard.tsx:60",
+   "note": "Gloss CTAs, result CTAs, rail items, product cards. Flutter: AnimatedScale(duration: Duration.zero) or Transform.scale in a GestureDetector.",
+   "flutter": "dart/vingo_motion.dart · MicroMotion.pressScale"
+  },
+  {
+   "id": "micro.link",
+   "name": "Link press",
+   "trigger": "press",
+   "start_ms": 0,
+   "duration_ms": 0,
+   "properties": [
+    {
+     "property": "opacity",
+     "value": 0.6
+    }
+   ],
+   "source": "src/screens/events/win/GoldWin.tsx:269",
+   "note": "\"View order\"",
+   "flutter": "dart/vingo_motion.dart · MicroMotion.linkPressedOpacity"
+  },
+  {
+   "id": "micro.bottom_sheet",
+   "name": "Bid sheet slides up",
+   "trigger": "mount",
+   "start_ms": 0,
+   "duration_ms": 280,
+   "properties": [
+    {
+     "property": "translateY",
+     "from": "sheet height (729)",
+     "to": 0,
+     "curve": "easeOutCubic"
+    }
+   ],
+   "source": "src/app/overlays.tsx:21",
+   "note": "Scrim appears instantly (no fade).",
+   "flutter": "dart/vingo_motion.dart · MicroMotion.bottomSheetIn, bottomSheetCurve"
+  },
+  {
+   "id": "micro.slide_to_confirm",
+   "name": "Slide to place bid",
+   "trigger": "drag",
+   "start_ms": 0,
+   "duration_ms": null,
+   "properties": [
+    {
+     "property": "thumb translateX",
+     "value": "follows the finger, clamped 0 … max, max = track width − 52 (thumb) − 2 × PAD"
+    },
+    {
+     "property": "label opacity",
+     "map": "x [0, 0.6 · max] → [1, 0] (clamp)"
+    },
+    {
+     "property": "on release ≥ 85 %",
+     "to": "max",
+     "duration_ms": 120,
+     "curve": "rnTimingDefault",
+     "then": "onConfirm()"
+    },
+    {
+     "property": "on release < 85 %",
+     "to": 0,
+     "curve": {
+      "type": "spring",
+      "name": "slideSnapBack",
+      "rn": "{ bounciness: 6 }",
+      "mass": 1,
+      "stiffness": 342.1006,
+      "damping": 27.506,
+      "dampingRatio": 0.7436,
+      "settles_ms": 1017,
+      "rest_threshold": 0.001,
+      "flutter": "SpringDescription(mass: 1, stiffness: 342.1006, damping: 27.506)"
+     }
+    },
+    {
+     "property": "on gesture cancel",
+     "to": 0,
+     "curve": {
+      "type": "spring",
+      "name": "default",
+      "rn": "{} (friction 7, tension 40)",
+      "mass": 1,
+      "stiffness": 230.2,
+      "damping": 22,
+      "dampingRatio": 0.725,
+      "settles_ms": 1200,
+      "rest_threshold": 0.001,
+      "flutter": "SpringDescription(mass: 1, stiffness: 230.2, damping: 22)"
+     }
+    }
+   ],
+   "source": "src/components/SlideToConfirm.tsx:40-60",
+   "flutter": "dart/vingo_motion.dart · MicroMotion.slideThreshold, slideFinish, slideFinishCurve, slideLabelOpacity, RnSpring.slideSnapBack / defaultSpring"
+  }
+ ],
+ "spec_only": [
+  {
+   "id": "spec.live_rows",
+   "name": "Live position rows",
+   "status": "In the Figma motion spec only (not built in the prototype)",
+   "spec": "Rows fade + slide in 200 ms when your position changes."
+  },
+  {
+   "id": "spec.slide_haptic",
+   "name": "Slide-to-bid haptic",
+   "status": "Figma spec only",
+   "spec": "Light haptic on confirm; spring back when released short."
+  },
+  {
+   "id": "spec.navigation",
+   "name": "Screen transitions",
+   "status": "Prototype cuts between screens",
+   "spec": "Use the platform default page transition; overlays animate themselves as above."
+  }
+ ],
+ "legacy_events_tab_prototype": {
+  "note": "Older Events-tab prototype (FreebieCollectibleScreen, Figma 229:719). Not part of the final Dev handoff flow; listed for completeness.",
+  "source": "src/screens/events/FreebieCollectibleScreen.tsx",
+  "animations": [
+   {
+    "name": "Card sheen loop",
+    "spec": "translateX −1.1w → 1.1w over 1600 ms easeInOutCubic, then 1600 ms pause, forever (band 0.5w × 1.6h, rotated 20°)",
+    "source": ":61-63, CollectibleCard.tsx:34-44"
+   },
+   {
+    "name": "Price pop on a new bid",
+    "spec": "scale → 1.18 over 140 ms easeOutQuad, then spring to 1",
+    "spring": {
+     "type": "spring",
+     "name": "pricePop",
+     "rn": "{ friction: 4, tension: 160 }",
+     "mass": 1,
+     "stiffness": 664.6,
+     "damping": 13,
+     "dampingRatio": 0.2521,
+     "settles_ms": 883,
+     "rest_threshold": 0.001,
+     "flutter": "SpringDescription(mass: 1, stiffness: 664.6, damping: 13)"
+    },
+    "source": ":50-51"
+   },
+   {
+    "name": "Carousel snap",
+    "spring": {
+     "type": "spring",
+     "name": "carousel",
+     "rn": "{ friction: 8, tension: 60 }",
+     "mass": 1,
+     "stiffness": 302.6,
+     "damping": 25,
+     "dampingRatio": 0.7186,
+     "settles_ms": 750,
+     "rest_threshold": 0.001,
+     "flutter": "SpringDescription(mass: 1, stiffness: 302.6, damping: 25)"
+    },
+    "spec": "neighbours: tilt ±14°, scale 0.93, translateY 16, opacity 0.75",
+    "source": ":79"
+   },
+   {
+    "name": "Card ↔ grid toggle",
+    "spec": "520 ms cubic-bezier(0.2, 0.8, 0.2, 1); card view opacity [0, .5] → [1, 0], scale 1 → 0.55",
+    "source": ":102,104-105"
+   },
+   {
+    "name": "Expand card",
+    "spring": {
+     "type": "spring",
+     "name": "expand",
+     "rn": "{ friction: 9, tension: 48 }",
+     "mass": 1,
+     "stiffness": 259.16,
+     "damping": 28,
+     "dampingRatio": 0.8696,
+     "settles_ms": 717,
+     "rest_threshold": 0.001,
+     "flutter": "SpringDescription(mass: 1, stiffness: 259.16, damping: 28)"
+    },
+    "source": ":114"
+   },
+   {
+    "name": "Collapse card",
+    "spring": {
+     "type": "spring",
+     "name": "collapse",
+     "rn": "{ friction: 10, tension: 60, restDisplacementThreshold: 0.01 }",
+     "mass": 1,
+     "stiffness": 302.6,
+     "damping": 31,
+     "dampingRatio": 0.891,
+     "settles_ms": 683,
+     "rest_threshold": 0.001,
+     "flutter": "SpringDescription(mass: 1, stiffness: 302.6, damping: 31)"
+    },
+    "source": ":117"
+   }
+  ]
+ }
+}
