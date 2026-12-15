@@ -10,10 +10,11 @@ import { Icon, type IconName } from '../../../icons/Icon';
 import { ScreenFrame } from '../../../app/chrome';
 import { fontFamily, fontFamilyExtraBold } from '../../../theme';
 import { eventAssets } from '../assets';
+import { SimilarRail, SlideToPay } from './finalParts';
 import { Confetti, Glow, Motes, ND, Rays, Sparkle, Y, useLoop, usePop, useTimeline } from './fx';
 
 export type Outcome = 'won' | 'line' | 'lost';
-export type Direction = 'pop' | 'flip' | 'ribbon' | 'holo' | 'pack' | 'spotlight' | 'reel' | 'stamp' | 'gilded' | 'medal' | 'halo' | 'podium';
+export type Direction = 'pop' | 'flip' | 'ribbon' | 'holo' | 'pack' | 'spotlight' | 'reel' | 'stamp' | 'gilded' | 'medal' | 'halo' | 'podium' | 'final';
 
 const W = 402;
 const CX = 201;
@@ -41,9 +42,17 @@ const COPY: Record<Outcome, { title: string; sub: Run[]; chip: [IconName, string
     chip: ['clock', 'Next Freebie Friday in 6 days'], cta: 'Set a reminder', link: 'Go Home' },
 };
 
+/** Final flow (Dev handoff "End of bid · Final"): golden win, quiet neutral next-in-line, red loss with similar listings. */
+const FINAL_BG: Record<Outcome, readonly [string, string, string]> = {
+  won: ['#FFE280', '#FFF4CC', '#FFFDF5'], line: ['#EAE7E1', '#F4F2EE', '#FCFBF9'], lost: PAL.lost.bg,
+};
+const FINAL_COPY: Partial<Record<Outcome, Partial<(typeof COPY)[Outcome]>>> = {
+  lost: { sub: [['The Datsun 240Z went for ', false], ['₹1,240', true], ['. Next Freebie Friday drops in 6 days.', false]], cta: 'Shop similar', link: 'Set a reminder' },
+};
+
 /** When the copy starts, per motion (ms). */
 const TEXT_AT: Record<Direction, number> = { pop: 1050, flip: 1450, ribbon: 1350, holo: 1150, pack: 1750, spotlight: 1450, reel: 1900, stamp: 1500,
-  gilded: 1150, medal: 1500, halo: 1150, podium: 1350 };
+  gilded: 1150, medal: 1500, halo: 1150, podium: 1350, final: 1150 };
 
 export function BidResultScreen({ direction = 'pop', outcome = 'won' }: { direction?: Direction; outcome?: Outcome }) {
   const [run, setRun] = useState(0);
@@ -56,9 +65,10 @@ export function BidResultScreen({ direction = 'pop', outcome = 'won' }: { direct
 
 function Body({ direction, outcome, onReplay }: { direction: Direction; outcome: Outcome; onReplay: () => void }) {
   const p = PAL[outcome];
+  const final = direction === 'final';
   return (
     <View style={{ flex: 1 }}>
-      <LinearGradient colors={p.bg} locations={[0, 0.55, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={final ? FINAL_BG[outcome] : p.bg} locations={[0, 0.55, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
       <Pressable onPress={onReplay} style={[styles.abs, { left: 0, top: 0, width: W, height: 440 }]}>
         {direction === 'pop' && <PopHero outcome={outcome} />}
         {direction === 'flip' && <FlipHero outcome={outcome} />}
@@ -72,16 +82,20 @@ function Body({ direction, outcome, onReplay }: { direction: Direction; outcome:
         {direction === 'medal' && <MedalHero outcome={outcome} />}
         {direction === 'halo' && <HaloHero outcome={outcome} />}
         {direction === 'podium' && <PodiumHero outcome={outcome} />}
+        {final && <HaloHero outcome={outcome} final />}
       </Pressable>
-      <Copy outcome={outcome} at={TEXT_AT[direction]} metal={GOLD_SET.includes(direction) ? metalFor(outcome) : undefined} />
+      <Copy outcome={outcome} at={TEXT_AT[direction]} final={final}
+        metal={final ? (outcome === 'won' ? GOLD : undefined) : GOLD_SET.includes(direction) ? metalFor(outcome) : undefined} />
     </View>
   );
 }
 
 // ───────────────────────── copy ─────────────────────────
-function Copy({ outcome, at, metal }: { outcome: Outcome; at: number; metal?: Metal }) {
+function Copy({ outcome, at, metal, final }: { outcome: Outcome; at: number; metal?: Metal; final?: boolean }) {
   const p = PAL[outcome];
-  const c = COPY[outcome];
+  const c = { ...COPY[outcome], ...(final ? FINAL_COPY[outcome] : undefined) };
+  const rail = final && outcome === 'lost';
+  const slide = final && outcome === 'won';
   const eye = usePop(at, 6, 140);
   const eyeSheen = useTimeline(at + 420, 900, Easing.inOut(Easing.cubic));
   return (
@@ -111,18 +125,21 @@ function Copy({ outcome, at, metal }: { outcome: Outcome; at: number; metal?: Me
             {c.sub.map(([s, b], i) => <Text key={i} variant={b ? 'bodyLargeStrong' : 'bodyLarge'} style={{ color: b ? Y.ink : Y.ink2 }}>{s}</Text>)}
           </Text>
         </Rise>
-        <Rise delay={at + 520} style={{ marginTop: 18 }}>
+        {!rail && <Rise delay={at + 520} style={{ marginTop: 18 }}>
           <View style={styles.chip}>
-            <Icon name={c.chip[0]} size={16} color={p.eyeTx} />
+            <Icon name={c.chip[0]} size={16} color={slide ? GOLD.lo : p.eyeTx} />
             <Text variant="bodySmallStrong" style={{ color: Y.ink }}>{c.chip[1]}{outcome === 'won' ? <Countdown /> : null}</Text>
           </View>
-        </Rise>
+        </Rise>}
       </View>
+      {rail && <Rise delay={at + 560} style={[styles.abs, { left: 0, right: 0, top: 604 }]}><SimilarRail /></Rise>}
       <Rise delay={at + 680} dy={30} style={[styles.abs, { left: 20, right: 20, top: 744 }]}>
-        <Pressable style={({ pressed }) => [styles.btn, pressed && { transform: [{ scale: 0.98 }] }]}>
-          <LinearGradient colors={GLOSS} locations={[0, 0.6]} style={[StyleSheet.absoluteFill, { borderRadius: 999 }]} />
-          <Text variant="labelButton" style={{ color: Y.ink }}>{c.cta}</Text>
-        </Pressable>
+        {slide ? <SlideToPay label="Slide to pay ₹836" /> : (
+          <Pressable style={({ pressed }) => [styles.btn, pressed && { transform: [{ scale: 0.98 }] }]}>
+            <LinearGradient colors={GLOSS} locations={[0, 0.6]} style={[StyleSheet.absoluteFill, { borderRadius: 999 }]} />
+            <Text variant="labelButton" style={{ color: Y.ink }}>{c.cta}</Text>
+          </Pressable>
+        )}
         <Pressable style={styles.link}><Text variant="labelButton" style={{ color: Y.ink }}>{c.link}</Text></Pressable>
       </Rise>
     </>
@@ -160,7 +177,7 @@ function Countdown() {
 
 // ───────────────────────── card pieces ─────────────────────────
 /** The home "Drops of this week" card, ended state. */
-function DropCard({ outcome, sheen, foil, rim }: { outcome: Outcome; sheen?: Animated.Value; foil?: Animated.Value; rim?: boolean }) {
+function DropCard({ outcome, sheen, foil, rim, goldPill }: { outcome: Outcome; sheen?: Animated.Value; foil?: Animated.Value; rim?: boolean; goldPill?: boolean }) {
   const p = PAL[outcome];
   return (
     <View style={[styles.card, rim && styles.cardRim]}>
@@ -181,9 +198,10 @@ function DropCard({ outcome, sheen, foil, rim }: { outcome: Outcome; sheen?: Ani
         </View>
         <Text style={styles.cardTitle}>Hot Wheels Datsun 240Z</Text>
         <Text style={styles.cardMeta}>by <Text style={[styles.cardMeta, { fontFamily: fontFamily.Bold }]}>rahul.diecast</Text> · 93 bids</Text>
-        <View style={[styles.cardPill, { backgroundColor: p.pillBg }]}>
-          <Icon name={p.icon} size={13} color={p.pillTx} />
-          <Text style={[styles.cardPillTx, { color: p.pillTx }]}>{p.pill}</Text>
+        <View style={[styles.cardPill, { backgroundColor: goldPill ? GOLD.mid : p.pillBg }, goldPill && styles.goldPill]}>
+          {goldPill && <LinearGradient colors={GOLD.g} locations={GLOC} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />}
+          <View style={{ zIndex: 1 }}><Icon name={p.icon} size={13} color={goldPill ? '#402A00' : p.pillTx} /></View>
+          <Text style={[styles.cardPillTx, { color: goldPill ? '#402A00' : p.pillTx, zIndex: 1 }]}>{p.pill}</Text>
         </View>
       </View>
       {sheen && <Sheen t={sheen} />}
@@ -604,6 +622,8 @@ function StampHero({ outcome }: { outcome: Outcome }) {
 type Metal = { g: readonly [string, string, string, string, string]; ink: string; hi: string; lo: string; mid: string; glow: string };
 const GOLD: Metal = { g: ['#FFF4C8', '#F8D467', '#C58A12', '#FCE08C', '#A06A08'], ink: '#5E4100', hi: '#FFF4C8', lo: '#A06A08', mid: '#E7B238', glow: '#FFD966' };
 const ROSE: Metal = { g: ['#FFE9DF', '#F3B9A1', '#B6604A', '#F7CAB8', '#8E4A36'], ink: '#6E2C1C', hi: '#FFE9DF', lo: '#8E4A36', mid: '#D98B70', glow: '#FFC9B5' };
+/** Final flow, next in line: a quiet silver instead of gold. */
+const SILVER: Metal = { g: ['#FFFFFF', '#D9D6D1', '#9E9A93', '#EDEBE7', '#8C8880'], ink: '#4A4741', hi: '#FFFFFF', lo: '#8C8880', mid: '#B3AEA6', glow: '#FFFFFF' };
 const GLOC = [0, 0.2, 0.46, 0.68, 1] as const;
 const GOLD_SET: Direction[] = ['gilded', 'medal', 'halo', 'podium'];
 const metalFor = (o: Outcome) => (o === 'lost' ? ROSE : GOLD);
@@ -631,10 +651,10 @@ function Metallic({ m, style, children, angle = 'diag' }: { m: Metal; style?: an
 }
 
 /** Drop card on a thin gold rim. */
-function RimCard({ outcome, m, sheen }: { outcome: Outcome; m: Metal; sheen?: Animated.Value }) {
+function RimCard({ outcome, m, sheen, goldPill }: { outcome: Outcome; m: Metal; sheen?: Animated.Value; goldPill?: boolean }) {
   return (
     <Metallic m={m} style={{ width: CW, height: CH, borderRadius: 22, padding: 3 }}>
-      <DropCard outcome={outcome} sheen={sheen} rim />
+      <DropCard outcome={outcome} sheen={sheen} rim goldPill={goldPill} />
     </Metallic>
   );
 }
@@ -805,8 +825,9 @@ function HaloRing({ m, r, w, dash, id }: { m: Metal; r: number; w: number; dash?
 }
 
 // 11 · Halo — gold rings ripple out, a spark orbits, the card rises into the glow.
-function HaloHero({ outcome }: { outcome: Outcome }) {
-  const m = metalFor(outcome);
+function HaloHero({ outcome, final }: { outcome: Outcome; final?: boolean }) {
+  const m = final && outcome === 'line' ? SILVER : metalFor(outcome);
+  const quiet = final && outcome !== 'won'; // only the win sparkles
   const glow = useTimeline(60, 900);
   const breathe = useLoop(3200, 900, Easing.inOut(Easing.sin));
   const r1 = useTimeline(200, 800, Easing.out(Easing.back(1.3)));
@@ -826,17 +847,17 @@ function HaloHero({ outcome }: { outcome: Outcome }) {
       <At x={CX} y={CY} w={364} h={364} style={[ring(r3, 0.8), { transform: [...ring(r3, 0.8).transform, { rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}>
         <HaloRing m={m} r={180} w={1.5} dash="1.5 6" id="hr3" />
       </At>
-      <At x={CX} y={CY} w={268} h={268} style={{ opacity: r1, transform: [{ rotate: orbit.interpolate({ inputRange: [0, 1], outputRange: ['-120deg', '240deg'] }) }] }}>
+      {!quiet && <At x={CX} y={CY} w={268} h={268} style={{ opacity: r1, transform: [{ rotate: orbit.interpolate({ inputRange: [0, 1], outputRange: ['-120deg', '240deg'] }) }] }}>
         <View style={{ position: 'absolute', left: 134 - 6, top: -6, width: 12, height: 12, borderRadius: 6, backgroundColor: '#FFFFFF', boxShadow: `0px 0px 10px 4px ${m.glow}` } as ViewStyle} />
-      </At>
-      {([-150, -30, -100] as const).map((a, i) => (
+      </At>}
+      {!quiet && ([-150, -30, -100] as const).map((a, i) => (
         <Sparkle key={i} x={CX + 134 * Math.cos((a * Math.PI) / 180)} y={CY + 134 * Math.sin((a * Math.PI) / 180)} size={a === -100 ? 20 : 14} color={m.mid} delay={800 + i * 260} period={1900} />
       ))}
-      <GoldDust m={m} count={outcome === 'lost' ? 8 : outcome === 'line' ? 14 : 24} seed={21} />
+      {!quiet && <GoldDust m={m} count={outcome === 'lost' ? 8 : outcome === 'line' ? 14 : 24} seed={21} />}
       <At x={CX} y={CY} w={CW} h={CH} style={{ boxShadow: `0px 18px 40px ${m.lo}59`, borderRadius: 22, opacity: card.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }),
         transform: [{ translateY: Animated.add(card.interpolate({ inputRange: [0, 1], outputRange: [140, 0] }), float.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -6, 0] })) },
           { scale: card.interpolate({ inputRange: [0, 1], outputRange: [0.8, 0.98] }) }] } as any}>
-        <RimCard outcome={outcome} m={m} sheen={sheen} />
+        <RimCard outcome={outcome} m={m} sheen={sheen} goldPill={final && outcome === 'won'} />
       </At>
     </>
   );
@@ -947,6 +968,7 @@ const styles = StyleSheet.create({
   sealBig: { fontFamily: fontFamilyExtraBold, lineHeight: 36, letterSpacing: -0.6 },
   cardRim: { width: CW - 6, height: CH - 6, borderRadius: 19, borderWidth: 0 },
   eyeGold: { overflow: 'hidden', borderWidth: 1 },
+  goldPill: { overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,248,220,0.8)' },
   bezel: { width: CW + 16, height: CH + 16, borderRadius: 30 } as ViewStyle,
   bezelLine: { position: 'absolute', left: 3, top: 3, right: 3, bottom: 3, borderRadius: 27, borderWidth: 1 },
   medalBig: { fontFamily: fontFamilyExtraBold, fontSize: 20, lineHeight: 22, letterSpacing: -0.4, marginTop: -2 },

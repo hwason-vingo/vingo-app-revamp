@@ -10,4 +10,8 @@ export const eventAssets = {
   dropPhoto: require('../../../assets/images/photo-datsun-drop.jpg'),
   // Blister-pack cutout (transparent), Figma image fill used by the share cards.
   pack: require('../../../assets/images/cutout-datsun-pack.png'),
+  // Similar listings on the final "Not this time" screen (Figma Assets, Photo/similar-*).
+  similarSupra: require('../../../assets/images/photo-similar-supra.jpg'),
+  similarLaurel: require('../../../assets/images/photo-similar-laurel.jpg'),
+  similar911: require('../../../assets/images/photo-similar-nine11.jpg'),
 } as const satisfies Record<string, ImageSourcePropType>;
