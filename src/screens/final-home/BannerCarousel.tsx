@@ -18,7 +18,7 @@ const PAGES = 5; // Figma pager shows 5 dots
 const B = H.banner;
 const SNAP = B.width + B.gap;
 
-/** Home/Banner carousel (Figma 929:912): scroll-snap track (370×360 near-square cards, 12 gap, 16 inset) + pager dots. */
+/** Home/Banner carousel (Figma 929:912): scroll-snap track (324×270 cards at 1.2 : 1, 12 gap, 16 inset) + pager dots. */
 export function BannerCarousel() {
   const [index, setIndex] = React.useState(0);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {

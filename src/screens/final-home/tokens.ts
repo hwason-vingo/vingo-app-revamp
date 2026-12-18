@@ -70,7 +70,7 @@ export const H = {
     },
   },
   banner: {
-    width: 370, height: 360, radius: 24, gap: 12, paddingX: 16, fallback: '#222222',
+    width: 324, height: 270, radius: 24, gap: 12, paddingX: 16, fallback: '#222222',
     contentGap: 6, inset: 20, title: '#FFFFFF',
     eyebrow: { plum: '#CBACF8', forest: '#6CE2B4' },
     scrim: {
