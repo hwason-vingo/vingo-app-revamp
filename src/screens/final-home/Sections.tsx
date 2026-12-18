@@ -9,13 +9,17 @@ import { F, H, t } from './tokens';
 const P = homeImages.photo;
 const C3 = homeImages.category3d;
 
+type Condition = 'Like new' | 'Good' | 'Fair';
+
 /* ───────────────────────── Picked for you (930:984) ───────────────────────── */
 
-const PICKED = [
-  { title: 'Avant 906i speakers', rating: '4.8', meta: 'Like New · Near you', price: '₹22,000', save: '25% below new', image: P.speakers },
-  { title: 'Apple Watch Series 9', rating: '4.9', meta: 'Like New · Near you', price: '₹30,000', save: '42% below new', image: P.appleWatch },
-  { title: 'Galaxy Watch 6 Classic', rating: '4.7', meta: 'Good · Near you', price: '₹7,500', save: '63% below new', image: P.galaxyWatch },
-  { title: 'Casio Edifice chrono', rating: '4.8', meta: 'Like New · 2 km', price: '₹4,199', save: '48% below new', image: P.casio },
+// Figma Home/Product card (930:983). No rating or distance — we don't have that data.
+// Footer = Save amount + % off pill; condition is a glass chip on the photo.
+const PICKED: { title: string; price: string; was: string; save: string; off: string; condition: Condition; image: ImageSourcePropType }[] = [
+  { title: 'Avant 906i speakers', price: '₹22,000', was: '₹29,500', save: '₹7,500', off: '25% off', condition: 'Like new', image: P.speakers },
+  { title: 'Apple Watch Series 9', price: '₹30,000', was: '₹51,900', save: '₹21,900', off: '42% off', condition: 'Like new', image: P.appleWatch },
+  { title: 'Galaxy Watch 6 Classic', price: '₹7,500', was: '₹20,300', save: '₹12,800', off: '63% off', condition: 'Good', image: P.galaxyWatch },
+  { title: 'Casio Edifice chrono', price: '₹4,199', was: '₹8,100', save: '₹3,901', off: '48% off', condition: 'Fair', image: P.casio },
 ];
 
 function ProductCard({ item }: { item: (typeof PICKED)[number] }) {
@@ -28,24 +32,20 @@ function ProductCard({ item }: { item: (typeof PICKED)[number] }) {
         <BlurView intensity={20} tint="light" style={styles.wishlist}>
           <HomeIcon name="heart" size={18} />
         </BlurView>
-        <BlurView intensity={20} tint="light" style={styles.verified}>
-          <HomeIcon name="verified" size={13} />
-          <Text style={t(F.pjs.bold, 11, c.verifiedFg)}>Verified</Text>
-        </BlurView>
+        <View style={{ position: 'absolute', left: 10, bottom: 10 }}>
+          <ConditionChip condition={item.condition} />
+        </View>
       </View>
       <View style={{ gap: c.textGap }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: c.rowGap }}>
-          <Text numberOfLines={1} style={[t(F.pjs.semibold, 14, c.title, { lineHeight: 18 }), { flex: 1 }]}>{item.title}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-            <HomeIcon name="star" size={12} />
-            <Text style={t(F.pjs.semibold, 12, c.rating)}>{item.rating}</Text>
-          </View>
-        </View>
-        <Text style={t(F.pjs.medium, 12, c.meta)}>{item.meta}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: c.rowGap }}>
+        <Text numberOfLines={1} style={t(F.pjs.semibold, 14, c.title, { lineHeight: 18 })}>{item.title}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: c.rowGap }}>
           <Text style={t(F.pjs.extrabold, 17, c.price)}>{item.price}</Text>
+          <Text style={[t(F.pjs.medium, 12, c.was), { textDecorationLine: 'line-through' }]}>{item.was}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Text style={t(F.pjs.bold, 12, c.saveFg)}>{`Save ${item.save}`}</Text>
           <View style={styles.save}>
-            <Text style={t(F.pjs.bold, 10, c.saveFg)}>{item.save}</Text>
+            <Text style={t(F.pjs.bold, 10, c.saveFg)}>{item.off}</Text>
           </View>
         </View>
       </View>
@@ -117,7 +117,6 @@ export function BrowseCategories() {
 
 /* ───────────────────────── Recently viewed (981:2050) ───────────────────────── */
 
-type Condition = 'Like new' | 'Good' | 'Fair';
 const RECENT: { name: string; price: string; discount: string; save: string; condition: Condition; image: ImageSourcePropType }[] = [
   { name: 'Apple Watch Series 9', price: '₹30,000', discount: '42% off', save: '₹21,900', condition: 'Like new', image: P.appleWatch },
   { name: 'Avant 906i speakers', price: '₹22,000', discount: '25% off', save: '₹7,500', condition: 'Like new', image: P.speakers },
@@ -125,14 +124,14 @@ const RECENT: { name: string; price: string; discount: string; save: string; con
   { name: 'Casio Edifice chrono', price: '₹4,199', discount: '48% off', save: '₹3,800', condition: 'Fair', image: P.casio },
 ];
 
+/** Condition chip on photos — glass: ink 32% + background blur + white rim, white label, condition-coloured dot. */
 function ConditionChip({ condition }: { condition: Condition }) {
   const c = H.condition;
-  const tone = c[condition];
   return (
-    <View style={[styles.chip, { backgroundColor: tone.bg }]}>
-      <View style={{ width: c.dot, height: c.dot, borderRadius: 999, backgroundColor: tone.fg }} />
-      <Text style={t(F.pjs.bold, 10, tone.fg)}>{condition}</Text>
-    </View>
+    <BlurView intensity={18} tint="dark" style={styles.chip}>
+      <View style={{ width: c.dot, height: c.dot, borderRadius: 999, backgroundColor: c[condition].dot }} />
+      <Text style={t(F.pjs.bold, 10, c.fg)}>{condition}</Text>
+    </BlurView>
   );
 }
 
@@ -165,7 +164,7 @@ export function RecentlyViewed({ layout = 'cards' }: { layout?: 'cards' | 'compa
                 <Image source={it.image} style={styles.compactPhoto} />
                 <View style={{ gap: r.compact.textGap }}>
                   <Text numberOfLines={1} style={[t(F.pjs.bold, 12, r.name), { width: r.compact.textWidth }]}>{it.name}</Text>
-                  <Text style={t(F.pjs.semibold, 11, H.condition[it.condition].fg)}>{`${it.condition} · Save ${it.save}`}</Text>
+                  <Text style={t(F.pjs.semibold, 11, H.condition[it.condition].text)}>{`${it.condition} · Save ${it.save}`}</Text>
                 </View>
               </Pressable>
             ))}
@@ -351,6 +350,7 @@ const styles = StyleSheet.create({
   // Recently viewed
   recentPhoto: { height: rc.card.photoHeight, borderRadius: rc.card.photoRadius, overflow: 'hidden', padding: H.condition.inset, justifyContent: 'flex-end', alignItems: 'flex-start' },
   chip: {
+    overflow: 'hidden', backgroundColor: H.condition.bg, borderWidth: 1, borderColor: H.condition.rim,
     flexDirection: 'row', alignItems: 'center', gap: H.condition.gap, borderRadius: H.condition.radius,
     paddingLeft: H.condition.paddingLeft, paddingRight: H.condition.paddingRight, paddingVertical: H.condition.paddingY,
   },

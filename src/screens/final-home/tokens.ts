@@ -86,8 +86,8 @@ export const H = {
     title: '#222222', subtitle: '#6A6A6A', link: '#222222', actionBg: '#EBEBEB',
   },
   card: {
-    width: 177, photoHeight: 196, photoRadius: 20, gap: 10, textGap: 3, rowGap: 6,
-    title: '#222222', meta: '#6A6A6A', price: '#222222', rating: '#222222',
+    width: 177, photoHeight: 196, photoRadius: 20, gap: 10, textGap: 4, rowGap: 6,
+    title: '#222222', price: '#222222', was: '#9A9A9A',
     wishlistBg: 'rgba(255,255,255,0.88)', wishlistSize: 32,
     verifiedBg: 'rgba(255,255,255,0.9)', verifiedFg: '#1E1E1E',
     saveBg: '#EAF7EE', saveFg: '#008A05',
@@ -104,10 +104,12 @@ export const H = {
     compact: { bg: '#F5F5F5', railGap: 8, radius: 18, paddingLeft: 6, paddingRight: 14, paddingY: 6, gap: 10, photo: 52, photoRadius: 13, textGap: 1, textWidth: 120 },
   },
   condition: {
-    radius: 12, paddingLeft: 6, paddingRight: 7, paddingY: 3, gap: 5, dot: 6, inset: 8,
-    'Like new': { bg: '#E3F5EA', fg: '#0E7A3A' },
-    Good: { bg: '#E6F1FF', fg: '#1D4ED8' },
-    Fair: { bg: '#FFF5D6', fg: '#B45F06' },
+    radius: 12, paddingLeft: 7, paddingRight: 8, paddingY: 3, gap: 5, dot: 6, inset: 8,
+    // glass chip (Figma Dec 18): ink 32% + 8px background blur + 1px white rim 28%, white label
+    bg: 'rgba(26,26,26,0.32)', rim: 'rgba(255,255,255,0.28)', fg: '#FFFFFF',
+    'Like new': { dot: '#0ACE82', text: '#0E7A3A' },
+    Good: { dot: '#31A7FE', text: '#1D4ED8' },
+    Fair: { dot: '#FFDA2A', text: '#B45F06' },
   },
   sold: {
     ring: '#E8174A', ringWidth: 2, pillBg: '#E8174A', pillFg: '#FFFFFF', pillBorder: '#FFFFFF', pillRadius: 8, pillPaddingX: 8, pillPaddingY: 2, overlap: 10,
