@@ -8,6 +8,7 @@ import { Manrope_500Medium, Manrope_700Bold } from '@expo-google-fonts/manrope';
 import { Onest_600SemiBold } from '@expo-google-fonts/onest';
 import { HomeIndicator, PhoneStatusBar } from '../../components/chrome';
 import { BannerCarousel } from './BannerCarousel';
+import { CATCH_UP_BAR_CLEARANCE, CatchUpBar, CatchUpSection, type CatchUpState } from './CatchUp';
 import { BottomNav, type HomeNavTab } from './BottomNav';
 import { Header } from './Header';
 import { BrowseCategories, CollectorBoxes, PickedForYou, RecentlyViewed, SellBanner, SellCategories, SoldNearYou } from './Sections';
@@ -23,7 +24,10 @@ const NATIVE = !WEB;
  * Order: Header → Banner carousel → Picked for you → Browse categories → Recently viewed →
  * Sell banner → Collector boxes → Sold near you → Sell categories, with the floating bottom nav on top.
  */
-export function FinalHomeScreen({ initialCategory = 'For You' }: { initialCategory?: CategoryTab }) {
+/** Catch-up nudge iteration: A = section first in the feed, B = floating bar above the nav. */
+export type CatchUpVariant = 'section' | 'bar';
+
+export function FinalHomeScreen({ initialCategory = 'For You', catchUp }: { initialCategory?: CategoryTab; catchUp?: { variant: CatchUpVariant; state: CatchUpState } }) {
   const [fonts] = useFonts({
     PlusJakartaSans_Regular: PlusJakartaSans_400Regular,
     PlusJakartaSans_Medium: PlusJakartaSans_500Medium,
@@ -54,11 +58,12 @@ export function FinalHomeScreen({ initialCategory = 'For You' }: { initialCatego
   return (
     <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <StatusBar style="dark" />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: H.nav.clearance + navInset }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: H.nav.clearance + navInset + (catchUp?.variant === 'bar' ? CATCH_UP_BAR_CLEARANCE : 0) }}>
         <Header top={top} category={category} onCategory={pick} />
         <Animated.View style={{ opacity: feed.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }), transform: [{ translateY: feed.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
           <BannerCarousel />
           <View style={{ paddingTop: H.page.bodyPaddingTop, paddingBottom: H.page.paddingBottom, gap: H.page.sectionGap, backgroundColor: '#FFFFFF' }}>
+            {catchUp?.variant === 'section' ? <CatchUpSection state={catchUp.state} /> : null}
             <PickedForYou />
             <BrowseCategories />
             <RecentlyViewed layout="cards" />
@@ -69,6 +74,10 @@ export function FinalHomeScreen({ initialCategory = 'For You' }: { initialCatego
           </View>
         </Animated.View>
       </ScrollView>
+      {catchUp?.variant === 'bar' ? (
+        // docked 8px above the nav pill (pill top = nav margin + inset + nav height)
+        <CatchUpBar state={catchUp.state} bottom={H.nav.margin + navInset + H.nav.height + 8} />
+      ) : null}
       <BottomNav active={tab} onChange={setTab} bottomInset={navInset} />
       <PhoneStatusBar style="dark" />
       <HomeIndicator />
