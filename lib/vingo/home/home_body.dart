@@ -1,6 +1,6 @@
+import '../category/category_body.dart' show PullUp, CategoryBody;
 import 'package:flutter/widgets.dart';
 
-import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'banner_carousel.dart';
 import 'catch_up.dart';
@@ -59,8 +59,10 @@ class _HomeBodyState extends State<HomeBody> {
     Widget enter(int i, Widget child) =>
         _animate ? Entrance(delay: Duration(milliseconds: 40 * i), child: child) : child;
 
-    return ColoredBox(
-      color: VC.white,
+    // Same as the category pages: the banner starts right under the tab bar (the header's white
+    // fade runs behind it), not below the full 394 px header canvas.
+    return PullUp(
+      by: CategoryBody.pullUp,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

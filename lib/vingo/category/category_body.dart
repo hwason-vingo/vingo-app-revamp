@@ -28,7 +28,7 @@ class CategoryBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = categoryNamed(name);
-    return _PullUp(
+    return PullUp(
       by: pullUp,
       child: c == null ? const MoreFindsBody() : _CategoryFeed(category: c),
     );
@@ -112,19 +112,19 @@ class ListingGrid extends StatelessWidget {
 }
 
 /// Lays its child out normally, then shifts it up by [by] and reports a height [by] shorter.
-class _PullUp extends SingleChildRenderObjectWidget {
-  const _PullUp({required this.by, required super.child});
+class PullUp extends SingleChildRenderObjectWidget {
+  const PullUp({super.key, required this.by, required super.child});
   final double by;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderPullUp(by);
+  RenderObject createRenderObject(BuildContext context) => RenderPullUp(by);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderPullUp renderObject) => renderObject.by = by;
+  void updateRenderObject(BuildContext context, RenderPullUp renderObject) => renderObject.by = by;
 }
 
-class _RenderPullUp extends RenderShiftedBox {
-  _RenderPullUp(this._by) : super(null);
+class RenderPullUp extends RenderShiftedBox {
+  RenderPullUp(this._by) : super(null);
   double _by;
   set by(double v) {
     if (v == _by) return;
