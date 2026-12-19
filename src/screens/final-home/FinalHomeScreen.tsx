@@ -11,7 +11,8 @@ import { BannerCarousel } from './BannerCarousel';
 import { CATCH_UP_BAR_CLEARANCE, CatchUpBar, CatchUpSection, type CatchUpState } from './CatchUp';
 import { BottomNav, type HomeNavTab } from './BottomNav';
 import { Header } from './Header';
-import { BrowseCategories, CollectorBoxes, PickedForYou, RecentlyViewed, SellBanner, SellCategories, SoldNearYou } from './Sections';
+import { BecauseYouViewed, RAIL_SPEAKERS, RAIL_WATCHES } from './RailSection';
+import { BrowseCategories, CollectorBoxes, RecentlyViewed, SellBanner, SellCategories, SoldNearYou } from './Sections';
 import { H, type CategoryTab } from './tokens';
 
 const WEB = Platform.OS === 'web';
@@ -64,7 +65,9 @@ export function FinalHomeScreen({ initialCategory = 'For You', catchUp }: { init
           <BannerCarousel />
           <View style={{ paddingTop: H.page.bodyPaddingTop, paddingBottom: H.page.paddingBottom, gap: H.page.sectionGap, backgroundColor: '#FFFFFF' }}>
             {catchUp?.variant === 'section' ? <CatchUpSection state={catchUp.state} /> : null}
-            <PickedForYou />
+            {/* App product card rails (Figma 04b) replace the Picked for you grid; PickedForYou stays in Sections.tsx as the alternative. */}
+            <BecauseYouViewed title="Because you viewed Apple Watch Series 9" items={RAIL_WATCHES} />
+            <BecauseYouViewed title="Because you viewed Avant 906i speakers" items={RAIL_SPEAKERS} />
             <BrowseCategories />
             <RecentlyViewed layout="cards" />
             <SellBanner />
