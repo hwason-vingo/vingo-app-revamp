@@ -131,7 +131,7 @@ class _DropsOfTheWeekState extends State<DropsOfTheWeek> {
                             haptic: !centred,
                             onTap: () {
                               if (!centred) return _goTo(i);
-                              if (isLive(drop, widget.clock)) widget.onOpen(drop);
+                              widget.onOpen(drop);
                             },
                             child: card,
                           ),

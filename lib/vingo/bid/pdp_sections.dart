@@ -303,32 +303,80 @@ class _Seller extends StatelessWidget {
   }
 }
 
+/// helpCardQuestions (2023:41221): mint card (#B5F0D9, radius 20, padding 24, gap 16) with a soft
+/// white glow, WhatsApp chip, "Questions before you bid?", body, dark "Chat on WhatsApp" button
+/// and caption. (Figma sets the body in Geist; the app bundles Manrope for body copy.)
 class _ChatWithSeller extends StatelessWidget {
   const _ChatWithSeller();
 
+  static const _ink = Color(0xFF171B24), _muted = Color(0xFF5A616F);
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('The seller is one tap away', style: BidText.card),
-        const SizedBox(height: 10),
-        Text(
-          'Ask about the listing — our AI-powered assistant replies instantly, with answers from the person who owns it.',
-          style: BidText.bodySmall,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: ColoredBox(
+        color: VC.green100,
+        child: Stack(
+          children: [
+            Positioned(
+              left: -130,
+              top: 97 - 150,
+              width: 300,
+              height: 300,
+              child: const Opacity(
+                opacity: 0.8,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(colors: [Color(0x99FFFFFF), Color(0x00FFFFFF)]),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: const BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: const VSvg('assets/vingo/bid/help_whatsapp.svg', size: 24),
+                  ),
+                  const SizedBox(height: 16),
+                  Text('Questions before you bid?', style: VFont.pjs(20, FontWeight.w600, _ink, height: 1.1, ls: -0.4)),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Chat with the Vingo team about this item. We reply within minutes.',
+                    style: VFont.manrope(15, FontWeight.w400, _muted, height: 1.4),
+                  ),
+                  const SizedBox(height: 16),
+                  Pressable(
+                    onTap: () {},
+                    scale: 0.98,
+                    child: Container(
+                      height: 48,
+                      decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(999)),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const VSvg('assets/vingo/bid/help_whatsapp_white.svg', size: 20),
+                          const SizedBox(width: 8),
+                          Text('Chat on WhatsApp', style: VFont.manrope(16, FontWeight.w600, const Color(0xFFFAFBFC))),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text('Opens WhatsApp with this listing attached.', style: VFont.manrope(11, FontWeight.w500, _muted)),
+                ],
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
-        Pressable(
-          onTap: () {},
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.circular(999)),
-            child: Text('Chat on WhatsApp', style: VFont.manrope(12, FontWeight.w700, VC.white)),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text('Opens WhatsApp with this listing attached.', style: VFont.manrope(12, FontWeight.w500, BidC.text3)),
-      ],
+      ),
     );
   }
 }

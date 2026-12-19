@@ -60,7 +60,15 @@ assets/vingo/{header,nav,common,home,events,bid}/   exported from Figma (SVG ico
 
 `?hub=events|coming` · `?category=N` · `?slow=8` (all motion 8× slower) · `?page=` one of
 `previous-drop`, `pdp`, `pdp-winning`, `pdp-outbid`, `pdp-behind`, `custom-bid`, `how-bidding`, `reactions`,
-`reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`.
+`reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`, `pdp-live`.
+
+End of bid / upcoming drops (section 06): `bagged-it` (won · paid), `won-pay` (won · Pay now over the PDP),
+`eob-line` (#2 · next in line), `eob-lost` (#7 · not this time), `similar-listings` (See all),
+`pdp-opens-soon` (02b), `pdp-bid-live` (13b overlay, stays until tapped), `pdp-ending` (drop ends in 20 s).
+In the app: long-press the PDP clock to end the drop now (#1 → Pay now → Bagged it, #2 → line, else lost);
+a second bid on the PDP plays the 13b overlay; an upcoming drop card (Events carousel, Coming soon featured)
+opens the Opens-soon PDP; Events "Previous drops · See all" and end-of-bid "See all / Shop similar" open
+Similar listings.
 
 Note: `vingo_shots.mjs --scroll` sends wheel deltas; the web build scrolls roughly ¼ px per unit.
 

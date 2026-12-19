@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../bid/bid_models.dart';
+import '../bid/pdp_screen.dart';
 import '../theme.dart';
 import '../widgets/cue.dart';
 import '../widgets/primitives.dart';
@@ -43,7 +45,27 @@ class _ComingSoonBodyState extends State<ComingSoonBody> {
           const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: _Featured(drop: featured, on: _reminded.contains(featured.id), onBell: () => _toggle(featured)),
+            child: Pressable(
+              scale: 0.98,
+              onTap: () => pushPage(
+                context,
+                BidPdpScreen(
+                  product: BidProduct(
+                    id: featured.id,
+                    title: featured.title,
+                    image: featured.image,
+                    seller: 'rahul.diecast',
+                    categoryPath: 'Collectibles › Hot Wheels & Die-cast',
+                    eventLabel: 'Freebie Friday',
+                    endsIn: 'ends in 1h 30m',
+                    topBid: 1,
+                    bids: 0,
+                  ),
+                  opensIn: const Duration(hours: 4, minutes: 12, seconds: 36),
+                ),
+              ),
+              child: _Featured(drop: featured, on: _reminded.contains(featured.id), onBell: () => _toggle(featured)),
+            ),
           ),
           const SizedBox(height: 28),
           const SizedBox(height: 29, child: SectionHeader(title: 'Later this month')),
