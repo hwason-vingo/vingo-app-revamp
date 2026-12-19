@@ -25,9 +25,13 @@ class BidBottomBar extends StatefulWidget {
     required this.onCustom,
     required this.onSlide,
     required this.onInfo,
+    this.onClockLongPress,
   });
 
   final Auction auction;
+
+  /// QA: long-press the clock to end the drop now.
+  final VoidCallback? onClockLongPress;
 
   /// Bumped each time the user takes #1 → status row pops.
   final int celebrate;
@@ -176,7 +180,10 @@ class _BidBottomBarState extends State<BidBottomBar> with TickerProviderStateMix
                   ),
                 );
               },
-              child: ClockBubble(endsAt: a.endsAt, color: s == BidStanding.none ? VC.green500 : standingColor(s)),
+              child: GestureDetector(
+                onLongPress: widget.onClockLongPress,
+                child: ClockBubble(endsAt: a.endsAt, color: s == BidStanding.none ? VC.green500 : standingColor(s)),
+              ),
             ),
           ),
           Positioned(

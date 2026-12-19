@@ -6,6 +6,10 @@ import 'bid/checkout/co_bid_live.dart';
 import 'bid/checkout/co_debug.dart';
 import 'bid/checkout/co_map_pin.dart';
 import 'bid/checkout/co_review_bid.dart';
+import 'events/end_of_bid/bagged_it_page.dart';
+import 'events/end_of_bid/end_of_bid_page.dart';
+import 'events/end_of_bid/eob_parts.dart' show EobOutcome;
+import 'events/end_of_bid/similar_listings_page.dart';
 import 'events/events_data.dart';
 import 'events/previous_drop_page.dart';
 import 'home/catch_up.dart';
@@ -28,6 +32,10 @@ final Map<String, Widget Function(BuildContext)> homeDebugPages = {
 };
 final Map<String, Widget Function(BuildContext)> eventsDebugPages = {
   'previous-drop': (_) => PreviousDropPage(drop: kPreviousDrops[1]),
+  'bagged-it': (_) => const BaggedItPage(),
+  'eob-line': (_) => const EndOfBidPage(outcome: EobOutcome.line, rank: 2),
+  'eob-lost': (_) => const EndOfBidPage(outcome: EobOutcome.lost, rank: 7),
+  'similar-listings': (_) => const SimilarListingsPage(),
 };
 final Map<String, Widget Function(BuildContext)> checkoutDebugPages = {
   'checkout': (_) => const CheckoutDemoPage(),
@@ -46,4 +54,8 @@ final Map<String, Widget Function(BuildContext)> bidDebugPages = {
   'how-bidding': (_) => const BidPdpScreen(initialOverlay: BidOverlay.howBidding),
   'reactions': (_) => const BidPdpScreen(initialOverlay: BidOverlay.reactions),
   'reaction-burst': (_) => const BidPdpScreen(initialOverlay: BidOverlay.burst),
+  'pdp-opens-soon': (_) => const BidPdpScreen(opensIn: Duration(hours: 4, minutes: 12, seconds: 36)),
+  'pdp-bid-live': (_) => const BidPdpScreen(initialState: BidDemo.winning, simulate: false, initialOverlay: BidOverlay.bidLive),
+  'won-pay': (_) => const BidPdpScreen(initialState: BidDemo.winning, simulate: false, initialOverlay: BidOverlay.wonPay),
+  'pdp-ending': (_) => const BidPdpScreen(initialState: BidDemo.winning, endsIn: Duration(seconds: 20)),
 };

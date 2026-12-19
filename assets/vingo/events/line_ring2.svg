@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="312" height="312" viewBox="0 0 312 312" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle id="Halo ring" opacity="0.7" cx="156" cy="156" r="155.5" stroke="url(#paint0_linear_0_83)"/>
+<defs>
+<linearGradient id="paint0_linear_0_83" x1="156" y1="0" x2="156" y2="312" gradientUnits="userSpaceOnUse">
+<stop stop-color="#A8A399" stop-opacity="0.9"/>
+<stop offset="0.5" stop-color="#807A73" stop-opacity="0.7"/>
+<stop offset="0.82" stop-color="#A8A399" stop-opacity="0.2"/>
+<stop offset="1" stop-color="#A8A399" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 
 import '../bid/pdp_screen.dart';
 import '../widgets/primitives.dart';
+import 'drop_card.dart' show isLive, opensLeft;
 import 'drop_carousel.dart';
+import 'end_of_bid/similar_listings_page.dart';
 import 'events_data.dart';
 import 'events_ui.dart';
 import 'previous_drops.dart';
@@ -33,9 +35,16 @@ class _EventsBodyState extends State<EventsBody> {
 
   void _toggleBell(Drop d) => setState(() => _reminded.contains(d.id) ? _reminded.remove(d.id) : _reminded.add(d.id));
 
-  void _open(Drop d) => pushPage(context, d.product != null
+  /// Live drop → its PDP; upcoming drop → the "02b · Opens soon" PDP counting down to opening.
+  void _open(Drop d) {
+    if (!isLive(d, _clock)) {
+      pushPage(context, BidPdpScreen(product: d.bidProduct, opensIn: opensLeft(d, _clock)));
+      return;
+    }
+    pushPage(context, d.product != null
         ? const BidPdpScreen(initialState: BidDemo.winning)
         : BidPdpScreen(product: d.bidProduct, initialState: BidDemo.winning));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +54,12 @@ class _EventsBodyState extends State<EventsBody> {
         children: [
           const SizedBox(height: 11),
           DropsOfTheWeek(drops: kDrops, clock: _clock, reminded: _reminded, onBell: _toggleBell, onOpen: _open),
-          const SizedBox(
+          SizedBox(
             height: 29,
-            child: SectionHeader(title: 'Previous drops', trailing: SeeAll()),
+            child: SectionHeader(
+              title: 'Previous drops',
+              trailing: SeeAll(onTap: () => pushPage(context, const SimilarListingsPage())),
+            ),
           ),
           const SizedBox(height: 19),
           const PreviousDropsGrid(drops: kPreviousDrops),

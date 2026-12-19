@@ -5,24 +5,31 @@ import 'dart:ui' show ImageFilter, PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../events/end_of_bid/bagged_it_page.dart';
+import '../events/end_of_bid/end_of_bid_page.dart';
+import '../events/end_of_bid/eob_data.dart';
+import '../events/end_of_bid/eob_parts.dart' show EobOutcome;
+import '../events/end_of_bid/gold_sheet.dart' show WonPayOverlay;
 import '../theme.dart';
 import '../widgets/cue.dart';
 import '../widgets/primitives.dart';
 import 'auction.dart';
 import 'bid_bar.dart';
+import 'bid_live_overlay.dart';
 import 'bid_models.dart';
 import 'bid_tokens.dart';
 import 'checkout/checkout_flow.dart';
 import 'custom_bid_sheet.dart';
 import 'how_bidding_sheet.dart';
 import 'leaderboard.dart';
+import 'opens_soon.dart';
 import 'pdp_sections.dart';
 import 'reactions.dart';
 
 export 'auction.dart' show BidDemo;
 
 /// What to open on top of the PDP right away (debug routes).
-enum BidOverlay { none, customBid, howBidding, reactions, burst }
+enum BidOverlay { none, customBid, howBidding, reactions, burst, bidLive, wonPay }
 
 /// Product page for a live drop (Figma "Dev handoff - Final Events": 03 PDP 1553:30270, 04 full
 /// scroll 1553:30592, 05/06 reactions, 07 custom bid, 08 how bidding works, 14/15/16 bid states).
@@ -37,6 +44,8 @@ class BidPdpScreen extends StatefulWidget {
     this.initialState = BidDemo.idle,
     this.initialOverlay = BidOverlay.none,
     this.simulate = true,
+    this.opensIn,
+    this.endsIn,
   });
 
   final BidProduct product;
@@ -45,6 +54,12 @@ class BidPdpScreen extends StatefulWidget {
 
   /// Run the demo auction (other bidders reacting to yours).
   final bool simulate;
+
+  /// Upcoming drop: show the "02b · Opens soon" state until this runs out, then go live.
+  final Duration? opensIn;
+
+  /// Override the time left (QA: watch the drop end). Long-press the clock to end it now.
+  final Duration? endsIn;
 
   @override
   State<BidPdpScreen> createState() => _BidPdpScreenState();
@@ -62,6 +77,11 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
   int _celebrate = 0;
   bool _liked = false;
   Timer? _sim;
+  Timer? _end;
+  late DateTime? _opensAt = widget.opensIn == null ? null : DateTime.now().add(widget.opensIn!);
+  ({int amount, int from, int rank, int total})? _live;
+  bool _pay = false;
+  bool _ended = false;
 
   static const _heroH = 400.0;
 
@@ -90,7 +110,9 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
+    if (widget.endsIn != null) _auction.endsAt = DateTime.now().add(widget.endsIn!);
     _scheduleSim();
+    _scheduleEnd();
     if (widget.initialOverlay != BidOverlay.none) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -103,6 +125,11 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
             _openReactions();
           case BidOverlay.burst:
             _pick('🔥');
+          case BidOverlay.bidLive:
+            final m = _auction.mine;
+            setState(() => _live = (amount: m?.amount ?? _auction.nextBid, from: _auction.topBid - 20, rank: _auction.myRank ?? 1, total: _auction.count));
+          case BidOverlay.wonPay:
+            setState(() => _pay = true);
           case BidOverlay.none:
             break;
         }
@@ -113,6 +140,7 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
   @override
   void dispose() {
     _sim?.cancel();
+    _end?.cancel();
     _dock.dispose();
     _auction.dispose();
     _scroll.dispose();
@@ -130,7 +158,7 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
 
   void _scheduleSim() {
     _sim?.cancel();
-    if (!widget.simulate || _auction.standing == BidStanding.none) return;
+    if (!widget.simulate || _auction.standing == BidStanding.none || _ended || _soon) return;
     _sim = Timer(_simEvery, () {
       if (!mounted) return;
       if ((_auction.myRank ?? 1) >= 5) {
@@ -152,9 +180,73 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
     _scheduleSim();
   }
 
+  /// First bid goes through checkout (address, review, "Your bid is live" page). Later bids reuse
+  /// that address: the bid is placed right away and the 13b "Bid live" overlay plays on the PDP.
   Future<void> _bid(int amount) async {
+    final prev = _auction.mine?.amount;
+    if (prev != null) {
+      _placeBid(amount);
+      setState(() => _live = (amount: amount, from: prev, rank: _auction.myRank ?? 1, total: _auction.count));
+      return;
+    }
     final ok = await startCheckout(context, product: widget.product, amount: amount);
     if (ok && mounted) _placeBid(amount);
+  }
+
+  // ── opens soon / drop end ──
+  bool get _soon => _opensAt != null && DateTime.now().isBefore(_opensAt!);
+
+  void _opened() {
+    setState(() => _opensAt = null);
+    _scheduleSim();
+  }
+
+  void _scheduleEnd() {
+    _end?.cancel();
+    final left = _auction.endsAt.difference(DateTime.now());
+    if (left > const Duration(hours: 3)) return;
+    _end = Timer(left.isNegative ? Duration.zero : left, _endDrop);
+  }
+
+  /// The drop is over: #1 → "You won · Pay now" sheet over the PDP; #2 → next in line;
+  /// otherwise "Not this time".
+  void _endDrop() {
+    if (!mounted || _ended || _soon) return;
+    _ended = true;
+    _sim?.cancel();
+    _end?.cancel();
+    HapticFeedback.heavyImpact();
+    final a = _auction;
+    final rank = a.myRank;
+    final item = EobItem.of(widget.product, bids: a.count);
+    if (rank == 1) {
+      setState(() => _pay = true);
+      return;
+    }
+    fadePage<void>(
+      context,
+      EndOfBidPage(
+        outcome: rank == 2 ? EobOutcome.line : EobOutcome.lost,
+        rank: rank,
+        total: a.count,
+        soldFor: a.topBid,
+        item: item,
+      ),
+    ).then((_) => _resetEnd());
+  }
+
+  void _resetEnd() {
+    if (!mounted) return;
+    _ended = false;
+  }
+
+  void _paid() {
+    final a = _auction;
+    setState(() => _pay = false);
+    fadePage<void>(
+      context,
+      BaggedItPage(price: a.mine?.amount ?? a.topBid, outbid: math.max(0, a.count - 1), item: EobItem.of(widget.product, bids: a.count)),
+    ).then((_) => _resetEnd());
   }
 
   Future<void> _slide() => _bid(_auction.nextBid);
@@ -204,6 +296,7 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
     final top = MediaQuery.paddingOf(context).top;
     final bottomSpace = BidBottomBar.barBottom(context) + 176 + 6; // Figma: 201 below the content
     final a = _auction;
+    final soon = _soon;
 
     final content = <Widget>[
       // New · Sealed
@@ -230,8 +323,10 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
           Text(widget.product.title, style: BidText.title),
         ],
       ),
-      BidsSection(auction: a),
-      BidSummary(auction: a, onWithdraw: _withdraw),
+      if (soon) const OpensSoonSection() else ...[
+        BidsSection(auction: a),
+        BidSummary(auction: a, onWithdraw: _withdraw),
+      ],
       ...pdpInfoSections(context, widget.product),
     ];
 
@@ -253,7 +348,7 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _Hero(product: widget.product, scroll: _scroll, height: _heroH, onLongPress: _openReactions),
+                        _Hero(product: widget.product, scroll: _scroll, height: _heroH, onLongPress: _openReactions, chip: !soon),
                         const SizedBox(height: 10),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -322,7 +417,16 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
             left: 0,
             right: 0,
             bottom: 0,
-            child: BidBottomBar(auction: a, celebrate: _celebrate, onCustom: _custom, onSlide: _slide, onInfo: _info),
+            child: soon
+                ? OpensSoonBar(opensAt: _opensAt!, onOpen: _opened)
+                : BidBottomBar(
+                    auction: a,
+                    celebrate: _celebrate,
+                    onCustom: _custom,
+                    onSlide: _slide,
+                    onInfo: _info,
+                    onClockLongPress: _endDrop,
+                  ),
           ),
 
           // ── reactions ──
@@ -344,6 +448,31 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
                 onDone: () => setState(() => _burst = null),
               ),
             ),
+
+          // ── 13b bid live / won · pay now ──
+          if (_live != null)
+            Positioned.fill(
+              child: BidLiveOverlay(
+                key: ValueKey(_live),
+                amount: _live!.amount,
+                from: _live!.from,
+                rank: _live!.rank,
+                total: _live!.total,
+                autoDismiss: widget.initialOverlay != BidOverlay.bidLive,
+                onDone: () => setState(() => _live = null),
+              ),
+            ),
+          if (_pay)
+            Positioned.fill(
+              child: WonPayOverlay(
+                amount: a.mine?.amount ?? a.topBid,
+                onPay: _paid,
+                onClose: () => setState(() {
+                  _pay = false;
+                  _ended = false;
+                }),
+              ),
+            ),
         ],
       ),
     );
@@ -353,8 +482,15 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
 /// 402 × 400 photo: stretches on pull-down overscroll, parallaxes (0.45×) on scroll.
 /// "Freebie Friday · ends in 1h 27m" chip sits at (14, 351).
 class _Hero extends StatelessWidget {
-  const _Hero({required this.product, required this.scroll, required this.height, required this.onLongPress});
+  const _Hero({
+    required this.product,
+    required this.scroll,
+    required this.height,
+    required this.onLongPress,
+    this.chip = true,
+  });
   final BidProduct product;
+  final bool chip;
   final ScrollController scroll;
   final double height;
   final VoidCallback onLongPress;
@@ -394,7 +530,7 @@ class _Hero extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(left: 14, top: 351, child: _FreebieChip(product: product)),
+          if (chip) Positioned(left: 14, top: 351, child: _FreebieChip(product: product)),
         ],
       ),
     );
