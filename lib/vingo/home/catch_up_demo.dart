@@ -17,7 +17,7 @@ class CatchUpDemoPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = CatchUpScope.urlState;
     final bottom = MediaQuery.paddingOf(context).bottom;
-    final navInset = (bottom - 12).clamp(0.0, 100.0);
+    final navInset = (bottom - BottomNav.bottomGap).clamp(0.0, 100.0);
     return ColoredBox(
       color: VC.white,
       child: CatchUpScope(
@@ -30,8 +30,8 @@ class CatchUpDemoPage extends StatelessWidget {
               Positioned(
                 left: 16,
                 right: 16,
-                // Nav pill bottom (12 + safe-area extra) + pill 54 + 8 px gap.
-                bottom: 12 + navInset + 54 + 8,
+                // Nav pill bottom (16 + safe-area extra) + pill 76 + 8 px gap.
+                bottom: BottomNav.bottomGap + navInset + BottomNav.pillHeight + 8,
                 child: CatchUpBar(state: state),
               ),
             Positioned(

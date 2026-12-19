@@ -121,7 +121,7 @@ class _VingoRootState extends State<VingoRoot> {
                 BottomNav.collapsed.value = false;
                 setState(() => _tab = t);
               },
-              bottomInset: (bottom - 12).clamp(0, 100),
+              bottomInset: (bottom - BottomNav.bottomGap).clamp(0, 100),
             ),
           ),
         ],

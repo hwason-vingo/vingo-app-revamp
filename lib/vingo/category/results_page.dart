@@ -146,7 +146,7 @@ class _CategoryResultsPageState extends State<CategoryResultsPage> {
             child: BottomNav(
               active: NavTab.home,
               onChange: (_) => Navigator.of(context).popUntil((r) => r.isFirst),
-              bottomInset: (pad.bottom - 12).clamp(0, 100),
+              bottomInset: (pad.bottom - BottomNav.bottomGap).clamp(0, 100),
             ),
           ),
         ],
