@@ -1,5 +1,5 @@
 # Publishes the app as a web preview so designers can open it in any browser
-# (phone-sized frame, light/dark toggle, screen gallery). Enable it in
+# (inside an iPhone 16 Pro frame). Enable it in
 # Settings → Pages → Source: "GitHub Actions".
 name: Deploy web preview
 on:

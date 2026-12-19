@@ -9,12 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # SVG path data (Figma icon exports) -> Flutter Path.
-  path_drawing: ^1.0.1
-  # Gallery "Figma ↗" links.
-  url_launcher: ^6.3.1
-  # Shake the device to reopen the screen gallery (native only).
-  sensors_plus: ^6.1.1
   flutter_svg: ^2.5.1
   material_ui: ^1.13.0
   cupertino_ui: ^1.1.8
@@ -29,7 +23,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/
     # Final Home + Events (Figma "Dev handoff · Final homepage" / "Dev handoff - Final Events")
     - assets/vingo/header/
     - assets/vingo/nav/
