@@ -36,6 +36,11 @@ abstract final class BidC {
   static const verifyTitle = Color(0xFF693CB6); // verify-rail/title
   static const sellerAvatarText = Color(0xFF0A6BB5); // brand/blue/on-surface
   static const videoControl = Color(0x66000000); // functional-video/control-bg
+  static const infoBorder = Color(0xFF84CAFF); // functional/info-200 (condition chip)
+  static const blueAccent = Color(0xFF31A7FE); // brand/blue/accent
+  static const addressBg = Color(0x66E5D6FC); // delivery address row
+  static const deliveryFrom = Color(0x66B5F0D9); // free-delivery row gradient start
+  static const deliveryTo = Color(0x66FAFBFC); // free-delivery row gradient end
 }
 
 /// Figma text styles used by the PDP (names follow the handoff).
@@ -63,6 +68,21 @@ abstract final class BidShadow {
 /// Asset paths (assets/vingo/bid + reused assets/vingo/common).
 abstract final class BidAssets {
   static const _b = 'assets/vingo/bid';
+  static const condition = '$_b/ic_condition_package.svg';
+  static const mapPin = '$_b/ph_map_pin.svg';
+  static const caretDown = '$_b/ph_caret_down.svg';
+  static const motorcycle = '$_b/ph_motorcycle.svg';
+  static const handCoins = '$_b/ph_hand_coins.svg';
+  static const caretRight16 = '$_b/ph_caret_right_16.svg';
+  static const wallet = '$_b/ph_wallet.svg';
+  static const shieldCheck24 = '$_b/ph_shield_check_24.svg';
+  static const razorpay = '$_b/pay_razorpay.svg';
+  static const payCred = '$_b/pay_cred.svg';
+  static const payGpay = '$_b/pay_gpay.svg';
+  static const payVisa = '$_b/pay_visa.svg';
+  static const payMastercard = '$_b/pay_mastercard.svg';
+  static const payPhonepe = '$_b/pay_phonepe.svg';
+  static const payPaytm = '$_b/pay_paytm.svg';
   static const arrowLeft = '$_b/ic_arrow_left.svg';
   static const share = '$_b/ic_share.svg';
   static const heart = '$_b/ic_heart.svg';

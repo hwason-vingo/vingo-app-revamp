@@ -314,22 +314,8 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
     final soon = _soon;
 
     final content = <Widget>[
-      // New · Sealed
-      Row(
-        children: [
-          for (final (i, t) in ['New', 'Sealed'].indexed) ...[
-            if (i > 0) const SizedBox(width: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: BidC.border),
-              ),
-              child: Text(t, style: BidText.captionStrong),
-            ),
-          ],
-        ],
-      ),
+      // Condition chip (2023:41109)
+      const Align(alignment: Alignment.centerLeft, child: ConditionChip()),
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

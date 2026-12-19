@@ -21,49 +21,9 @@ List<Widget> pdpInfoSections(BuildContext context, BidProduct product) => [
   Text('Meet the seller', style: BidText.heading),
   const _Seller(),
   const BidDivider(),
-  Text('Delivery', style: BidText.heading),
-  _InfoRow(
-    icon: BidAssets.i3dPin,
-    title: 'Gayathri Complex, Sri Balaji Monarca, Gunjur Rd…',
-    body: 'Bengaluru 560035',
-    chevron: true,
-    onTap: () {},
-  ),
-  Row(
-    children: [
-      const Icon3d(BidAssets.i3dTruck),
-      const SizedBox(width: 14),
-      Text(
-        '₹249',
-        style: VFont.manrope(
-          13,
-          FontWeight.w500,
-          BidC.text3,
-        ).copyWith(decoration: TextDecoration.lineThrough, decorationColor: BidC.text3),
-      ),
-      const SizedBox(width: 14),
-      Text('Free delivery by Vingo', style: BidText.bodySmallStrong),
-    ],
-  ),
+  const _DeliveryDetails(),
   const BidDivider(),
-  Text('Returns & payments', style: BidText.heading),
-  _InfoRow(
-    icon: BidAssets.i3dRet,
-    title: 'Return it if you don’t like it',
-    body: 'You can also return it if it doesn’t match the description.',
-    chevron: true,
-    onTap: () {},
-  ),
-  const _InfoRow(
-    icon: BidAssets.i3dCard,
-    title: 'Pay securely',
-    body: 'Payments powered by Razorpay · UPI, cards, wallets',
-  ),
-  const _InfoRow(
-    icon: BidAssets.i3dCheck,
-    title: 'You pay only if the seller accepts',
-    body: 'Nothing is charged until your bid is accepted.',
-  ),
+  const _ReturnsPayments(),
   const BidDivider(),
   const _ChatWithSeller(),
   const BidDivider(),
@@ -315,37 +275,6 @@ class _FunctionalVideo extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-/// 32 3D icon · title (13 bold) + body (12) · optional muted chevron.
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.title, required this.body, this.chevron = false, this.onTap});
-  final String icon, title, body;
-  final bool chevron;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final row = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon3d(icon),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: BidText.bodySmallStrong),
-              const SizedBox(height: 2),
-              Text(body, style: BidText.caption),
-            ],
-          ),
-        ),
-        if (chevron) ...[const SizedBox(width: 14), const VSvg(BidAssets.chevronMuted, size: 16)],
-      ],
-    );
-    return onTap == null ? row : Pressable(onTap: onTap, scale: 0.98, child: row);
   }
 }
 
@@ -670,4 +599,200 @@ class _SimilarItems extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Condition chip under the photo (2023:41109): pill, 1px functional/info-200, padding 12 × 6,
+/// 16 icon + 4 gap + "Like new" (Plus Jakarta Sans Medium 12/16, brand/blue/accent).
+class ConditionChip extends StatelessWidget {
+  const ConditionChip({super.key, this.label = 'Like new'});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: BidC.infoBorder),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const VSvg(BidAssets.condition, size: 16),
+        const SizedBox(width: 4),
+        Text(label, style: VFont.pjs(12, FontWeight.w500, BidC.blueAccent, height: 16 / 12)),
+      ],
+    ),
+  );
+}
+
+/// Delivery Details (2023:41088): heading, then two 36-high rows 8 apart — the address on a
+/// lavender wash (radius 8, CaretDown rotated to point right) and "₹249 Free Delivery by Vingo"
+/// on a mint → off-white gradient (left corners rounded).
+class _DeliveryDetails extends StatelessWidget {
+  const _DeliveryDetails();
+
+  static TextStyle get _body => VFont.geist(14, FontWeight.w400, BidC.cardInk, height: 18 / 14);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Delivery Details', style: VFont.pjs(20, FontWeight.w600, BidC.cardInk, height: 28 / 20)),
+        const SizedBox(height: 16),
+        Pressable(
+          onTap: () {},
+          scale: 0.98,
+          child: Container(
+            height: 36,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: BidC.addressBg, borderRadius: BorderRadius.circular(8)),
+            child: Row(
+              children: [
+                const VSvg(BidAssets.mapPin, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('Knarayanpura, 7th Street, 560077', style: _body, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                const RotatedBox(quarterTurns: 3, child: VSvg(BidAssets.caretDown, size: 16)),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          height: 36,
+          padding: const EdgeInsets.all(8),
+          decoration: const BoxDecoration(
+            borderRadius: BorderRadius.horizontal(left: Radius.circular(8)),
+            gradient: LinearGradient(colors: [BidC.deliveryFrom, BidC.deliveryTo]),
+          ),
+          child: Row(
+            children: [
+              const VSvg(BidAssets.motorcycle, size: 20),
+              const SizedBox(width: 8),
+              Text.rich(
+                TextSpan(
+                  style: _body,
+                  children: [
+                    TextSpan(
+                      text: '₹249',
+                      style: TextStyle(decoration: TextDecoration.lineThrough, decorationColor: BidC.cardInk),
+                    ),
+                    const TextSpan(text: ' Free Delivery by Vingo'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Returns & Payments (2023:40860): Onest SemiBold 16 heading, 16 gap, then a white card
+/// (1px border/default, radius 20, padding 16, gap 16) with three rows divided by 1px rules.
+class _ReturnsPayments extends StatelessWidget {
+  const _ReturnsPayments();
+
+  static TextStyle get _title => VFont.geist(15, FontWeight.w500, BidC.cardInk, height: 1.4);
+  static TextStyle get _desc => VFont.geist(13, FontWeight.w400, BidC.cardMuted, height: 1.4);
+
+  static Widget _row({required String icon, required String title, required Widget body, Widget? trailing}) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      VSvg(icon, size: 24),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [Text(title, style: _title), const SizedBox(height: 4), body],
+        ),
+      ),
+      if (trailing != null) ...[const SizedBox(width: 12), trailing],
+    ],
+  );
+
+  static const _rule = SizedBox(height: 1, width: double.infinity, child: ColoredBox(color: BidC.cardBorder));
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('Returns & Payments', style: VFont.onest(16, FontWeight.w600, BidC.cardInk, height: 1.3)),
+      const SizedBox(height: 16),
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: VC.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: BidC.cardBorder),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Pressable(
+              onTap: () {}, // → return policies
+              scale: 0.98,
+              child: _row(
+                icon: BidAssets.handCoins,
+                title: 'Your money is protected',
+                body: Text('If the item isn’t as described, return it within 3 days for a full refund.', style: _desc),
+                trailing: const VSvg(BidAssets.caretRight16, size: 16),
+              ),
+            ),
+            const SizedBox(height: 16),
+            _rule,
+            const SizedBox(height: 16),
+            _row(
+              icon: BidAssets.wallet,
+              title: 'Pay securely',
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text('Payments powered by', style: _desc.copyWith(color: BidC.cardInk)),
+                      const SizedBox(width: 8),
+                      const VSvg(BidAssets.razorpay, width: 74.11, height: 16),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  const SizedBox(
+                    height: 20,
+                    child: Row(
+                      children: [
+                        VSvg(BidAssets.payCred, size: 14.11),
+                        SizedBox(width: 9.33),
+                        VSvg(BidAssets.payGpay, width: 27.19, height: 10.83),
+                        SizedBox(width: 9.33),
+                        VSvg(BidAssets.payVisa, size: 18.33),
+                        SizedBox(width: 9.33),
+                        VSvg(BidAssets.payMastercard, width: 17.15, height: 13.33),
+                        SizedBox(width: 9.33),
+                        VSvg(BidAssets.payPhonepe, size: 14.83),
+                        SizedBox(width: 9.33),
+                        VSvg(BidAssets.payPaytm, size: 20),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            _rule,
+            const SizedBox(height: 16),
+            _row(
+              icon: BidAssets.shieldCheck24,
+              title: 'You pay only if the seller accepts',
+              body: Text('Nothing is charged until your bid is accepted.', style: _desc),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
 }
