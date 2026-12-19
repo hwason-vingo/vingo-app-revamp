@@ -232,10 +232,10 @@ class _PickerEmojiState extends State<_PickerEmoji> with SingleTickerProviderSta
 /// Each tap sends one small (24), 85 %-opaque emoji 260 up from the button in 1.4 s, with a little sway
 /// and tilt, then it fades. Other people's reactions drift up the same way at 20 / 75 %. Nothing covers the page.
 abstract final class ReactionMotion {
-  static const duration = Duration(milliseconds: 1400);
-  static const double durationMs = 1400, rise = 260, size = 24, ambientSize = 20, ambientOpacity = 0.75;
-  static const double peak = 0.85, spawnAbove = 6, jitterX = 6;
-  static const int maxAlive = 14;
+  static const duration = Duration(milliseconds: 1800);
+  static const double durationMs = 1800, rise = 360, size = 46, ambientSize = 24, ambientOpacity = 0.7;
+  static const double peak = 1.0, spawnAbove = 6, jitterX = 6;
+  static const int maxAlive = 24;
   static const ambientEveryMs = (350, 1200);
   static const pickerIdle = Duration(milliseconds: 4000);
   static const _tau = math.pi * 2;
@@ -249,9 +249,9 @@ abstract final class ReactionMotion {
 
   static double scale(double t) {
     final ms = t * durationMs;
-    if (ms < 120) return 0.5 + 0.5 * _easeOutBack(ms / 120);
-    if (t < 0.6) return 1;
-    return 1 - 0.15 * _easeInOut((t - 0.6) / 0.4);
+    // Pops in big at the button, then shrinks steadily to ~half as it climbs.
+    if (ms < 160) return 0.6 + 0.4 * _easeOutBack(ms / 160);
+    return 1 - 0.5 * _easeInOut(((ms - 160) / (durationMs - 160)).clamp(0.0, 1.0));
   }
 
   static double opacity(double t, [double top = peak]) {
@@ -260,8 +260,8 @@ abstract final class ReactionMotion {
       final k = ms / 100;
       return top * (1 - (1 - k) * (1 - k));
     }
-    if (t < 0.45) return top;
-    final k = ((t - 0.45) / 0.55).clamp(0.0, 1.0);
+    if (t < 0.6) return top;
+    final k = ((t - 0.6) / 0.4).clamp(0.0, 1.0);
     return top * (1 - k * k);
   }
 
@@ -388,7 +388,9 @@ class _ReactionLayerState extends State<ReactionLayer> with SingleTickerProvider
           child: Transform.scale(
             scale: ReactionMotion.scale(t),
             child: Center(
-              child: Text(f.emoji, textAlign: TextAlign.center, style: TextStyle(fontSize: s * 0.92, height: 1.0)),
+              child: Text(f.emoji, textAlign: TextAlign.center, style: TextStyle(fontSize: s * 0.92, height: 1.0, shadows: const [
+                Shadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 3)),
+              ])),
             ),
           ),
         ),
