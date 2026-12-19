@@ -128,7 +128,15 @@ class PreviousDrop {
     required this.endTime,
     required this.top3,
     this.heroAlign = -0.235,
+    this.was = 0,
+    this.condition = 'Sealed',
   });
+
+  /// Retail price, struck through on the tile ("Saved ₹X" = was − price).
+  final int was;
+
+  /// Condition chip on the tile photo: Like new · Good · Fair · Sealed.
+  final String condition;
 
   final String id, title, image;
   final int price, bids, bidders;
@@ -152,6 +160,8 @@ const kPreviousDrops = <PreviousDrop>[
     title: 'Fast & Furious Eclipse',
     image: '$_ev/prev_eclipse.jpg',
     price: 212,
+    was: 549,
+    condition: 'Sealed',
     bids: 71,
     bidders: 24,
     round: 'Freebie Friday · Round 01',
@@ -168,6 +178,8 @@ const kPreviousDrops = <PreviousDrop>[
     title: 'Neon Speeders ’85 CR-X',
     image: '$_ev/prev_neon.jpg',
     price: 142,
+    was: 349,
+    condition: 'Sealed',
     bids: 51,
     bidders: 18,
     round: 'Freebie Friday · Round 02',
@@ -184,6 +196,8 @@ const kPreviousDrops = <PreviousDrop>[
     title: 'Hot Wheels Lotus Cortina',
     image: '$_ev/prev_cortina.jpg',
     price: 98,
+    was: 179,
+    condition: 'Sealed',
     bids: 38,
     bidders: 12,
     round: 'Freebie Friday · Round 02',
@@ -200,6 +214,8 @@ const kPreviousDrops = <PreviousDrop>[
     title: 'Antesports Controller',
     image: '$_ev/prev_controller.jpg',
     price: 264,
+    was: 2499,
+    condition: 'Like new',
     bids: 88,
     bidders: 31,
     round: 'Tech Tuesday · Round 01',

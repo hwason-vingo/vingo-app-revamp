@@ -70,7 +70,8 @@ class CategoryRail extends StatelessWidget {
 
 /// The single swap point for the shared rail card.
 /// Category rails use the shared Home/Rail card (Figma 2056:3708).
-Widget railCard(CatItem item, {bool trending = false}) => RailCard(
+Widget railCard(CatItem item, {bool trending = false, bool fill = false}) => RailCard(
+  fill: fill,
   item: RailItem(
     name: item.name,
     photo: item.asset,

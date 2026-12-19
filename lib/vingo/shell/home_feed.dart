@@ -42,6 +42,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
+    BottomNav.eventsMode.value = _hub != HomeHub.topDeals;
   }
 
   double _lastOff = 0;
@@ -75,6 +76,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   void _setHub(HomeHub h) {
     if (h == _hub) return;
     setState(() => _hub = h);
+    BottomNav.eventsMode.value = h != HomeHub.topDeals;
     if (h == HomeHub.topDeals) {
       _events.animateBack(0, curve: VMotion.inOut);
     } else {

@@ -43,13 +43,21 @@ class BottomNav extends StatefulWidget {
   static const _pillH = pillHeight, _itemW = 70.0, _itemH = 52.0, _margin = 20.0, _gap = bottomGap;
   static const selectedColor = Color(0xFF9FD3FE);
 
+  /// Events mode (Figma "Header & bottom nav · Events mode" 1763:1924): while the Home tab shows
+  /// the Events / Coming soon hub, the selected item turns yellow/50 with a yellow/700 icon + label.
+  static final eventsMode = ValueNotifier<bool>(false);
+  static const eventsSelectedBg = Color(0xFFFFF6CC), eventsSelectedFg = Color(0xFF997400);
+
   @override
   State<BottomNav> createState() => _BottomNavState();
 }
 
 class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
   late final SpringValue _pos = SpringValue(this, widget.active.index.toDouble());
-  late final AnimationController _stretch = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  late final AnimationController _stretch = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+  );
   late final AnimationController _hide = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 380),
@@ -60,6 +68,7 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     BottomNav.collapsed.addListener(_onCollapsed);
+    BottomNav.eventsMode.addListener(_onMode);
   }
 
   void _onCollapsed() {
@@ -82,11 +91,16 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
   @override
   void dispose() {
     BottomNav.collapsed.removeListener(_onCollapsed);
+    BottomNav.eventsMode.removeListener(_onMode);
     _hide.dispose();
     _pos.dispose();
     _stretch.dispose();
     super.dispose();
   }
+
+  void _onMode() => setState(() {});
+
+  bool get _gold => BottomNav.eventsMode.value && widget.active == NavTab.home;
 
   @override
   Widget build(BuildContext context) {
@@ -115,11 +129,15 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                     child: Transform(
                       alignment: Alignment.center,
                       transform: Matrix4.diagonal3Values(1 + .1 * st, 1 - .03 * st, 1),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: BottomNav.selectedColor,
-                          borderRadius: BorderRadius.circular(999),
-                          boxShadow: VShadow.navSelected,
+                      child: TweenAnimationBuilder<Color?>(
+                        tween: ColorTween(end: _gold ? BottomNav.eventsSelectedBg : BottomNav.selectedColor),
+                        duration: VMotion.theme,
+                        builder: (_, c, _) => DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: c,
+                            borderRadius: BorderRadius.circular(999),
+                            boxShadow: VShadow.navSelected,
+                          ),
                         ),
                       ),
                     ),
@@ -136,6 +154,7 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                     label: _items[i].label,
                     icon: _items[i].icon,
                     selected: _items[i].tab == widget.active,
+                    gold: _gold,
                     onTap: () => widget.onChange(_items[i].tab),
                   ),
                 ),
@@ -184,9 +203,15 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
 }
 
 class _NavItem extends StatefulWidget {
-  const _NavItem({required this.label, required this.icon, required this.selected, required this.onTap});
+  const _NavItem({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.gold,
+    required this.onTap,
+  });
   final String label, icon;
-  final bool selected;
+  final bool selected, gold;
   final VoidCallback onTap;
 
   @override
@@ -194,7 +219,11 @@ class _NavItem extends StatefulWidget {
 }
 
 class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin {
-  late final AnimationController _pop = AnimationController(vsync: this, duration: const Duration(milliseconds: 420), value: 1);
+  late final AnimationController _pop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+    value: 1,
+  );
 
   @override
   void didUpdateWidget(_NavItem old) {
@@ -217,7 +246,8 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
 
   @override
   Widget build(BuildContext context) {
-    const fg = VC.ink;
+    final gold = widget.selected && widget.gold;
+    final fg = gold ? BottomNav.eventsSelectedFg : VC.ink;
     return Pressable(
       scale: 0.92,
       onTap: widget.onTap,
@@ -238,8 +268,9 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
               duration: VMotion.fast,
               child: VSvg(
                 'assets/vingo/nav/${widget.icon}_${widget.selected ? 'fill' : 'light'}.svg',
-                key: ValueKey(widget.selected),
+                key: ValueKey((widget.selected, gold)),
                 size: 22,
+                color: gold ? BottomNav.eventsSelectedFg : null,
               ),
             ),
           ),

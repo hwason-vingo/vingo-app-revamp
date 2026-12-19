@@ -47,7 +47,10 @@ class _CategoryFeed extends StatelessWidget {
       children: [
         CategoryBanner(category: c),
         const SizedBox(height: 28),
-        FilterSection(category: c, onSub: (i) => pushPage(context, CategoryResultsPage(category: c, sub: i))),
+        FilterSection(
+          category: c,
+          onSub: (i) => pushPage(context, CategoryResultsPage(category: c, sub: i)),
+        ),
         for (final r in c.rails) ...[const SizedBox(height: 36), CategoryRail(rail: r)],
       ],
     );
@@ -70,7 +73,10 @@ class MoreFindsBody extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-          child: Text('${items.length} listings across every category', style: VFont.geist(13, FontWeight.w500, kCatMeta, height: 18 / 13)),
+          child: Text(
+            '${items.length} listings across every category',
+            style: VFont.geist(13, FontWeight.w500, kCatMeta, height: 18 / 13),
+          ),
         ),
         ListingGrid(items: items),
       ],
@@ -95,11 +101,11 @@ class ListingGrid extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: Align(alignment: Alignment.topLeft, child: railCard(items[r], trending: trending.contains(r)))),
+                Expanded(child: railCard(items[r], trending: trending.contains(r), fill: true)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: r + 1 < items.length
-                      ? Align(alignment: Alignment.topLeft, child: railCard(items[r + 1], trending: trending.contains(r + 1)))
+                      ? railCard(items[r + 1], trending: trending.contains(r + 1), fill: true)
                       : const SizedBox.shrink(),
                 ),
               ],
