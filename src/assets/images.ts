@@ -32,3 +32,14 @@ export const avatars = {
 export type Object3dName = keyof typeof objects3d;
 export type PhotoName = keyof typeof photos;
 export type AvatarName = keyof typeof avatars;
+
+/** Reaction emojis (Noto Color Emoji, Apache 2.0), 144 px. */
+export const emoji = {
+  fire: require('../../assets/images/emoji/fire.png'),
+  heartEyes: require('../../assets/images/emoji/heart-eyes.png'),
+  wow: require('../../assets/images/emoji/wow.png'),
+  clap: require('../../assets/images/emoji/clap.png'),
+  money: require('../../assets/images/emoji/money.png'),
+} as const satisfies Record<string, ImageSourcePropType>;
+
+export type EmojiName = keyof typeof emoji;

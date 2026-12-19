@@ -6,6 +6,7 @@ import { GlassShareScreen } from './shareCard/GlassShareScreen';
 import { SimilarListingsScreen } from './bidResult/SimilarListingsScreen';
 import { WonPayOverlay } from './win/WonPayOverlay';
 import { BaggedItScreen } from './win/BaggedItScreen';
+import { PdpReactionsScreen } from './reactions/PdpReactionsScreen';
 
 const DIRS: [Direction, string][] = [['pop', 'Pop'], ['flip', 'Flip'], ['ribbon', 'Ribbon'], ['holo', 'Holo'], ['pack', 'Pack'], ['spotlight', 'Spotlight'], ['reel', 'Reel'], ['stamp', 'Stamp'],
   ['gilded', 'Gilded'], ['medal', 'Medal'], ['halo', 'Halo'], ['podium', 'Podium'], ['final', 'Final']];
@@ -68,6 +69,11 @@ export const screens: ScreenDef[] = [
   {
     id: 'bid-won-pay', title: 'End of bid · Final · won · Pay now', group: 'Events', kind: 'overlay', behind: 'freebie-collectible', statusBar: 'Light',
     figmaFrame: 'End of bid · Final · won · Pay now', figmaNodeId: '1777:1923', component: WonPayOverlay,
+  },
+  {
+    // Dev handoff - Final Events: 03 PDP → 05 Reactions → 06 Reaction · float. Tap 🔥, then tap emojis.
+    id: 'pdp-reactions', title: 'Freebie Friday · PDP · Reactions', group: 'Events', kind: 'stack', statusBar: 'Dark',
+    figmaFrame: 'Bid flow · 06 Reaction · float', figmaNodeId: '1553:31251', component: PdpReactionsScreen,
   },
   ...bidResults,
   {

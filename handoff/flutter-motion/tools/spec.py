@@ -207,6 +207,42 @@ micro = [
         'drag', source='src/components/SlideToConfirm.tsx:40-60'),
 ]
 
+RX = 'src/screens/events/reactions/'
+reactions = [
+    anim('reaction.float', 'Reaction float (one per tap)', 0, 1400, [
+        {'property': 'translateY', 'formula': '−260 · (0.6t + 0.4 · (1 − (1 − t)²))', 'unit': 'dp', 'note': 't = elapsed / 1400, linear clock'},
+        {'property': 'translateX', 'formula': 'drift · t^1.2 + wobble · (sin(2π · 1.1t + phase) − sin(phase)) + jitter', 'unit': 'dp',
+         'random': 'drift −26…−8, wobble 4…7, phase 0…2π, jitter ±6 (per float)'},
+        {'property': 'scale', 'formula': '0–120 ms: 0.5 → 1 easeOutBack(1.4); hold; last 40 %: 1 → 0.85 easeInOutQuad'},
+        {'property': 'opacity', 'formula': '0–100 ms: 0 → 0.85 easeOutQuad; hold to 45 %; then → 0 easeInQuad'},
+        {'property': 'rotate', 'formula': 'r0 + 6 · sin(2π · 0.9t + phase2)', 'unit': 'deg', 'random': 'r0 −10…10, phase2 0…2π'}],
+        'tap an emoji in the picker', lottie='lottie/reactions/ff_reaction_<emoji>.json (markers a, b, c: three fixed paths)',
+        source=RX + 'motion.ts, ReactionLayer.tsx',
+        note='24 dp emoji. Starts with its bottom-centre 6 dp above the reaction button\'s top-centre. Max 14 alive; the oldest goes first. Selection haptic per tap.'),
+    anim('reaction.ambient', 'Other people\'s reactions', 0, 1400, [
+        {'property': 'all', 'value': 'same as reaction.float, at 20 dp and 0.75 × the opacity'}],
+        'live feed (demo: one every 350–1200 ms, 55 % 🔥)', lottie='same files, scaled 20/24 about the spawn point, opacity 0.75',
+        source=RX + 'ReactionLayer.tsx'),
+    anim('reaction.picker', 'Emoji picker opens / closes', 0, 180, [
+        {'property': 'opacity', 'from': 0, 'to': 1, 'curve': 'easeOutCubic', 'close': '140 ms easeInQuad'},
+        {'property': 'scale', 'from': 0.88, 'to': 1, 'origin': 'right edge of the pill'},
+        {'property': 'page wash (white)', 'from': 0, 'to': 0.62},
+        {'property': 'button glyph', 'value': '🔥 cross-fades to ×'}],
+        'tap the reaction button', source=RX + 'PdpReactionsScreen.tsx',
+        note='Stays open while you tap; closes after 4 s without a tap, on ×, or on a tap outside.'),
+    anim('reaction.button.press', 'Reaction button press', 0, None, [
+        {'property': 'scale', 'from': 0.9, 'to': 1, 'curve': spring('buttonSpring', rn.Spring.origami(4, 260), 0.9, 1, '{ friction: 4, tension: 260 }')}],
+        'tap', source=RX + 'PdpReactionsScreen.tsx'),
+    anim('reaction.cell.pop', 'Picker emoji pop', 0, None, [
+        {'property': 'scale', 'from': 1.25, 'to': 1, 'curve': spring('cellSpring', rn.Spring.origami(5, 220), 1.25, 1, '{ friction: 5, tension: 220 }')}],
+        'tap', source=RX + 'PdpReactionsScreen.tsx'),
+]
+for a in reactions:
+    a['flutter'] = 'dart/reaction_float.dart · ' + {
+        'reaction.float': 'ReactionLayer + ReactionLayerController.spawn (or ReactionLottieFloat)', 'reaction.ambient': 'ReactionLayerController.spawnAmbient',
+        'reaction.picker': 'ReactionMotion.pickerIn / pickerOut / pickerScaleFrom / washOpacity', 'reaction.button.press': 'ReactionMotion.pressScale, buttonSpring',
+        'reaction.cell.pop': 'ReactionMotion.cellPop, cellSpring'}[a['id']]
+
 spec_only = [
     {'id': 'spec.live_rows', 'name': 'Live position rows', 'status': 'In the Figma motion spec only (not built in the prototype)',
      'spec': 'Rows fade + slide in 200 ms when your position changes.'},
@@ -242,6 +278,7 @@ doc = {
     'curves': CURVES,
     'screens': [pay, won, eob_screen('line'), eob_screen('lost')],
     'micro_interactions': micro,
+    'reactions': reactions,
     'spec_only': spec_only,
     'legacy_events_tab_prototype': legacy,
 }
@@ -276,5 +313,5 @@ for a in micro:
 if __name__ == '__main__':
     with open(OUT, 'w') as f:
         json.dump(doc, f, indent=1, ensure_ascii=False)
-    n = sum(len(s['animations']) for s in doc['screens']) + len(micro)
+    n = sum(len(s['animations']) for s in doc['screens']) + len(micro) + len(reactions)
     print('wrote', os.path.relpath(OUT), n, 'animations')

@@ -1,6 +1,6 @@
 # Freebie Friday: motion handoff for Flutter
 
-Every animation in the Freebie Friday bidding flow, exported from the React Native prototype in this repo: the "You won" pay-now overlay, the "You bagged it!" reveal, both end-of-bid screens and the micro-interactions.
+Every animation in the Freebie Friday bidding flow, exported from the React Native prototype in this repo: the "You won" pay-now overlay, the "You bagged it!" reveal, both end-of-bid screens, the emoji reactions on the product page, and the micro-interactions.
 
 Nothing was eyeballed. Durations, keyframes, curves and spring physics were read from the app's source and recomputed with the same formulas React Native uses. Every Lottie file was then rendered frame by frame with the Flutter `lottie` package and compared with frames captured from the running app (see `previews/`).
 
@@ -16,10 +16,17 @@ flutter-motion/
 │   │   ├── ff_bagged_it.json           402×874   entrance · idle · reduced_motion · haptic_success · interactive
 │   │   ├── ff_eob_next_in_line.json    402×874   entrance · idle
 │   │   └── ff_eob_lost.json            402×874   entrance · idle
-│   └── elements/              ← decorative layers only, to sit under / over your own live widgets
+│   ├── elements/              ← decorative layers only, to sit under / over your own live widgets
+│   └── reactions/             ← one float per emoji, played on each tap (markers a · b · c)
+│       ├── ff_reaction_fire.json        96×300   🔥
+│       ├── ff_reaction_heart_eyes.json  96×300   😍
+│       ├── ff_reaction_wow.json         96×300   😮
+│       ├── ff_reaction_clap.json        96×300   👏
+│       └── ff_reaction_money.json       96×300   💸
 ├── dart/
 │   ├── vingo_motion.dart      ← exact curves, springs and keyframe tracks (no dependencies)
-│   └── ff_lottie.dart         ← Lottie player: entrance → idle loop, skip, reduced motion, haptics, photo swap
+│   ├── ff_lottie.dart         ← Lottie player: entrance → idle loop, skip, reduced motion, haptics, photo swap
+│   └── reaction_float.dart    ← reactions: native float layer (recommended) and a Lottie float widget
 ├── previews/                  ← app vs Flutter render, side by side
 └── tools/                     ← the Python generators (only needed to change or rebuild a file)
 ```
@@ -50,9 +57,10 @@ dependencies:
 flutter:
   assets:
     - assets/motion/      # copy lottie/screens/*.json and lottie/elements/*.json here
+    - assets/motion/reactions/   # lottie/reactions/*.json (only if you use ReactionLottieFloat)
 ```
 
-Copy `dart/vingo_motion.dart` and `dart/ff_lottie.dart` into `lib/`.
+Copy `dart/vingo_motion.dart`, `dart/ff_lottie.dart` and `dart/reaction_float.dart` into `lib/`.
 
 **Two settings matter for every file:**
 
@@ -247,6 +255,58 @@ For widgets, use `ff_eob_halo_next_in_line` / `ff_eob_halo_lost` (glow + rings, 
 | Bid sheet | Slides up from its height (729) in 280 ms, easeOutCubic; scrim appears instantly | `MicroMotion.bottomSheetIn`, `bottomSheetCurve` |
 | Slide to place bid | Thumb follows the finger. Label fades out over the first 60 % of the track. Release ≥ 85 % → 120 ms to the end (RN default easing), then confirm. Release short → spring back (`slideSnapBack`); a cancelled gesture uses `defaultSpring` | `MicroMotion.slide*` |
 
+### Reactions (product page)
+
+Figma: Dev handoff - Final Events, Bid flow · 03 PDP → 05 Reactions → 06 Reaction · float. In the app: screen `pdp-reactions` (`src/screens/events/reactions/`).
+
+Lots of people react at once, so each reaction is deliberately small and quiet. It must never cover the page.
+
+- **Tap the 🔥 button** (48 dp white circle on the photo's bottom-right edge) → the picker opens beside it (🔥 😍 😮 👏 💸) and the button turns into ×. The picker stays open for rapid taps and closes after 4 s without a tap, on ×, or on a tap outside.
+- **Tap an emoji** → one 24 dp emoji rises 260 dp from just above the button in 1.4 s. It pops in (0.5 → 1, 120 ms), sways a little, drifts 8–26 dp left, and fades out over the second half. Peak opacity is 85 %, so the photo shows through. Fire a selection haptic on every tap.
+- **Other people's reactions** use the same float at 20 dp and 75 % of the opacity, coming from your live feed.
+- **At most 14 floats** are on screen at once; the oldest goes first. Fast tapping becomes a soft stream in a narrow column, never a shower.
+
+| Piece | Behaviour | Dart (`reaction_float.dart`) |
+|---|---|---|
+| Float | Path, scale, opacity and tilt as above; random path per float | `ReactionLayer`, `ReactionLayerController.spawn(Reaction.fire)` |
+| Someone else's reaction | Same float, 20 dp, 0.75 × opacity | `ReactionLayerController.spawnAmbient(r)` |
+| Picker | Opacity 0 → 1 and scale 0.88 → 1 from its right edge, 180 ms ease-out cubic (close: 140 ms ease-in quad). White wash on the page 0 → 62 % | `ReactionMotion.pickerIn`, `pickerOut`, `pickerScaleFrom`, `washOpacity` |
+| Button press | Scale 0.9, then spring back (friction 4, tension 260) | `ReactionMotion.pressScale`, `buttonSpring` |
+| Emoji pop in the picker | Scale 1.25, then spring back (friction 5, tension 220) | `ReactionMotion.cellPop`, `cellSpring` |
+
+**Native layer (recommended).** One ticker drives every float, so it stays cheap with 14 on screen. Put it in a `Stack` above the page; it ignores touches.
+
+```dart
+final reactions = ReactionLayerController();
+
+Stack(children: [
+  page,
+  ReactionLayer(
+    controller: reactions,
+    origin: const Offset(362, 376),            // the reaction button's top-centre, in this Stack
+    imageFor: (r) => AssetImage('assets/emoji/${r.file}.png'), // optional: same art on every phone
+  ),
+]);
+
+// picker emoji tapped:
+reactions.spawn(Reaction.heartEyes);
+// a reaction arrived from the live feed:
+reactions.spawnAmbient(Reaction.fire);
+```
+
+Without `imageFor`, the layer draws the system emoji font. The Noto images the app uses are in `tools/emoji/` (96 px; the app has 144 px copies in `assets/images/emoji/`).
+
+**Lottie files.** `lottie/reactions/ff_reaction_<emoji>.json` is the float for that emoji: one file per emoji, played once per tap. Each file has three fixed paths as markers `a`, `b` and `c` (1.4 s each); pick one at random per tap so a run of taps doesn't stack up identically. The canvas is 96 × 300 dp. Place it so canvas point **(64, 292)** sits on the reaction button's top-centre. Add one widget per tap; they overlap freely.
+
+```dart
+Positioned(
+  left: buttonCentreX - 64, top: buttonTop - 292, width: 96, height: 300,
+  child: ReactionLottieFloat(reaction: Reaction.clap, onDone: () => removeThisFloat()),
+)
+```
+
+The emoji art is embedded in each file (asset `emoji_<name>`). Swap it with `Lottie.asset(..., imageProviderFactory: ...)` if needed. Previews: `previews/reactions__app_demo.mp4` (the app: picker, rapid taps, other people's reactions), `previews/reactions_contact_sheet.jpg` (all 15 Lottie paths) and `previews/reactions_lottie_on_pdp.mp4` (the Lottie files playing on the product page). Flutter's render of these files matches lottie-web within 0.15/255 alpha.
+
 ## Accuracy: what is exact, and what isn't
 
 **Exact (≤ 1e-6 against the app's maths, checked by a Dart test):** every duration, delay, keyframe, curve and spring in `vingo_motion.dart` and `motion-spec.json`.
@@ -287,7 +347,7 @@ python3 scene_eob.py line ../lottie/screens/ff_eob_next_in_line.json && python3 
 ```
 
 ```bash
-python3 elements.py && python3 spec.py
+python3 elements.py && python3 reactions.py && python3 spec.py
 ```
 
 - `rn.py` holds React Native's easing and spring maths. `lottie.py` is the writer. `draw.py`, `icons.py` and `elements.py` hold the shapes.
@@ -314,3 +374,5 @@ Element files run on their screen's clock, except the card- and sheet-local ones
 ---
 
 The Vingo name and wordmark belong to Vingo, and the Hot Wheels branding in the demo photos belongs to its owner. Check with the design team before reusing either outside this flow.
+
+The reaction emoji images are from Noto Color Emoji by Google, licensed under Apache 2.0. Keep that notice if you ship them.

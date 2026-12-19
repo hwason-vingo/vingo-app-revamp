@@ -10,7 +10,7 @@ export const SCREEN_IDS = [
   // Pushed screens
   'categories', 'search-results', 'product', 'won-tracking', 'new-listing', 'explore-v1',
   // Events
-  'freebie-collectible',
+  'freebie-collectible', 'pdp-reactions',
   'bid-result-pop-won', 'bid-result-pop-line', 'bid-result-pop-lost',
   'bid-result-flip-won', 'bid-result-flip-line', 'bid-result-flip-lost',
   'bid-result-ribbon-won', 'bid-result-ribbon-line', 'bid-result-ribbon-lost',

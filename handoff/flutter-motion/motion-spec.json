@@ -2076,6 +2076,153 @@
    "flutter": "dart/vingo_motion.dart · MicroMotion.slideThreshold, slideFinish, slideFinishCurve, slideLabelOpacity, RnSpring.slideSnapBack / defaultSpring"
   }
  ],
+ "reactions": [
+  {
+   "id": "reaction.float",
+   "name": "Reaction float (one per tap)",
+   "trigger": "tap an emoji in the picker",
+   "start_ms": 0,
+   "duration_ms": 1400,
+   "properties": [
+    {
+     "property": "translateY",
+     "formula": "−260 · (0.6t + 0.4 · (1 − (1 − t)²))",
+     "unit": "dp",
+     "note": "t = elapsed / 1400, linear clock"
+    },
+    {
+     "property": "translateX",
+     "formula": "drift · t^1.2 + wobble · (sin(2π · 1.1t + phase) − sin(phase)) + jitter",
+     "unit": "dp",
+     "random": "drift −26…−8, wobble 4…7, phase 0…2π, jitter ±6 (per float)"
+    },
+    {
+     "property": "scale",
+     "formula": "0–120 ms: 0.5 → 1 easeOutBack(1.4); hold; last 40 %: 1 → 0.85 easeInOutQuad"
+    },
+    {
+     "property": "opacity",
+     "formula": "0–100 ms: 0 → 0.85 easeOutQuad; hold to 45 %; then → 0 easeInQuad"
+    },
+    {
+     "property": "rotate",
+     "formula": "r0 + 6 · sin(2π · 0.9t + phase2)",
+     "unit": "deg",
+     "random": "r0 −10…10, phase2 0…2π"
+    }
+   ],
+   "lottie": "lottie/reactions/ff_reaction_<emoji>.json (markers a, b, c: three fixed paths)",
+   "source": "src/screens/events/reactions/motion.ts, ReactionLayer.tsx",
+   "note": "24 dp emoji. Starts with its bottom-centre 6 dp above the reaction button's top-centre. Max 14 alive; the oldest goes first. Selection haptic per tap.",
+   "flutter": "dart/reaction_float.dart · ReactionLayer + ReactionLayerController.spawn (or ReactionLottieFloat)"
+  },
+  {
+   "id": "reaction.ambient",
+   "name": "Other people's reactions",
+   "trigger": "live feed (demo: one every 350–1200 ms, 55 % 🔥)",
+   "start_ms": 0,
+   "duration_ms": 1400,
+   "properties": [
+    {
+     "property": "all",
+     "value": "same as reaction.float, at 20 dp and 0.75 × the opacity"
+    }
+   ],
+   "lottie": "same files, scaled 20/24 about the spawn point, opacity 0.75",
+   "source": "src/screens/events/reactions/ReactionLayer.tsx",
+   "flutter": "dart/reaction_float.dart · ReactionLayerController.spawnAmbient"
+  },
+  {
+   "id": "reaction.picker",
+   "name": "Emoji picker opens / closes",
+   "trigger": "tap the reaction button",
+   "start_ms": 0,
+   "duration_ms": 180,
+   "properties": [
+    {
+     "property": "opacity",
+     "from": 0,
+     "to": 1,
+     "curve": "easeOutCubic",
+     "close": "140 ms easeInQuad"
+    },
+    {
+     "property": "scale",
+     "from": 0.88,
+     "to": 1,
+     "origin": "right edge of the pill"
+    },
+    {
+     "property": "page wash (white)",
+     "from": 0,
+     "to": 0.62
+    },
+    {
+     "property": "button glyph",
+     "value": "🔥 cross-fades to ×"
+    }
+   ],
+   "source": "src/screens/events/reactions/PdpReactionsScreen.tsx",
+   "note": "Stays open while you tap; closes after 4 s without a tap, on ×, or on a tap outside.",
+   "flutter": "dart/reaction_float.dart · ReactionMotion.pickerIn / pickerOut / pickerScaleFrom / washOpacity"
+  },
+  {
+   "id": "reaction.button.press",
+   "name": "Reaction button press",
+   "trigger": "tap",
+   "start_ms": 0,
+   "duration_ms": null,
+   "properties": [
+    {
+     "property": "scale",
+     "from": 0.9,
+     "to": 1,
+     "curve": {
+      "type": "spring",
+      "name": "buttonSpring",
+      "rn": "{ friction: 4, tension: 260 }",
+      "mass": 1,
+      "stiffness": 1026.6,
+      "damping": 13,
+      "dampingRatio": 0.2029,
+      "settles_ms": 800,
+      "rest_threshold": 0.001,
+      "flutter": "SpringDescription(mass: 1, stiffness: 1026.6, damping: 13)"
+     }
+    }
+   ],
+   "source": "src/screens/events/reactions/PdpReactionsScreen.tsx",
+   "flutter": "dart/reaction_float.dart · ReactionMotion.pressScale, buttonSpring"
+  },
+  {
+   "id": "reaction.cell.pop",
+   "name": "Picker emoji pop",
+   "trigger": "tap",
+   "start_ms": 0,
+   "duration_ms": null,
+   "properties": [
+    {
+     "property": "scale",
+     "from": 1.25,
+     "to": 1,
+     "curve": {
+      "type": "spring",
+      "name": "cellSpring",
+      "rn": "{ friction: 5, tension: 220 }",
+      "mass": 1,
+      "stiffness": 881.8,
+      "damping": 16,
+      "dampingRatio": 0.2694,
+      "settles_ms": 883,
+      "rest_threshold": 0.001,
+      "flutter": "SpringDescription(mass: 1, stiffness: 881.8, damping: 16)"
+     }
+    }
+   ],
+   "source": "src/screens/events/reactions/PdpReactionsScreen.tsx",
+   "flutter": "dart/reaction_float.dart · ReactionMotion.cellPop, cellSpring"
+  }
+ ],
  "spec_only": [
   {
    "id": "spec.live_rows",
