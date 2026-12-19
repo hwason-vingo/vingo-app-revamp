@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
@@ -9,22 +11,9 @@ import 'bid_tokens.dart';
 /// by Vingo" down to "Similar items"). Each child is one row of the 16-gap content column.
 List<Widget> pdpInfoSections(BuildContext context, BidProduct product) => [
   const BidDivider(),
-  Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text('Guaranteed by Vingo', style: BidText.heading),
-      const SizedBox(height: 4),
-      Text('Every item is verified by our team before it reaches you.', style: BidText.bodySmall),
-    ],
-  ),
-  const _TrustStory(),
-  _InfoRow(
-    icon: BidAssets.i3dEye,
-    title: 'See our verification process',
-    body: 'Every collectible, authenticated',
-    chevron: true,
-    onTap: () {},
-  ),
+  const Column(children: [_Guaranteed(), SizedBox(height: 8), _VerificationRail()]),
+  const BidDivider(),
+  const _FunctionalVideo(),
   const BidDivider(),
   Text('Product details', style: BidText.heading),
   const _ProductDetails(),
@@ -82,33 +71,248 @@ List<Widget> pdpInfoSections(BuildContext context, BidProduct product) => [
   const _SimilarItems(),
 ];
 
-/// Four steps: Order confirmed → Vingo picks up from seller → Our team re-verifies it → Vingo ships to you.
-class _TrustStory extends StatelessWidget {
-  const _TrustStory();
+/// PDP/Guaranteed by Vingo (2080:2516): 362 card, radius 20, 1px border/default, padding 20, gap 24.
+/// The Figma background is a "Color wash" shader (cream #FFF4BF · #FAFBFC · mint #B5F0F0 at 45 %);
+/// Flutter has no WebGPU shader runtime, so it is rendered as the same three colours in a static
+/// gradient. Path: 4 steps joined by a 1.5 dashed connector; the current step (re-verify) is a
+/// 60 success-surface circle with Elevation/2 and an ink label.
+class _Guaranteed extends StatelessWidget {
+  const _Guaranteed();
 
   @override
   Widget build(BuildContext context) {
     const steps = [
-      (BidAssets.i3dCheck, 'Order confirmed'),
-      (BidAssets.i3dTruck, 'Vingo picks up from seller'),
-      (BidAssets.i3dShield, 'Our team re-verifies it'),
-      (BidAssets.i3dPin, 'Vingo ships to you'),
+      (BidAssets.phReceipt, 'Order confirmed'),
+      (BidAssets.phTruck, 'Seller ships to Vingo'),
+      (BidAssets.phShieldCheck, 'Our team re-verifies it'),
+      (BidAssets.phPackage, 'Vingo ships to you'),
     ];
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (i, s) in steps.indexed) ...[
-          if (i > 0) const SizedBox(width: 6),
-          Expanded(
+    const current = 2;
+    return Container(
+      height: 230,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: BidC.cardBorder),
+        color: VC.white,
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Opacity(
+              opacity: 0.45,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFFFF4BF), Color(0xFFFAFBFC), Color(0xFFB5F0F0)],
+                    stops: [0, 0.5, 1],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon3d(s.$1),
-                const SizedBox(height: 6),
-                Text(s.$2, style: BidText.caption, textAlign: TextAlign.center),
+                Padding(
+                  padding: const EdgeInsets.only(right: 88),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Guaranteed by Vingo',
+                        style: VFont.pjs(20, FontWeight.w600, BidC.cardInk, height: 1.1, ls: -0.4),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Every item is verified by our team before it reaches you.',
+                        style: VFont.geist(13, FontWeight.w400, BidC.cardMuted, height: 1.4),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  height: 100,
+                  child: Stack(
+                    children: [
+                      const Positioned(
+                        left: 35.13,
+                        right: 35.13,
+                        top: 29.25,
+                        height: 1.5,
+                        child: VSvg(BidAssets.qcConnector, width: 222.75, height: 1.5),
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          for (final (i, s) in steps.indexed) ...[
+                            if (i > 0) const SizedBox(width: 4),
+                            Expanded(
+                              child: _QcStep(icon: s.$1, label: s.$2, current: i == current),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _QcStep extends StatelessWidget {
+  const _QcStep({required this.icon, required this.label, required this.current});
+  final String icon, label;
+  final bool current;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = current ? 60.0 : 52.0;
+    return Column(
+      mainAxisAlignment: current ? MainAxisAlignment.start : MainAxisAlignment.end,
+      children: [
+        Container(
+          width: d,
+          height: d,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: current ? BidC.successSurface : VC.white,
+            border: Border.all(color: BidC.cardBorder, width: current ? 2 : 1),
+            boxShadow: current
+                ? const [
+                    BoxShadow(color: Color(0x14171B24), offset: Offset(0, 8), blurRadius: 20),
+                    BoxShadow(color: Color(0x0A171B24), offset: Offset(0, 2), blurRadius: 4),
+                  ]
+                : null,
+          ),
+          child: VSvg(icon, size: current ? 24 : 20),
+        ),
+        SizedBox(height: current ? 12 : 16),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: VFont.geist(12, FontWeight.w500, current ? BidC.cardInk : BidC.cardMuted, height: 1.2),
+        ),
+      ],
+    );
+  }
+}
+
+/// PDP/Verification rail (2080:2541): 64 high, #ECE4FB, radius 10, padding 8 (right 4), gap 8.
+class _VerificationRail extends StatelessWidget {
+  const _VerificationRail();
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      onTap: () {},
+      child: Container(
+        height: 64,
+        padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
+        decoration: BoxDecoration(color: BidC.verifyBg, borderRadius: BorderRadius.circular(10)),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(BidAssets.verifyThumb, width: 48, height: 48, fit: BoxFit.cover),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'See our Verification Process',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: VFont.geist(14, FontWeight.w500, BidC.verifyTitle, height: 1.3),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Every Collectible, Authenticated',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: VFont.geist(13, FontWeight.w400, BidC.cardMuted, height: 1.3),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const VSvg(BidAssets.phCaretRight, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// PDP/Functional video (2153:3408): heading → 12 → 362 × 272 poster, radius 12, cover; centred
+/// 56 play and top-right 36 fullscreen buttons (black 40 % + 6 blur, white icons). No video
+/// player is bundled, so the poster is static.
+class _FunctionalVideo extends StatelessWidget {
+  const _FunctionalVideo();
+
+  static Widget _control(double d, String icon, double s) => ClipRRect(
+    borderRadius: BorderRadius.circular(d / 2),
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+      child: Container(
+        width: d,
+        height: d,
+        color: BidC.videoControl,
+        alignment: Alignment.center,
+        child: VSvg(icon, size: s),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Functional video', style: BidText.heading),
+        const SizedBox(height: 12),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+            height: 272,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                LayoutBuilder(
+                  // Figma crop: 116.28 % × 213.62 % of the frame, offset −8.14 % / −50.4 %.
+                  builder: (context, c) => Stack(
+                    children: [
+                      Positioned(
+                        left: -0.0814 * c.maxWidth,
+                        top: -0.504 * c.maxHeight,
+                        width: 1.1628 * c.maxWidth,
+                        height: 2.1362 * c.maxHeight,
+                        child: Image.asset(BidAssets.functionalVideo, fit: BoxFit.fill),
+                      ),
+                    ],
+                  ),
+                ),
+                Center(child: _control(56, BidAssets.phPlay, 24)),
+                Positioned(top: 12, right: 12, child: _control(36, BidAssets.phCornersOut, 18)),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -267,38 +471,82 @@ class _ProductDetailsState extends State<_ProductDetails> {
   }
 }
 
+/// Meet the seller card (2023:41142): white, radius 16, Elevation/1, padding 16, gap 12; 100 avatar
+/// (blue/surface, initials PJS 24 blue/on-surface); name PJS 24 → rating (star 20 + Geist 16) →
+/// CalendarBlank 20 + "On Vingo, since Jun 2026" (Geist 14 text/secondary).
 class _Seller extends StatelessWidget {
   const _Seller();
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(color: VC.ink, shape: BoxShape.circle),
-          alignment: Alignment.center,
-          child: Text('vingo', style: VFont.manrope(12, FontWeight.w700, VC.white)),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text('Vingo Team', style: BidText.bodyMediumStrong),
-                  const SizedBox(width: 4),
-                  const VSvg(BidAssets.verified, size: 14),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text('★ 5.0 (9 reviews) · On Vingo since Jul 2026', style: BidText.caption, maxLines: 1),
-            ],
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: VC.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(color: Color(0x0F171B24), offset: Offset(0, 2), blurRadius: 4),
+          BoxShadow(color: Color(0x0A171B24), offset: Offset(0, 1), blurRadius: 1),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 100,
+            height: 100,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(color: VC.blue100, shape: BoxShape.circle),
+            child: Text('AM', style: VFont.pjs(24, FontWeight.w600, BidC.sellerAvatarText, height: 28 / 24, ls: -0.48)),
           ),
-        ),
-      ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Aarav Mehta',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: VFont.pjs(24, FontWeight.w400, BidC.cardInk, height: 32 / 24, ls: -0.48),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const VSvg(BidAssets.phStar, size: 20),
+                    const SizedBox(width: 4),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: '4.8 ', style: VFont.geist(16, FontWeight.w500, BidC.cardInk, height: 1.5)),
+                          TextSpan(
+                            text: '(34 reviews)',
+                            style: VFont.geist(16, FontWeight.w400, BidC.cardInk, height: 1.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const VSvg(BidAssets.phCalendar, size: 20),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'On Vingo, since Jun 2026',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: VFont.geist(14, FontWeight.w400, BidC.cardMuted, height: 18 / 14),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -327,9 +575,7 @@ class _ChatWithSeller extends StatelessWidget {
               child: const Opacity(
                 opacity: 0.8,
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(colors: [Color(0x99FFFFFF), Color(0x00FFFFFF)]),
-                  ),
+                  decoration: BoxDecoration(gradient: RadialGradient(colors: [Color(0x99FFFFFF), Color(0x00FFFFFF)])),
                 ),
               ),
             ),

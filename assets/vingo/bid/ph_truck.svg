@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20.0002" height="20" viewBox="0 0 20.0002 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Truck">
+<g id="Vector">
+</g>
+<path id="Vector_2" d="M14.375 6.25H17.7016C17.8261 6.24994 17.9478 6.28709 18.0511 6.35669C18.1544 6.42629 18.2345 6.52517 18.2812 6.64063L19.375 9.375" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#3F4552"/>
+<path id="Vector_3" d="M1.875 11.25H14.375" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#3F4552"/>
+<path id="Vector_4" d="M16.875 15C16.875 16.0355 16.0355 16.875 15 16.875C13.9645 16.875 13.125 16.0355 13.125 15C13.125 13.9645 13.9645 13.125 15 13.125C16.0355 13.125 16.875 13.9645 16.875 15Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#3F4552"/>
+<path id="Vector_5" d="M8.125 15C8.125 16.0355 7.28553 16.875 6.25 16.875C5.21447 16.875 4.375 16.0355 4.375 15C4.375 13.9645 5.21447 13.125 6.25 13.125C7.28553 13.125 8.125 13.9645 8.125 15Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#3F4552"/>
+<path id="Vector_6" d="M13.125 15H8.125" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#3F4552"/>
+<path id="Vector_7" d="M14.375 9.375H19.375V14.375C19.375 14.5408 19.3092 14.6997 19.1919 14.8169C19.0747 14.9342 18.9158 15 18.75 15H16.875" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#3F4552"/>
+<path id="Vector_8" d="M4.375 15H2.5C2.33424 15 2.17527 14.9342 2.05806 14.8169C1.94085 14.6997 1.875 14.5408 1.875 14.375V5.625C1.875 5.45924 1.94085 5.30027 2.05806 5.18306C2.17527 5.06585 2.33424 5 2.5 5H14.375V13.232" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#3F4552"/>
+</g>
+</svg>

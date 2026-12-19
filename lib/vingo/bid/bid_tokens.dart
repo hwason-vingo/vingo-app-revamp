@@ -26,6 +26,16 @@ abstract final class BidC {
   /// Reactions scrim: white at 62 % (#FFFFFF9E); full-screen burst: white at 72 %.
   static const reactScrim = 0.62;
   static const burstScrim = 0.72;
+
+  /// PDP trust cards (Guaranteed by Vingo, Verification rail, Meet the seller) — 2080:2516 / 2080:2541.
+  static const cardInk = Color(0xFF171B24); // text/primary
+  static const cardMuted = Color(0xFF5A616F); // text/secondary
+  static const cardBorder = Color(0xFFE9ECF0); // border/default
+  static const successSurface = Color(0xFFECFDF3); // feedback/success-surface
+  static const verifyBg = Color(0xFFECE4FB); // verify-rail/bg
+  static const verifyTitle = Color(0xFF693CB6); // verify-rail/title
+  static const sellerAvatarText = Color(0xFF0A6BB5); // brand/blue/on-surface
+  static const videoControl = Color(0x66000000); // functional-video/control-bg
 }
 
 /// Figma text styles used by the PDP (names follow the handoff).
@@ -68,6 +78,18 @@ abstract final class BidAssets {
   static const arrowRight = 'assets/vingo/common/ic_arrow_right.svg';
 
   // "Icon 3D/*" (cut from the Figma sprite sheets)
+  static const phReceipt = '$_b/ph_receipt.svg';
+  static const phTruck = '$_b/ph_truck.svg';
+  static const phShieldCheck = '$_b/ph_shield_check.svg';
+  static const phPackage = '$_b/ph_package.svg';
+  static const phCaretRight = '$_b/ph_caret_right.svg';
+  static const phPlay = '$_b/ph_play_fill.svg';
+  static const phCornersOut = '$_b/ph_corners_out.svg';
+  static const phStar = '$_b/ph_star_fill.svg';
+  static const phCalendar = '$_b/ph_calendar_blank.svg';
+  static const qcConnector = '$_b/qc_connector.svg';
+  static const verifyThumb = '$_b/verify_thumb.png';
+  static const functionalVideo = '$_b/functional_video.png';
   static const i3dCheck = '$_b/i3d_check.png';
   static const i3dTruck = '$_b/i3d_truck.png';
   static const i3dShield = '$_b/i3d_shield.png';
