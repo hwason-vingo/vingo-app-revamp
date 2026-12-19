@@ -396,8 +396,8 @@ class _CatchUpBarState extends State<CatchUpBar> with TickerProviderStateMixin {
       animation: Listenable.merge([_enter, _drop]),
       builder: (_, child) {
         final e = _enter.value;
-        // Drop by the nav pill (54) + this bar's 8 px gap so it docks where the nav was.
-        final drop = (54 + 8) * Curves.easeInOutCubic.transform(_drop.value);
+        // Drop by the nav pill + this bar's 8 px gap so it docks where the nav was.
+        final drop = (BottomNav.pillHeight + 8) * Curves.easeInOutCubic.transform(_drop.value);
         return Opacity(
           opacity: e.clamp(0.0, 1.0),
           child: Transform.translate(offset: Offset(0, 24 * (1 - e) + drop), child: child),
