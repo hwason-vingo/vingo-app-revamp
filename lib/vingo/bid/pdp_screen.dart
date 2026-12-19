@@ -72,8 +72,7 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
   final _reactKey = GlobalKey();
 
   Rect? _pickerAnchor; // picker open when set
-  ({String emoji, Rect anchor, int id})? _burst;
-  int _burstId = 0;
+  final _reactions = ReactionLayerController();
   int _celebrate = 0;
   bool _liked = false;
   Timer? _sim;
@@ -110,6 +109,7 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) setState(() {}); });
     if (widget.endsIn != null) _auction.endsAt = DateTime.now().add(widget.endsIn!);
     _scheduleSim();
     _scheduleEnd();
@@ -303,7 +303,7 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
   void _pick(String emoji) {
     final r = _reactRect();
     if (r == null) return;
-    setState(() => _burst = (emoji: emoji, anchor: r, id: ++_burstId));
+    _reactions.spawn(emoji);
   }
 
   @override
@@ -439,15 +439,9 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
                 onClose: () => setState(() => _pickerAnchor = null),
               ),
             ),
-          if (_burst != null)
+          if (_reactRect() case final r?)
             Positioned.fill(
-              child: ReactionBurst(
-                key: ValueKey(_burst!.id),
-                emoji: _burst!.emoji,
-                anchor: _burst!.anchor,
-                origin: _burst!.anchor.center,
-                onDone: () => setState(() => _burst = null),
-              ),
+              child: ReactionLayer(controller: _reactions, origin: r.topCenter, ambient: !soon),
             ),
 
           // ── 13b bid live / won · pay now ──

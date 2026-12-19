@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -83,15 +85,28 @@ class ReactionPicker extends StatefulWidget {
 class ReactionPickerState extends State<ReactionPicker> with SingleTickerProviderStateMixin {
   late final AnimationController _t = AnimationController.unbounded(vsync: this, value: 0);
   bool _closing = false;
+  Timer? _idle;
+
+  void _arm() {
+    _idle?.cancel();
+    _idle = Timer(ReactionMotion.pickerIdle, close);
+  }
+
+  void _tapped(String e) {
+    widget.onPick(e);
+    _arm();
+  }
 
   @override
   void initState() {
     super.initState();
+    _arm();
     _t.animateWith(SpringSimulation(const SpringDescription(mass: 1, stiffness: 320, damping: 24), 0, 1, 0));
   }
 
   @override
   void dispose() {
+    _idle?.cancel();
     _t.dispose();
     super.dispose();
   }
@@ -143,7 +158,7 @@ class ReactionPickerState extends State<ReactionPicker> with SingleTickerProvide
                       children: [
                         for (final (i, e) in kReactionEmojis.indexed) ...[
                           if (i > 0) const SizedBox(width: 2),
-                          _PickerEmoji(emoji: e, index: i, onTap: () => close(e)),
+                          _PickerEmoji(emoji: e, index: i, onTap: () => _tapped(e)),
                         ],
                       ],
                     ),
@@ -213,156 +228,170 @@ class _PickerEmojiState extends State<_PickerEmoji> with SingleTickerProviderSta
   }
 }
 
-/// Full-screen reaction burst (Figma 06, 1553:31251): white 72 % scrim, one 150 pt emoji popping
-/// in the middle and 26 smaller ones flying out of the reaction button to the Figma positions,
-/// then drifting up and fading. Plays once (~2.2 s) and calls [onDone].
-class ReactionBurst extends StatefulWidget {
-  const ReactionBurst({
-    super.key,
-    required this.emoji,
-    required this.origin,
-    required this.anchor,
-    required this.onDone,
-  });
-  final String emoji;
-  final Offset origin;
-  final Rect anchor;
-  final VoidCallback onDone;
+/// Freebie Friday reactions: the subtle float (motion handoff `reaction_float.dart`).
+/// Each tap sends one small (24), 85 %-opaque emoji 260 up from the button in 1.4 s, with a little sway
+/// and tilt, then it fades. Other people's reactions drift up the same way at 20 / 75 %. Nothing covers the page.
+abstract final class ReactionMotion {
+  static const duration = Duration(milliseconds: 1400);
+  static const double durationMs = 1400, rise = 260, size = 24, ambientSize = 20, ambientOpacity = 0.75;
+  static const double peak = 0.85, spawnAbove = 6, jitterX = 6;
+  static const int maxAlive = 14;
+  static const ambientEveryMs = (350, 1200);
+  static const pickerIdle = Duration(milliseconds: 4000);
+  static const _tau = math.pi * 2;
 
-  @override
-  State<ReactionBurst> createState() => _ReactionBurstState();
+  static double _easeOutBack(double x, [double s = 1.4]) => 1 + (s + 1) * math.pow(x - 1, 3) + s * math.pow(x - 1, 2);
+  static double _easeInOut(double x) => x < 0.5 ? 2 * x * x : 1 - math.pow(-2 * x + 2, 2) / 2;
+
+  static double x(double t, FloatPath p) =>
+      p.drift * math.pow(t, 1.2) + p.wobble * (math.sin(_tau * 1.1 * t + p.phase) - math.sin(p.phase));
+  static double y(double t) => -rise * (0.6 * t + 0.4 * (1 - (1 - t) * (1 - t)));
+
+  static double scale(double t) {
+    final ms = t * durationMs;
+    if (ms < 120) return 0.5 + 0.5 * _easeOutBack(ms / 120);
+    if (t < 0.6) return 1;
+    return 1 - 0.15 * _easeInOut((t - 0.6) / 0.4);
+  }
+
+  static double opacity(double t, [double top = peak]) {
+    final ms = t * durationMs;
+    if (ms < 100) {
+      final k = ms / 100;
+      return top * (1 - (1 - k) * (1 - k));
+    }
+    if (t < 0.45) return top;
+    final k = ((t - 0.45) / 0.55).clamp(0.0, 1.0);
+    return top * (1 - k * k);
+  }
+
+  static double rotationDeg(double t, FloatPath p) => p.r0 + 6 * math.sin(_tau * 0.9 * t + p.phase2);
 }
 
-class _ReactionBurstState extends State<ReactionBurst> with SingleTickerProviderStateMixin {
-  late final AnimationController _t = AnimationController(vsync: this, duration: const Duration(milliseconds: 2300));
+class FloatPath {
+  const FloatPath({required this.drift, required this.wobble, required this.phase, required this.r0, required this.phase2, this.jitter = 0});
+  final double drift, wobble, phase, r0, phase2, jitter;
 
-  // Figma 06: (left, top, box w, box h, rotation°, font size, opacity) of each 🔥 in a 402 × 874 frame.
-  static const _p = [
-    (262.31, 455.03, 64.146, 74.814, -1.71, 61.101, .52),
-    (341.38, 252.58, 27.224, 30.894, 4.56, 24.276, .62),
-    (302.48, 680.09, 33.067, 36.918, -12.01, 26.416, .83),
-    (7.03, 297.36, 39.698, 45.123, -5.26, 35.063, .99),
-    (22.17, 176.54, 26.312, 31.261, 0.58, 25.909, .51),
-    (-1.9, 693.34, 68.535, 78.461, 5.35, 61.015, .88),
-    (347.48, 350.52, 50.225, 57.357, -5.92, 44.369, .77),
-    (176.97, 347.17, 44.553, 49.536, 14.77, 34.773, .82),
-    (332.98, 59.24, 84.151, 90.024, 22.82, 60.067, .64),
-    (131.17, 696.01, 56.463, 64.149, -7.85, 48.683, .46),
-    (67.28, 114.56, 62.54, 71.241, -7.03, 54.535, .51),
-    (195.97, 233.09, 35.043, 38.711, -13.76, 27.24, .69),
-    (193.59, 685.47, 66.455, 73.478, -15.22, 51.674, .65),
-    (117.28, 265.58, 60.124, 65.705, -18.99, 44.862, .71),
-    (301.61, 530.5, 64.052, 72.455, -8.55, 54.199, .55),
-    (143.47, 401.26, 76.01, 82.475, 17.8, 57.007, .84),
-    (319.93, 154.82, 75.813, 80.716, 24.72, 53.42, .93),
-    (351.81, 348.93, 73.3, 80.906, -15.73, 56.612, .81),
-    (97.65, 585.35, 30.864, 33.866, -12.95, 24.349, .52),
-    (-10.37, 526.91, 53.966, 58.76, 19.93, 39.877, .66),
-    (369.17, 473.19, 46.757, 52.358, 10.54, 38.146, .96),
-    (-19.22, 562.73, 55.952, 62.173, -11.64, 45.367, .85),
-    (296.81, 726.82, 64.17, 71.772, 12.48, 51.898, .5),
-    (-28.09, 194.94, 60.681, 66.834, 16.09, 46.467, .49),
-    (278.68, 452.79, 47.295, 51.857, 17.56, 35.728, .76),
-    (106.82, 134.83, 51.826, 60.539, -1.8, 49.151, .49),
-  ];
+  static FloatPath random(math.Random r) => FloatPath(
+        drift: -26 + r.nextDouble() * 18,
+        wobble: 4 + r.nextDouble() * 3,
+        phase: r.nextDouble() * math.pi * 2,
+        r0: -10 + r.nextDouble() * 20,
+        phase2: r.nextDouble() * math.pi * 2,
+        jitter: (r.nextDouble() * 2 - 1) * ReactionMotion.jitterX,
+      );
+}
+
+class ReactionLayerController {
+  _ReactionLayerState? _state;
+
+  /// Your own tap: 24, full peak, selection haptic.
+  void spawn(String emoji) {
+    HapticFeedback.selectionClick();
+    _state?._add(emoji, mine: true);
+  }
+
+  /// Someone else's reaction: 20, 75 % of the peak.
+  void spawnAmbient(String emoji) => _state?._add(emoji, mine: false);
+}
+
+/// Full-screen, touch-through layer. [origin] is the reaction button's top-centre in this layer.
+class ReactionLayer extends StatefulWidget {
+  const ReactionLayer({super.key, required this.controller, required this.origin, this.ambient = false});
+  final ReactionLayerController controller;
+  final Offset origin;
+  final bool ambient;
+
+  @override
+  State<ReactionLayer> createState() => _ReactionLayerState();
+}
+
+class _Float {
+  _Float(this.emoji, this.path, this.size, this.peak, this.born);
+  final String emoji;
+  final FloatPath path;
+  final double size, peak;
+  final Duration born;
+}
+
+class _ReactionLayerState extends State<ReactionLayer> with SingleTickerProviderStateMixin {
+  final _rng = math.Random();
+  final _floats = <_Float>[];
+  Duration _now = Duration.zero;
+  Duration _nextAmbient = const Duration(milliseconds: 600);
+  late final Ticker _ticker = createTicker((now) {
+    _now = now;
+    _floats.removeWhere((f) => now - f.born >= ReactionMotion.duration);
+    if (widget.ambient && now >= _nextAmbient) {
+      _add(_rng.nextDouble() < 0.55 ? '🔥' : kReactionEmojis[1 + _rng.nextInt(kReactionEmojis.length - 1)], mine: false);
+      final (lo, hi) = ReactionMotion.ambientEveryMs;
+      _nextAmbient = now + Duration(milliseconds: lo + _rng.nextInt(hi - lo));
+    }
+    if (_floats.isEmpty && !widget.ambient) _ticker.stop();
+    setState(() {});
+  });
 
   @override
   void initState() {
     super.initState();
-    HapticFeedback.heavyImpact();
-    Future.delayed(const Duration(milliseconds: 160), () {
-      if (mounted) HapticFeedback.lightImpact();
-    });
-    _t.forward().whenComplete(() {
-      if (mounted) widget.onDone();
-    });
+    widget.controller._state = this;
+    if (widget.ambient) _ticker.start();
+  }
+
+  @override
+  void didUpdateWidget(ReactionLayer old) {
+    super.didUpdateWidget(old);
+    old.controller._state = null;
+    widget.controller._state = this;
+    if (widget.ambient && !_ticker.isActive) _ticker.start();
   }
 
   @override
   void dispose() {
-    _t.dispose();
+    widget.controller._state = null;
+    _ticker.dispose();
     super.dispose();
   }
 
-  static double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
-  static double _out(double x) => 1 - math.pow(1 - x, 3).toDouble();
+  void _add(String e, {required bool mine}) {
+    if (!_ticker.isActive) {
+      _ticker.start();
+      _now = Duration.zero;
+      _nextAmbient = const Duration(milliseconds: 600);
+      _floats.clear();
+    }
+    _floats.add(_Float(e, FloatPath.random(_rng), mine ? ReactionMotion.size : ReactionMotion.ambientSize,
+        mine ? ReactionMotion.peak : ReactionMotion.peak * ReactionMotion.ambientOpacity, _now));
+    if (_floats.length > ReactionMotion.maxAlive) _floats.removeAt(0);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    // Figma positions are in a 402 × 874 frame; scale x to the screen width, keep y.
-    final kx = size.width / 402;
-    final ky = size.height / 874;
+    final o = widget.origin.translate(0, -ReactionMotion.spawnAbove);
     return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: _t,
-        builder: (context, _) {
-          final t = _t.value;
-          final scrim = BidC.burstScrim * _seg(t, 0, 0.07) * (1 - _seg(t, 0.78, 1));
-          final fadeAll = 1 - _seg(t, 0.62, 0.95);
-          final children = <Widget>[
-            Positioned.fill(
-              child: ColoredBox(color: VC.white.withValues(alpha: scrim)),
+      child: Stack(clipBehavior: Clip.none, children: [for (final f in _floats) _float(f, o)]),
+    );
+  }
+
+  Widget _float(_Float f, Offset o) {
+    final t = ((_now - f.born).inMicroseconds / 1000 / ReactionMotion.durationMs).clamp(0.0, 1.0);
+    final s = f.size;
+    return Positioned(
+      left: o.dx - s / 2 + f.path.jitter + ReactionMotion.x(t, f.path),
+      top: o.dy - s + ReactionMotion.y(t),
+      width: s,
+      height: s,
+      child: Opacity(
+        opacity: ReactionMotion.opacity(t, f.peak),
+        child: Transform.rotate(
+          angle: ReactionMotion.rotationDeg(t, f.path) * math.pi / 180,
+          child: Transform.scale(
+            scale: ReactionMotion.scale(t),
+            child: Center(
+              child: Text(f.emoji, textAlign: TextAlign.center, style: TextStyle(fontSize: s * 0.92, height: 1.0)),
             ),
-            Positioned.fromRect(
-              rect: widget.anchor,
-              child: ReactionButton(onTap: () {}),
-            ),
-          ];
-          for (final (i, p) in _p.indexed) {
-            final delay = (i * 7 % 11) * 0.012;
-            final fly = _out(_seg(t, delay, delay + 0.3));
-            final drift = _seg(t, delay + 0.3, 1);
-            final target = Offset((p.$1 + p.$3 / 2) * kx, (p.$2 + p.$4 / 2) * ky);
-            final pos =
-                Offset.lerp(widget.origin, target, fly)! +
-                Offset(
-                  math.sin((drift * 2 + i) * math.pi) * 6,
-                  -90 * Curves.easeIn.transform(drift) * (0.6 + (i % 5) * 0.12),
-                );
-            final s = p.$6;
-            children.add(
-              Positioned(
-                left: pos.dx - s * 0.6,
-                top: pos.dy - s * 0.6,
-                width: s * 1.2,
-                height: s * 1.2,
-                child: Opacity(
-                  opacity: (p.$7 * math.min(1.0, fly * 2) * fadeAll).clamp(0.0, 1.0),
-                  child: Transform.rotate(
-                    angle: p.$5 * math.pi / 180 * fly,
-                    child: Transform.scale(
-                      scale: 0.3 + 0.7 * fly,
-                      child: Center(child: Text(widget.emoji, style: _emoji(s))),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }
-          // The hero emoji: 150 pt at (126, 330), pops with an overshoot then rises and fades.
-          final pop = _seg(t, 0.03, 0.3);
-          final heroScale = pop < 0.6 ? _out(pop / 0.6) * 1.15 : 1.15 - 0.15 * _out((pop - 0.6) / 0.4);
-          final rise = Curves.easeIn.transform(_seg(t, 0.55, 1));
-          children.add(
-            Positioned(
-              left: (126 + 75) * kx - 100,
-              top: (330 + 90) * ky - 100 - 60 * rise,
-              width: 200,
-              height: 200,
-              child: Opacity(
-                opacity: math.min(1.0, pop * 3) * fadeAll,
-                child: Transform.scale(
-                  scale: heroScale,
-                  child: Center(
-                    child: Text(widget.emoji, style: _emoji(150), softWrap: false, overflow: TextOverflow.visible),
-                  ),
-                ),
-              ),
-            ),
-          );
-          return Stack(clipBehavior: Clip.none, children: children);
-        },
+          ),
+        ),
       ),
     );
   }
