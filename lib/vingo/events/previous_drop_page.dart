@@ -16,7 +16,7 @@ const _ev = 'assets/vingo/events';
 
 /// "Home H10 · Previous drop" (Figma 1461:29689): pushed from a Previous-drops tile.
 /// 420 px photo hero (top scrim, "Ended" chip), glass back / share buttons, the result
-/// (sold for, winner, price chart, top bidders, seller) and a sticky "Remind me" CTA.
+/// (sold for, winner, top bidders, seller) and a sticky "Remind me" CTA.
 class PreviousDropPage extends StatefulWidget {
   const PreviousDropPage({super.key, required this.drop});
   final PreviousDrop drop;
@@ -282,33 +282,6 @@ class _Content extends StatelessWidget {
           _gap,
           _Winner(drop: drop),
           _gap,
-          // Price chart
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('How the price moved', style: VFont.bodySmallStrong),
-              Text(drop.duration, style: VFont.caption),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 90,
-            width: double.infinity,
-            child: AnimatedBuilder(
-              animation: reveal,
-              builder: (_, _) => CustomPaint(painter: _PriceChart(Curves.easeInOutCubic.transform(reveal.value))),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('₹1 · 8:00 PM', style: VFont.caption),
-              Text('${inr(drop.price)} · ${drop.endTime}', style: VFont.manrope(12, FontWeight.w700, VC.ink)),
-            ],
-          ),
-          _gap,
           _divider,
           _gap,
           Text('Top bidders', style: VFont.bodySmallStrong),
@@ -506,44 +479,3 @@ class _RemindCta extends StatelessWidget {
 }
 
 /// Price line (Figma 1461:29725): 3 px yellow polyline in a 90 px box (line box 362 × 80 at y 6),
-/// 1 px border-default baseline at y 89, 12 px end dot (ink, 2 px white ring). [t] draws it in.
-class _PriceChart extends CustomPainter {
-  _PriceChart(this.t);
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final sx = size.width / 362;
-    canvas.drawRect(Rect.fromLTWH(0, 89, size.width, 1), Paint()..color = EvC.border);
-    final path = Path();
-    for (var i = 0; i < kPriceLine.length; i++) {
-      final (x, y) = kPriceLine[i];
-      i == 0 ? path.moveTo(x * sx, y + 6) : path.lineTo(x * sx, y + 6);
-    }
-    final metric = path.computeMetrics().first;
-    final len = metric.length * t;
-    if (len <= 0) return;
-    canvas.drawPath(
-      metric.extractPath(0, len),
-      Paint()
-        ..color = VC.yellow500
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-    final head = metric.getTangentForOffset(len)!.position;
-    canvas.drawCircle(head, 5, Paint()..color = VC.ink);
-    canvas.drawCircle(
-      head,
-      5,
-      Paint()
-        ..color = VC.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_PriceChart old) => old.t != t;
-}

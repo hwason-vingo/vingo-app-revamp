@@ -152,22 +152,37 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
   }
 
   // ── live auction ──
-  /// Live-auction demo: every 5 s the bidder right below you overtakes everyone, so you slip
-  /// #1 (green) → #2, #3 (yellow) → #4, #5 (red); then you bid back to #1 and it repeats.
-  static const _simEvery = Duration(seconds: 5);
+  /// Live-auction demo (about 10 s on the slide-to-bid page): every 2.5 s the bar flips once —
+  /// #1 green → #2 yellow → #4 red → you bid back to #1 green — then the drop ends while you lead:
+  /// the "You won · Pay now" sheet shows, and the "You bagged it" page follows on its own.
+  static const _simEvery = Duration(milliseconds: 2500);
+  int _demoStep = 0;
 
   void _scheduleSim() {
     _sim?.cancel();
     if (!widget.simulate || _auction.standing == BidStanding.none || _ended || _soon) return;
     _sim = Timer(_simEvery, () {
       if (!mounted) return;
-      if ((_auction.myRank ?? 1) >= 5) {
-        _placeBid(_auction.nextBid);
-        return;
+      switch (_demoStep++) {
+        case 0: // → #2, yellow
+          _auction.rivalOutbids();
+          HapticFeedback.mediumImpact();
+          _scheduleSim();
+        case 1: // → #4, red
+          _auction.rivalOutbids();
+          _auction.rivalOutbids();
+          HapticFeedback.mediumImpact();
+          _scheduleSim();
+        case 2: // bid back → #1, green
+          _placeBid(_auction.nextBid);
+        default: // drop ends while you lead → Pay now → You bagged it
+          _endDrop();
+          if (_pay) {
+            _sim = Timer(const Duration(milliseconds: 2800), () {
+              if (mounted && _pay) _paid();
+            });
+          }
       }
-      _auction.rivalOutbids();
-      HapticFeedback.mediumImpact();
-      _scheduleSim();
     });
   }
 
