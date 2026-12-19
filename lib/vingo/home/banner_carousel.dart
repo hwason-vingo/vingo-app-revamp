@@ -8,14 +8,14 @@ import '../widgets/primitives.dart';
 import 'home_data.dart';
 import 'home_style.dart';
 
-/// Home/Banner carousel (Figma 929:912): 330 × 220 cards (r24), 20 px inset, 12 px gap, snapping
-/// one card at a time, then Home/Carousel dots 12 px below. Auto-advances every 5 s and pauses
+/// Home/Banner carousel (Figma 929:912): 324 × 270 cards (r24, 1.2 : 1), 16 px inset, 12 px gap so
+/// ~50 px of the next card peeks in, snapping one card at a time, then Home/Carousel dots 12 px below. Auto-advances every 5 s and pauses
 /// while a finger is down (spec 935:1178). The active dot's width follows the scroll position.
 class BannerCarousel extends StatefulWidget {
   const BannerCarousel({super.key, this.banners = kBanners});
   final List<BannerData> banners;
 
-  static const double cardHeight = 220, gap = 12, inset = 20;
+  static const double cardWidth = 324, cardHeight = 270, gap = 12, inset = 16;
 
   @override
   State<BannerCarousel> createState() => _BannerCarouselState();
@@ -24,7 +24,7 @@ class BannerCarousel extends StatefulWidget {
 class _BannerCarouselState extends State<BannerCarousel> {
   final _scroll = ScrollController();
   Timer? _auto;
-  double _stride = 342;
+  double _stride = BannerCarousel.cardWidth + BannerCarousel.gap;
   bool _visible = true;
 
   @override
@@ -65,7 +65,8 @@ class _BannerCarouselState extends State<BannerCarousel> {
     return LayoutBuilder(
       builder: (context, c) {
         final w = c.maxWidth;
-        final cardW = w - 72; // 330 on a 402 pt screen (≈40 px of the next card peeks)
+        // banner/width 324 (narrower screens keep the 16 px inset on both sides).
+        final cardW = BannerCarousel.cardWidth.clamp(0.0, w - 2 * BannerCarousel.inset);
         _stride = cardW + BannerCarousel.gap;
         final n = widget.banners.length;
         return Column(
@@ -82,7 +83,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                   scrollDirection: Axis.horizontal,
                   clipBehavior: Clip.none,
                   physics: _SnapPhysics(extent: _stride, parent: const BouncingScrollPhysics()),
-                  // Trailing space lets the last card snap to the same 20 px inset as the others.
+                  // Trailing space lets the last card snap to the same 16 px inset as the others.
                   padding: EdgeInsets.only(left: BannerCarousel.inset, right: w - BannerCarousel.inset - cardW),
                   child: Row(
                     children: [
@@ -111,7 +112,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
 }
 
 /// Snaps to multiples of [extent] (one banner + gap), like PageScrollPhysics but with a custom
-/// page size so the 20 px inset / 12 px gap geometry is kept exactly.
+/// page size so the 16 px inset / 12 px gap geometry is kept exactly.
 class _SnapPhysics extends ScrollPhysics {
   const _SnapPhysics({required this.extent, super.parent});
   final double extent;
@@ -177,7 +178,7 @@ class _Dots extends StatelessWidget {
   }
 }
 
-/// Home/Banner card (929:880): photo (cover) on #222 fallback, bottom-up scrim, content pinned
+/// Home/Banner card (929:880, 324 × 270): photo (cover) on #222 fallback, bottom-up scrim, content pinned
 /// 20 px from left / bottom: eyebrow → title (≤ 2 lines, max 300) → optional body → white CTA pill.
 class _BannerCard extends StatelessWidget {
   const _BannerCard(this.b);

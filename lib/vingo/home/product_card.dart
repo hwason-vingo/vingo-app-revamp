@@ -9,8 +9,11 @@ import 'home_data.dart';
 import 'home_style.dart';
 
 /// Home/Product card (Figma 930:983): 177 wide on a 402 screen, photo 196 tall r20 with the
-/// glass wishlist (top-right) and the solid condition chip (bottom-left), then title → price +
-/// struck-through new price → "Save ₹X" · rating · distance.
+/// glass wishlist (top-right) and the glass condition chip (bottom-left), then title → price +
+/// struck-through new price → "Save ₹X" + "% off" pill, 4 px apart, all left-aligned.
+///
+/// Since the 19 Dec handoff the feed uses the app's rail card ([RailCard], "Because you viewed …");
+/// this grid card stays as the alternative layout (Picked for you, 930:984).
 class ProductCard extends StatefulWidget {
   const ProductCard({super.key, required this.product, this.onTap});
   final Product product;
@@ -42,7 +45,7 @@ class _ProductCardState extends State<ProductCard> {
                 children: [
                   Image.asset(p.photo, fit: BoxFit.cover),
                   Positioned(top: 10, right: 10, child: _Wishlist(on: _wished, onTap: () => setState(() => _wished = !_wished))),
-                  Positioned(left: 10, bottom: 10, child: _SolidChip(p.condition)),
+                  Positioned(left: 10, bottom: 10, child: GlassChip(p.condition)),
                 ],
               ),
             ),
@@ -75,20 +78,23 @@ class _ProductCardState extends State<ProductCard> {
             ],
           ),
           const SizedBox(height: 4),
+          // Savings row (Dec 18): "Save ₹X" + "% off" pill — rating and distance were dropped.
           Row(
             children: [
-              Text(p.save, style: VFont.pjs(12, FontWeight.w700, VC.sale)),
-              const SizedBox(width: 6),
-              Text('·', style: VFont.pjs(12, FontWeight.w500, HC.grey250)),
-              const SizedBox(width: 6),
-              Expanded(
+              Flexible(
                 child: Text(
-                  p.meta,
+                  p.save,
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: VFont.pjs(12, FontWeight.w500, HC.grey550),
+                  style: VFont.pjs(12, FontWeight.w700, VC.sale),
                 ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(color: HC.offPillBg, borderRadius: BorderRadius.circular(999)),
+                child: Text(p.offLabel, style: VFont.pjs(10, FontWeight.w700, VC.sale)),
               ),
             ],
           ),
@@ -138,54 +144,42 @@ class _Wishlist extends StatelessWidget {
   }
 }
 
-/// Condition chip on product photos: 22 tall, solid grade colour, white 6 px dot + Bold 11 label.
-class _SolidChip extends StatelessWidget {
-  const _SolidChip(this.condition);
+/// Glass condition chip (Dec 18): ink @32 % over a 4 px background blur, 1 px white @28 % rim,
+/// condition-coloured 6 px dot, white Bold label. Product cards: 22 tall, label 11, padding 8 / 9,
+/// fully round. Recent cards (Home/Condition chip 981:1959): label 10, padding 6 / 3 / 7, r12.
+class GlassChip extends StatelessWidget {
+  const GlassChip(this.condition, {super.key, this.small = false});
   final Condition condition;
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 22,
-      padding: const EdgeInsets.only(left: 8, right: 9),
-      decoration: BoxDecoration(color: condition.color, borderRadius: BorderRadius.circular(999)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: const BoxDecoration(color: VC.white, shape: BoxShape.circle),
+    final radius = BorderRadius.circular(small ? 12 : 999);
+    return ClipRRect(
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4), // Home/Glass blur (radius 8 → σ 4)
+        child: Container(
+          height: small ? null : 22,
+          padding: small ? const EdgeInsets.fromLTRB(6, 3, 7, 3) : const EdgeInsets.only(left: 8, right: 9),
+          decoration: BoxDecoration(
+            color: HC.glassFill,
+            border: Border.all(color: HC.glassRim),
+            borderRadius: radius,
           ),
-          const SizedBox(width: 5),
-          Text(condition.label, style: VFont.pjs(11, FontWeight.w700, VC.white)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Home/Condition chip (981:1959) for recent cards: tinted background, coloured dot + Bold 10.
-class TintChip extends StatelessWidget {
-  const TintChip(this.condition, {super.key});
-  final Condition condition;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(6, 3, 7, 3),
-      decoration: BoxDecoration(color: condition.tint, borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: condition.color, shape: BoxShape.circle),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(color: condition.dot, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 5),
+              Text(condition.label, style: VFont.pjs(small ? 10 : 11, FontWeight.w700, VC.white)),
+            ],
           ),
-          const SizedBox(width: 5),
-          Text(condition.label, style: VFont.pjs(10, FontWeight.w700, condition.color)),
-        ],
+        ),
       ),
     );
   }

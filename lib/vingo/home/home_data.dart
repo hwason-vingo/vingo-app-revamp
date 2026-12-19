@@ -5,6 +5,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import 'home_style.dart';
+import 'rail_card.dart';
 
 // ── Models ───────────────────────────────────────────────────────────────
 
@@ -24,11 +25,16 @@ class Product {
     required this.price,
     required this.was,
     required this.save,
-    required this.meta,
     required this.condition,
   });
-  final String title, photo, price, was, save, meta;
+  final String title, photo, price, was, save;
   final Condition condition;
+
+  /// "% off" pill on the grid card, worked out from the two prices (25 % for ₹22,000 / ₹29,500).
+  String get offLabel {
+    double v(String s) => double.parse(s.replaceAll(RegExp(r'[^0-9]'), ''));
+    return '${(100 * (1 - v(price) / v(was))).round()}% off';
+  }
 }
 
 class RecentItem {
@@ -66,8 +72,20 @@ class SellCategory {
   final Color tint;
 }
 
+/// One "Because you viewed …" rail (Home/Section · Because you viewed 2056:3729).
+class RailData {
+  const RailData(this.title, this.items);
+  final String title;
+  final List<RailItem> items;
+}
+
 class HomeContent {
-  const HomeContent({required this.pickedSubtitle, required this.picked});
+  const HomeContent({required this.rails, required this.pickedSubtitle, required this.picked});
+
+  /// The two rails at the top of the feed (19 Dec: they replace the Picked for you grid).
+  final List<RailData> rails;
+
+  /// Picked for you grid — kept for the alternative layout, not shown in the feed.
   final String pickedSubtitle;
   final List<Product> picked;
 }
@@ -140,7 +158,6 @@ abstract final class _P {
     price: '₹22,000',
     was: '₹29,500',
     save: 'Save ₹7,500',
-    meta: '★ 4.8 · Near you',
     condition: Condition.likeNew,
   );
   static const watchS9 = Product(
@@ -149,7 +166,6 @@ abstract final class _P {
     price: '₹30,000',
     was: '₹51,900',
     save: 'Save ₹21,900',
-    meta: '★ 4.9 · Near you',
     condition: Condition.likeNew,
   );
   static const galaxy = Product(
@@ -158,7 +174,6 @@ abstract final class _P {
     price: '₹7,500',
     was: '₹20,300',
     save: 'Save ₹12,800',
-    meta: '★ 4.7 · Near you',
     condition: Condition.good,
   );
   static const casio = Product(
@@ -167,7 +182,6 @@ abstract final class _P {
     price: '₹4,199',
     was: '₹8,100',
     save: 'Save ₹3,901',
-    meta: '★ 4.8 · 2 km',
     condition: Condition.fair,
   );
   static const ps5 = Product(
@@ -176,7 +190,6 @@ abstract final class _P {
     price: '₹36,500',
     was: '₹54,990',
     save: 'Save ₹18,490',
-    meta: '★ 4.9 · 3 km',
     condition: Condition.likeNew,
   );
   static const nintendoSwitch = Product(
@@ -185,7 +198,6 @@ abstract final class _P {
     price: '₹24,000',
     was: '₹27,900',
     save: 'Save ₹3,900',
-    meta: '★ 4.6 · Near you',
     condition: Condition.good,
   );
   static const guitar = Product(
@@ -194,7 +206,6 @@ abstract final class _P {
     price: '₹6,500',
     was: '₹11,990',
     save: 'Save ₹5,490',
-    meta: '★ 4.7 · 4 km',
     condition: Condition.good,
   );
   static const lens = Product(
@@ -203,7 +214,6 @@ abstract final class _P {
     price: '₹62,000',
     was: '₹1,09,000',
     save: 'Save ₹47,000',
-    meta: '★ 4.8 · 6 km',
     condition: Condition.good,
   );
   static const roadRunner = Product(
@@ -212,7 +222,6 @@ abstract final class _P {
     price: '₹450',
     was: '₹699',
     save: 'Save ₹249',
-    meta: '★ 5.0 · Near you',
     condition: Condition.sealed,
   );
   static const datsun = Product(
@@ -221,45 +230,69 @@ abstract final class _P {
     price: '₹550',
     was: '₹799',
     save: 'Save ₹249',
-    meta: '★ 4.9 · 2 km',
     condition: Condition.sealed,
   );
 }
 
+// ── Rail cards (Figma 04b · Home/Rail card 2056:3708) ────────────────────
+// Seller names are the handoff's placeholders (Aditi, Rohan, Meera, Kabir).
+
+abstract final class _R {
+  static const watchS9 = RailItem(name: 'Apple Watch Series 9', photo: HA.watchS9, seller: 'Aditi', condition: 'Like new', price: '₹30,000', was: '₹51,900');
+  static const watchS9Wished = RailItem(name: 'Apple Watch Series 9', photo: HA.watchS9, seller: 'Aditi', condition: 'Like new', price: '₹30,000', was: '₹51,900', likes: 2, wishlisted: true);
+  static const galaxyWished = RailItem(name: 'Galaxy Watch 6 Classic', photo: HA.galaxyWatch, seller: 'Rohan', condition: 'Good', price: '₹7,500', was: '₹20,300', likes: 2, wishlisted: true);
+  static const galaxy = RailItem(name: 'Galaxy Watch 6 Classic', photo: HA.galaxyWatch, seller: 'Rohan', condition: 'Good', price: '₹7,500', was: '₹20,300');
+  static const casio = RailItem(name: 'Casio Edifice chrono', photo: HA.casio, seller: 'Meera', condition: 'Fair', price: '₹4,199', was: '₹8,100');
+  static const speakers = RailItem(name: 'Avant 906i speakers', photo: HA.speakers, seller: 'Kabir', condition: 'Like new', price: '₹22,000', was: '₹29,500');
+  static const ps5 = RailItem(name: 'PS5 Disc Edition', photo: HA.ps5, seller: 'Rohan', condition: 'Like new', price: '₹36,500', was: '₹54,990');
+  static const nintendoSwitch = RailItem(name: 'Nintendo Switch with dock', photo: HA.nintendoSwitch, seller: 'Kabir', condition: 'Good', price: '₹24,000', was: '₹27,900', likes: 2, wishlisted: true);
+  static const guitar = RailItem(name: 'Acoustic cutaway guitar', photo: HA.guitar, seller: 'Meera', condition: 'Good', price: '₹6,500', was: '₹11,990');
+  static const lens = RailItem(name: 'Telephoto zoom lens', photo: HA.lens, seller: 'Aditi', condition: 'Good', price: '₹62,000', was: '₹1,09,000');
+  static const roadRunner = RailItem(name: 'Hot Wheels ’70 Road Runner', photo: HA.diecast, seller: 'Kabir', condition: 'Sealed', price: '₹450', was: '₹699');
+  static const datsun = RailItem(name: 'Hot Wheels Datsun 240Z', photo: HA.datsun, seller: 'Meera', condition: 'Sealed', price: '₹550', was: '₹799', likes: 2, wishlisted: true);
+}
+
+/// Mock rails (936:1181 / 936:1482): watches first, then speakers.
+const _watchRail = RailData('Because you viewed Apple Watch Series 9', [_R.watchS9, _R.galaxyWished, _R.casio]);
+const _speakerRail = RailData('Because you viewed Avant 906i speakers', [_R.speakers, _R.watchS9Wished, _R.casio]);
+
 const _forYou = HomeContent(
+  rails: [_watchRail, _speakerRail],
   pickedSubtitle: 'Because you looked at speakers & watches',
   picked: [_P.speakers, _P.watchS9, _P.galaxy, _P.casio],
 );
 
 /// Per-category feed. For You and Gaming follow their mocks (Figma 936:1181 / 936:1482 — the
-/// Gaming mock keeps the For You body). Other tabs lead "Picked for you" with items we have real
-/// photos for; tabs without matching photos keep the For You picks.
+/// Gaming mock keeps the For You body, only the header theme changes). Other tabs lead with a
+/// rail for something we have a real photo of in that category, then one of the mock rails.
 HomeContent homeContentFor(String category) => switch (category) {
-  'Gaming' => const HomeContent(
-    pickedSubtitle: 'Because you looked at consoles',
-    picked: [_P.ps5, _P.nintendoSwitch, _P.speakers, _P.watchS9],
-  ),
   'Watches' => const HomeContent(
+    rails: [_watchRail, RailData('Because you viewed Galaxy Watch 6 Classic', [_R.galaxy, _R.watchS9Wished, _R.casio])],
     pickedSubtitle: 'Because you looked at watches',
     picked: [_P.watchS9, _P.galaxy, _P.casio, _P.speakers],
   ),
   'Electronics' => const HomeContent(
+    rails: [RailData('Because you viewed PS5 Disc Edition', [_R.ps5, _R.nintendoSwitch, _R.speakers]), _speakerRail],
     pickedSubtitle: 'Because you looked at consoles & speakers',
     picked: [_P.ps5, _P.nintendoSwitch, _P.speakers, _P.watchS9],
   ),
   'Collectibles' => const HomeContent(
+    rails: [RailData('Because you viewed Hot Wheels ’70 Road Runner', [_R.roadRunner, _R.datsun, _R.casio]), _watchRail],
     pickedSubtitle: 'Because you looked at die-cast cars',
     picked: [_P.roadRunner, _P.datsun, _P.casio, _P.guitar],
   ),
   'Cameras' => const HomeContent(
+    rails: [RailData('Because you viewed Telephoto zoom lens', [_R.lens, _R.watchS9Wished, _R.casio]), _watchRail],
     pickedSubtitle: 'Because you looked at lenses & watches',
     picked: [_P.lens, _P.watchS9, _P.galaxy, _P.casio],
   ),
   'Audio' => const HomeContent(
+    rails: [_speakerRail, RailData('Because you viewed Acoustic cutaway guitar', [_R.guitar, _R.speakers, _R.casio])],
     pickedSubtitle: 'Because you looked at speakers',
     picked: [_P.speakers, _P.guitar, _P.watchS9, _P.galaxy],
   ),
   'Music' => const HomeContent(
+    rails: [RailData('Because you viewed Acoustic cutaway guitar', [_R.guitar, _R.speakers, _R.casio]), _speakerRail],
     pickedSubtitle: 'Because you looked at guitars & speakers',
     picked: [_P.guitar, _P.speakers, _P.watchS9, _P.casio],
   ),

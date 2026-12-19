@@ -3,13 +3,20 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'banner_carousel.dart';
+import 'catch_up.dart';
 import 'home_data.dart';
 import 'home_style.dart';
+import 'rail_card.dart';
 import 'sections.dart';
 
-/// Home feed under the header (Top Deals hub), Figma mock 936:1181:
-/// Banner carousel (220 + 18 pager) → 28 → Picked for you → Browse categories → Recently viewed →
-/// Sell banner → Collector boxes → Sold near you → Sell categories → 36, with 36 between sections.
+/// Home feed under the header (Top Deals hub), Figma mocks 936:1181 (For You) and 1994:2745
+/// (Catch-up section A):
+/// Banner carousel (270 + 18 pager) → 28 → Catch-up (A) → Because you viewed × 2 → Browse
+/// categories → Recently viewed → Sell banner → Collector boxes → Sold near you → Sell
+/// categories → 36, with 36 between sections.
+///
+/// The rail sections are 300 tall in Figma while their content is 308 (52 title + 16 + 240 card),
+/// so the section after a rail starts 28 below the cards; [_railOverhang] keeps that rhythm.
 ///
 /// Sections rise in (fade + 12 px, staggered 40 ms) the first time the feed is shown; category
 /// changes only swap the content (home_feed.dart plays the feed "dip").
@@ -26,6 +33,8 @@ class _HomeBodyState extends State<HomeBody> {
   static bool _entered = false;
   late final bool _animate = !_entered;
 
+  static const _railOverhang = 8.0;
+
   @override
   void initState() {
     super.initState();
@@ -35,14 +44,17 @@ class _HomeBodyState extends State<HomeBody> {
   @override
   Widget build(BuildContext context) {
     final content = homeContentFor(widget.category);
-    final sections = <Widget>[
-      PickedForYouSection(subtitle: content.pickedSubtitle, products: content.picked),
-      const BrowseCategoriesSection(),
-      const RecentlyViewedSection(),
-      const SellBannerSection(),
-      const CollectorBoxesSection(),
-      const SoldNearYouSection(),
-      const SellCategoriesSection(),
+    final scope = CatchUpScope.maybeOf(context);
+    final variant = scope?.variant ?? CatchUpVariant.section;
+    final sections = <(Widget, bool)>[
+      if (variant == CatchUpVariant.section) (CatchUpSection(state: scope?.state ?? CatchUpState.paymentDue), false),
+      for (final r in content.rails) (RailSection(key: ValueKey(r.title), title: r.title, items: r.items), true),
+      (const BrowseCategoriesSection(), false),
+      (const RecentlyViewedSection(), false),
+      (const SellBannerSection(), false),
+      (const CollectorBoxesSection(), false),
+      (const SoldNearYouSection(), false),
+      (const SellCategoriesSection(), false),
     ];
     Widget enter(int i, Widget child) =>
         _animate ? Entrance(delay: Duration(milliseconds: 40 * i), child: child) : child;
@@ -55,10 +67,12 @@ class _HomeBodyState extends State<HomeBody> {
           enter(0, const BannerCarousel()),
           const SizedBox(height: HL.bodyTop),
           for (var i = 0; i < sections.length; i++) ...[
-            if (i > 0) const SizedBox(height: HL.sectionGap),
-            enter(i + 1, sections[i]),
+            if (i > 0) SizedBox(height: HL.sectionGap - (sections[i - 1].$2 ? _railOverhang : 0)),
+            enter(i + 1, sections[i].$1),
           ],
           const SizedBox(height: HL.bodyBottom),
+          // Mock B: the floating catch-up bar needs 76 more px of clearance under the last section.
+          if (variant == CatchUpVariant.bar) const SizedBox(height: CatchUpBar.clearance),
         ],
       ),
     );

@@ -290,7 +290,7 @@ class _RecentCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     Image.asset(r.photo, fit: BoxFit.cover),
-                    Positioned(left: 8, bottom: 8, child: TintChip(r.condition)),
+                    Positioned(left: 8, bottom: 8, child: GlassChip(r.condition, small: true)),
                   ],
                 ),
               ),

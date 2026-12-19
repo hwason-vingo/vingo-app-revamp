@@ -8,6 +8,8 @@ import 'bid/checkout/co_map_pin.dart';
 import 'bid/checkout/co_review_bid.dart';
 import 'events/events_data.dart';
 import 'events/previous_drop_page.dart';
+import 'home/catch_up.dart';
+import 'home/catch_up_demo.dart';
 import 'bid/pdp_screen.dart';
 
 /// Inner pages reachable with the web deep link `?page=<id>` (QA screenshots). Each area adds its
@@ -20,7 +22,10 @@ final Map<String, Widget Function(BuildContext)> debugPages = {
 };
 
 // Filled in by each area (keep these as the only edits to this file).
-final Map<String, Widget Function(BuildContext)> homeDebugPages = {};
+final Map<String, Widget Function(BuildContext)> homeDebugPages = {
+  'home-catchup-a': (_) => const CatchUpDemoPage(variant: CatchUpVariant.section),
+  'home-catchup-b': (_) => const CatchUpDemoPage(variant: CatchUpVariant.bar),
+};
 final Map<String, Widget Function(BuildContext)> eventsDebugPages = {
   'previous-drop': (_) => PreviousDropPage(drop: kPreviousDrops[1]),
 };

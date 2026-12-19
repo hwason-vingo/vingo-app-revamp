@@ -31,18 +31,37 @@ abstract final class HC {
   static const sellStart = Color(0xFF1B1B1F);
   static const sellEnd = Color(0xFF2A2340);
   static const sellSubtitle = Color(0xFFB9B4CC);
+
+  // Glass condition chip (Home/Condition chip 981:1959, product card chip): ink 32 % + blur + 28 % white rim
+  static const glassFill = Color(0x521A1A1A);
+  static const glassRim = Color(0x47FFFFFF);
+
+  // Product card "% off" pill (930:983 Savings row)
+  static const offPillBg = Color(0xFFE3F5EA);
+
+  // Semantic colours used by the rail card (04b) and catch-up cards (14) — vg/color/*
+  static const textTertiary = Color(0xFF8C8C8C); // text/tertiary
+  static const textTrust = Color(0xFF00681C); // text/trust (Trending tab, Paid chip)
+  static const blue500 = Color(0xFF31A7FE); // brand/blue/500 (Verified tag)
+  static const warningSubtle = Color(0xFFFFF4BF); // bg/warning-subtle
+  static const textWarning = Color(0xFF997400); // text/warning
+  static const errorSubtle = Color(0xFFFFC9C3); // bg/error-subtle
+  static const textError = Color(0xFF990000); // text/error
+  static const trustSubtle = Color(0xFFB5F0D9); // bg/trust-subtle
+  static const navBlue = Color(0xFF9FD3FE); // Home/Nav item · Blue selected chip (catch-up bar accents)
 }
 
-/// Item condition grades: solid chip on product cards, tinted chip on recent cards.
+/// Item condition grades. On photos the chip is glass (white label) with a dot in [dot]
+/// (Dec 18 handoff); [color] is the grade's text colour (compact recent rows).
 enum Condition {
-  likeNew('Like new', Color(0xFF0E7A3A), Color(0xFFE3F5EA)),
-  good('Good', Color(0xFF1D4ED8), Color(0xFFE6F1FF)),
-  fair('Fair', Color(0xFFB45F06), Color(0xFFFFF5D6)),
-  sealed('Sealed', Color(0xFF5A2EF5), Color(0xFFEEEAFF));
+  likeNew('Like new', Color(0xFF0E7A3A), Color(0xFF0ACE82)),
+  good('Good', Color(0xFF1D4ED8), Color(0xFF31A7FE)),
+  fair('Fair', Color(0xFFB45F06), Color(0xFFFFDA2A)),
+  sealed('Sealed', Color(0xFF5A2EF5), Color(0xFFCBACF8));
 
-  const Condition(this.label, this.color, this.tint);
+  const Condition(this.label, this.color, this.dot);
   final String label;
-  final Color color, tint;
+  final Color color, dot;
 }
 
 /// Asset paths (assets/vingo/home, exported from Figma).
@@ -52,6 +71,7 @@ abstract final class HA {
   static const arrow18 = '$_d/ic_arrow_right_18.svg';
   static const heart = '$_d/ic_heart.svg';
   static const heartFilled = '$_d/ic_heart_filled.svg';
+  static const verifiedWhite = '$_d/ic_verified_white.svg';
 
   static const bannerPlum = '$_d/banner_plum.jpg';
   static const bannerForest = '$_d/banner_forest.jpg';
@@ -90,6 +110,7 @@ abstract final class HT {
 /// Feed rhythm (Figma 936:1181 "Body").
 abstract final class HL {
   static const padX = 20.0; // section/padding-x
+  static const railX = 16.0; // rail sections (04b, 14) use a 16 px inset
   static const bodyTop = 28.0; // pager → first section
   static const sectionGap = 36.0; // between sections
   static const bodyBottom = 36.0;

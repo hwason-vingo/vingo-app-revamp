@@ -60,7 +60,11 @@ assets/vingo/{header,nav,common,home,events,bid}/   exported from Figma (SVG ico
 
 `?hub=events|coming` · `?category=N` · `?slow=8` (all motion 8× slower) · `?page=` one of
 `previous-drop`, `pdp`, `pdp-winning`, `pdp-outbid`, `pdp-behind`, `custom-bid`, `how-bidding`, `reactions`,
-`reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`.
+`reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`,
+`home-catchup-a`, `home-catchup-b` (catch-up iterations A / B; add `&state=draft|paymentDue|paid`).
+
+Home catch-up: the handoff has two open iterations (14 · Catch-up cards). The feed shows A (section under the
+banner); B (floating bar above the nav) is only on `?page=home-catchup-b` until one is chosen.
 
 Note: `vingo_shots.mjs --scroll` sends wheel deltas; the web build scrolls roughly ¼ px per unit.
 
