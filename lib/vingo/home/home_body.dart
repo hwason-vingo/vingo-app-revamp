@@ -73,7 +73,7 @@ class _HomeBodyState extends State<HomeBody> {
             enter(i + 1, sections[i].$1),
           ],
           const SizedBox(height: HL.bodyBottom),
-          // Mock B: the floating catch-up bar needs 76 more px of clearance under the last section.
+          // Mock B: the floating catch-up bar needs 66 more px of clearance under the last section.
           if (variant == CatchUpVariant.bar) const SizedBox(height: CatchUpBar.clearance),
         ],
       ),

@@ -186,7 +186,7 @@ class _CatchUpCardState extends State<CatchUpCard> with SingleTickerProviderStat
                     child: Image.asset(c.photo, width: 60, height: 60, fit: BoxFit.cover),
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,8 +267,9 @@ class _CatchUpCardState extends State<CatchUpCard> with SingleTickerProviderStat
 
 // ── B · Floating bar ─────────────────────────────────────────────────────
 
-/// Home/Catch-up bar (1994:2724): white pill 68 tall (Home/Nav bar shadow), 10 px padding, 14 gap:
-/// 46 px photo in a 2.5 px #9FD3FE ring · title Bold 15 / 18 + subtitle Medium 12 #5E5E5E
+/// Home/Catch-up bar (1994:2724): white pill 322 × 52, centred 14 px above the nav and deliberately
+/// smaller than it (nav 362 × 60). Home/Nav bar shadow, 5 px padding, 10 gap: 37 px photo in a 2 px
+/// #9FD3FE ring · title Bold 13 / 17 + subtitle Medium 11 #5E5E5E
 /// (1 apart, ellipsised) · 48 px #9FD3FE go button with the 18 px arrow.
 ///
 /// Motion (port of the RN build): rises in 24 px + fades over 520 ms (ease-out, 450 ms delay),
@@ -279,8 +280,11 @@ class CatchUpBar extends StatefulWidget {
   final CatchUpState state;
   final VoidCallback? onTap;
 
-  /// Extra feed clearance while the bar is shown (bar 68 + 8 gap) — mock B "Nav clearance" 176 vs 104.
-  static const clearance = 76.0;
+  /// Extra feed clearance while the bar is shown (bar 52 + 14 gap) — mock B "Nav clearance" 166 vs 100.
+  static const clearance = 66.0;
+
+  /// Bar size and its gap above the nav pill.
+  static const width = 322.0, height = 52.0, gap = 14.0;
 
   @override
   State<CatchUpBar> createState() => _CatchUpBarState();
@@ -341,19 +345,20 @@ class _CatchUpBarState extends State<CatchUpBar> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final c = kCatchUp[widget.state]!;
     final bar = Container(
-      height: 68,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      width: CatchUpBar.width,
+      height: CatchUpBar.height,
+      padding: const EdgeInsets.symmetric(horizontal: 5),
       decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999), boxShadow: VShadow.navBar),
       child: Row(
         children: [
           Container(
-            width: 51,
-            height: 51,
-            padding: const EdgeInsets.all(2.5),
+            width: 41,
+            height: 41,
+            padding: const EdgeInsets.all(2),
             decoration: const BoxDecoration(color: HC.navBlue, shape: BoxShape.circle),
             child: ClipOval(child: ColoredBox(color: VC.bg2, child: Image.asset(c.photo, fit: BoxFit.cover))),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -364,7 +369,7 @@ class _CatchUpBarState extends State<CatchUpBar> with TickerProviderStateMixin {
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: VFont.pjs(15, FontWeight.w700, VC.ink, height: 18 / 15),
+                  style: VFont.pjs(13, FontWeight.w700, VC.ink, height: 17 / 13),
                 ),
                 const SizedBox(height: 1),
                 Text(
@@ -372,15 +377,15 @@ class _CatchUpBarState extends State<CatchUpBar> with TickerProviderStateMixin {
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: VFont.pjs(12, FontWeight.w500, VC.text2),
+                  style: VFont.pjs(11, FontWeight.w500, VC.text2),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 10),
           Container(
-            width: 48,
-            height: 48,
+            width: 42,
+            height: 42,
             alignment: Alignment.center,
             decoration: const BoxDecoration(color: HC.navBlue, shape: BoxShape.circle),
             child: AnimatedBuilder(
@@ -396,8 +401,8 @@ class _CatchUpBarState extends State<CatchUpBar> with TickerProviderStateMixin {
       animation: Listenable.merge([_enter, _drop]),
       builder: (_, child) {
         final e = _enter.value;
-        // Drop by the nav pill + this bar's 8 px gap so it docks where the nav was.
-        final drop = (BottomNav.pillHeight + 8) * Curves.easeInOutCubic.transform(_drop.value);
+        // Drop by the nav pill + this bar's gap so it docks where the nav was.
+        final drop = (BottomNav.pillHeight + CatchUpBar.gap) * Curves.easeInOutCubic.transform(_drop.value);
         return Opacity(
           opacity: e.clamp(0.0, 1.0),
           child: Transform.translate(offset: Offset(0, 24 * (1 - e) + drop), child: child),

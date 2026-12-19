@@ -28,11 +28,11 @@ class CatchUpDemoPage extends StatelessWidget {
             const Positioned.fill(child: HomeFeed()),
             if (variant == CatchUpVariant.bar)
               Positioned(
-                left: 16,
-                right: 16,
-                // Nav pill bottom (16 + safe-area extra) + pill 76 + 8 px gap.
-                bottom: BottomNav.bottomGap + navInset + BottomNav.pillHeight + 8,
-                child: CatchUpBar(state: state),
+                left: 0,
+                right: 0,
+                // Nav pill bottom (20 + safe-area extra) + pill 60 + 14 px gap; bar centred.
+                bottom: BottomNav.bottomGap + navInset + BottomNav.pillHeight + CatchUpBar.gap,
+                child: Center(child: CatchUpBar(state: state)),
               ),
             Positioned(
               left: 0,

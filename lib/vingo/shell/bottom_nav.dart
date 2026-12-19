@@ -17,8 +17,9 @@ const _items = [
 
 /// Home/Bottom nav · Blue (Figma 1495:39768): floating white pill, five items spaced evenly.
 /// Selected = blue chip #9FD3FE ("Nav selected glass" shadows), filled Phosphor icon; default =
-/// light icon; labels ink. Sizes are the handoff tokens: pill nav/height 76, items 72 × 68,
-/// icon 24, label 12 (Home/Nav label), 16 px margin all round, clearance 108.
+/// light icon; labels ink. Sizes are the handoff tokens (matched to the Blinkit floating bar):
+/// pill nav/height 60 with 4 px padding, items/slider 70 × 52, icon 22, label 11 (Home/Nav label),
+/// 20 px margin all round, clearance 100.
 ///
 /// A subtle white fade rises from the screen bottom to about the pill's middle so content
 /// scrolling under it stays quiet; nav and fade tuck away together while scrolling down
@@ -33,13 +34,13 @@ class BottomNav extends StatefulWidget {
   final double bottomInset;
 
   /// Space content must leave below its last section (nav/clearance).
-  static const clearance = 108.0;
+  static const clearance = 100.0;
 
   /// Set by scrolling feeds: true while scrolling down (nav hides), false on scroll up / at top.
   static final collapsed = ValueNotifier<bool>(false);
 
-  static const pillHeight = 76.0, bottomGap = 16.0;
-  static const _pillH = pillHeight, _itemW = 72.0, _itemH = 68.0, _margin = 16.0, _gap = bottomGap;
+  static const pillHeight = 60.0, bottomGap = 20.0;
+  static const _pillH = pillHeight, _itemW = 70.0, _itemH = 52.0, _margin = 20.0, _gap = bottomGap;
   static const selectedColor = Color(0xFF9FD3FE);
 
   @override
@@ -238,14 +239,14 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
               child: VSvg(
                 'assets/vingo/nav/${widget.icon}_${widget.selected ? 'fill' : 'light'}.svg',
                 key: ValueKey(widget.selected),
-                size: 24,
+                size: 22,
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           AnimatedDefaultTextStyle(
             duration: VMotion.fast,
-            style: VFont.pjs(12, FontWeight.w400, fg),
+            style: VFont.pjs(11, FontWeight.w400, fg),
             child: Text(widget.label, maxLines: 1, softWrap: false),
           ),
         ],
