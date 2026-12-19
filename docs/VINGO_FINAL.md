@@ -7,6 +7,7 @@ file `5O9okqX3nC2RU5GPTQ0YRO`:
 |---|---|---|
 | Dev handoff · Final homepage | `714:15` | Header (11 category themes), promo pills, banner, sections, bottom nav, tokens, mock `936:1181` |
 | Dev handoff - Final Events | `1327:16078` | Events hub (header "Events selected" `1293:13157`), drop carousel, previous drops, previous-drop page, bid flow 01–16 |
+| Dev handoff · Categories | `2056:3709` | 12 category tabs + themes, §06 category screens (recommended layout each), §05 sub-category results page |
 
 The earlier design-review build (gallery of all older screens) is still in `lib/app`, `lib/screens`; open it on web with `?legacy=1`.
 
@@ -26,8 +27,10 @@ lib/vingo/
   events/               Events hub body, previous drops, previous-drop page
   bid/                  PDP + live bid states, reactions, custom bid + how-bidding-works sheets
   bid/checkout/         select address, map pin, address details, review, bid is live
+  category/             category screens: data, filter cards + sections (A/B/C/D), sell tile (Dashed),
+                        banner, rails, results page (sub-tile row, chips, grid), More Finds
   debug_routes.dart     ?page=<id> deep links for QA
-assets/vingo/{header,nav,common,home,events,bid}/   exported from Figma (SVG icons, PNG/JPG photos)
+assets/vingo/{header,nav,common,home,events,bid,category}/   exported from Figma (SVG icons, PNG/JPG photos)
 ```
 
 ## Rules
@@ -48,6 +51,10 @@ assets/vingo/{header,nav,common,home,events,bid}/   exported from Figma (SVG ico
 
 - **Home (For You tab):** rolling search, category tabs (canvas colour glides, tile stretches, icon cue), banner
   carousel (snaps, auto-advances every 5 s), wishlist hearts, all sections from the For You mock.
+- **Categories:** every tab after For You shows its category screen under the same header (canvas =
+  `theme/<category>`, search placeholder per category): banner carousel, filter section in the §06 recommended
+  layout ending on the Dashed sell tile, rails. A filter card opens the sub-category results page (sibling
+  sub-tiles switch in place, quick-filter chips toggle the Filters count). More Finds goes straight to listings.
 - **Top Deals ⇄ Events ⇄ Coming soon:** the promo pills morph into the Events header (one 560 ms morph); the body
   fades through to the Events hub.
 - **Events:** "Drops of this week" coverflow (drag, snap, haptic), live countdowns (an "Opens in" drop goes live at
@@ -74,6 +81,8 @@ In the app: long-press the PDP clock to end the drop now (#1 → Pay now → Bag
 a second bid on the PDP plays the 13b overlay; an upcoming drop card (Events carousel, Coming soon featured)
 opens the Opens-soon PDP; Events "Previous drops · See all" and end-of-bid "See all / Shop similar" open
 Similar listings.
+`category-results` (Gaming › Consoles), `category-results-N` / `category-results-N-S` (category N = 1 Gaming … 10
+Gardening, sub-category S, 0-based). `?category=` 1–10 = categories, 11 = More Finds.
 
 Note: `vingo_shots.mjs --scroll` sends wheel deltas; the web build scrolls roughly ¼ px per unit.
 

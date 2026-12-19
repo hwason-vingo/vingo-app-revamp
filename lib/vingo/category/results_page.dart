@@ -1,0 +1,333 @@
+import 'package:flutter/widgets.dart';
+
+import '../shell/bottom_nav.dart';
+import '../theme.dart';
+import '../widgets/primitives.dart';
+import 'category_body.dart' show ListingGrid;
+import 'category_data.dart';
+import 'filter_card.dart' show kCatLabel, kCatMeta;
+import 'sub_tile.dart';
+
+/// §05 "Category · Gaming › Consoles" (2070:2628): the sub-category results page, pushed from a
+/// filter card. Category/Results header (2209:680 — tint → white gradient, status bar, title bar,
+/// sibling sub-tile row) → chip track (sort + quick filters) → 16 → results meta + Filters button
+/// → 2-col results grid → nav clearance (104), with the floating bottom nav over it.
+class CategoryResultsPage extends StatefulWidget {
+  const CategoryResultsPage({super.key, required this.category, required this.sub});
+  final CategoryDef category;
+  final int sub;
+
+  @override
+  State<CategoryResultsPage> createState() => _CategoryResultsPageState();
+}
+
+class _CategoryResultsPageState extends State<CategoryResultsPage> {
+  late int _sub = widget.sub;
+  late final Set<String> _quick = _defaultQuick();
+  final _scroll = ScrollController();
+  double _lastOff = 0;
+
+  CategoryDef get _c => widget.category;
+  CatSub get _s => _c.subs[_sub];
+  bool get _isConsoles => _c.name == 'Gaming' && _s.label == 'Consoles';
+
+  Set<String> _defaultQuick() => _c.name == 'Gaming' && _c.subs[widget.sub].label == 'Consoles' ? {'PlayStation'} : {};
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+  }
+
+  // Same nav behaviour as the home feed: tuck away on scroll down, back on scroll up.
+  void _onScroll() {
+    final off = _scroll.offset, d = off - _lastOff;
+    if (off < 80) {
+      BottomNav.collapsed.value = false;
+      _lastOff = off;
+    } else if (d.abs() > 8) {
+      BottomNav.collapsed.value = d > 0;
+      _lastOff = off;
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    BottomNav.collapsed.value = false;
+    super.dispose();
+  }
+
+  void _select(int i) {
+    if (i == _sub) return;
+    setState(() {
+      _sub = i;
+      _quick.clear();
+    });
+  }
+
+  List<CatItem> get _results {
+    if (_isConsoles) return kGamingConsoleResults;
+    final all = _c.listings;
+    // Demo data: each sub-category shows the category's listings, rotated so siblings differ.
+    final k = all.isEmpty ? 0 : _sub % all.length;
+    return [...all.sublist(k), ...all.sublist(0, k)];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pad = MediaQuery.paddingOf(context);
+    final chips = quickChips(_c, _s);
+    return ColoredBox(
+      color: VC.white,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: SingleChildScrollView(
+              controller: _scroll,
+              physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Header(category: _c, selected: _sub, topInset: pad.top, onSelect: _select),
+                  // Chip track: sort chip first, then the quick filters.
+                  SizedBox(
+                    height: 34,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        const _Chip(label: 'Newest', selected: true, sort: true),
+                        for (final q in chips) ...[
+                          const SizedBox(width: 8),
+                          _Chip(
+                            label: q,
+                            selected: _quick.contains(q),
+                            onTap: () => setState(() => _quick.contains(q) ? _quick.remove(q) : _quick.add(q)),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  // Category/Results meta
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Showing ${_s.label.toLowerCase()} near you',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: VFont.geist(14, FontWeight.w400, kCatMeta, height: 18 / 14),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        _FiltersButton(count: _quick.length),
+                      ],
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: VMotion.base,
+                    switchInCurve: VMotion.out,
+                    child: ListingGrid(key: ValueKey(_sub), items: _results, trending: const {0, 1}),
+                  ),
+                  SizedBox(height: 104 + pad.bottom),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: BottomNav(
+              active: NavTab.home,
+              onChange: (_) => Navigator.of(context).popUntil((r) => r.isFirst),
+              bottomInset: (pad.bottom - 12).clamp(0, 100),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Category/Results header (2209:680): gradient `tint/<category>` → white; gap 14, bottom 16.
+class _Header extends StatefulWidget {
+  const _Header({required this.category, required this.selected, required this.topInset, required this.onSelect});
+  final CategoryDef category;
+  final int selected;
+  final double topInset;
+  final ValueChanged<int> onSelect;
+
+  @override
+  State<_Header> createState() => _HeaderState();
+}
+
+class _HeaderState extends State<_Header> {
+  late final _row = ScrollController(initialScrollOffset: _offsetFor(widget.selected));
+
+  List<CatSub> get _subs => widget.category.subs;
+
+  double _x(int i) {
+    var x = 16.0;
+    for (var j = 0; j < i; j++) {
+      x += SubTile.widthFor(_subs[j]) + 8;
+    }
+    return x;
+  }
+
+  double get _content => _x(_subs.length) - 8 + 16;
+
+  /// The tapped sub-category is scrolled into view (centred where the row allows).
+  double _offsetFor(int i) {
+    const view = VFrame.width;
+    final max = (_content - view).clamp(0.0, double.infinity);
+    return (_x(i) + SubTile.widthFor(_subs[i]) / 2 - view / 2).clamp(0.0, max);
+  }
+
+  @override
+  void didUpdateWidget(_Header old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected && _row.hasClients) {
+      final view = _row.position.viewportDimension;
+      final target = (_x(widget.selected) + SubTile.widthFor(_subs[widget.selected]) / 2 - view / 2).clamp(0.0, _row.position.maxScrollExtent);
+      _row.animateTo(target, duration: VMotion.slow, curve: VMotion.out);
+    }
+  }
+
+  @override
+  void dispose() {
+    _row.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.category;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.colors.tint, VC.white]),
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(top: widget.topInset + 14, bottom: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Category/Title bar: back button + eyebrow (category) + title (sub-category).
+            Padding(
+              padding: const EdgeInsets.only(left: 16, right: 16, top: 4),
+              child: Row(
+                children: [
+                  Pressable(
+                    scale: 0.92,
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                      child: const RotatedBox(quarterTurns: 2, child: VSvg('assets/vingo/category/ic_arrow_18.svg', size: 18)),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(c.title, style: VFont.geist(13, FontWeight.w500, kCatMeta, height: 17 / 13)),
+                        const SizedBox(height: 2),
+                        Text(
+                          c.subs[widget.selected].label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: VFont.pjs(24, FontWeight.w600, kCatLabel, height: 30 / 24),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            // Sibling row (scrolls): every sub-category, in grid order.
+            SizedBox(
+              height: 64 + 6 + 32,
+              child: ListView.separated(
+                controller: _row,
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: _subs.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (_, i) => Align(
+                  alignment: Alignment.topCenter,
+                  child: SubTile(sub: _subs[i], tint: c.colors.tint, selected: i == widget.selected, onTap: () => widget.onSelect(i)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Category/Chip (2208:267): h34, padding 14, pill, Geist 14/18. Selected = #171B24 / white,
+/// default = #F2F2F4 / #171B24. The sort chip carries a 12 px down chevron (4 gap).
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.selected, this.sort = false, this.onTap});
+  final String label;
+  final bool selected, sort;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? VC.white : kCatLabel;
+    return Pressable(
+      scale: 0.95,
+      onTap: onTap ?? () {},
+      child: AnimatedContainer(
+        duration: VMotion.fast,
+        height: 34,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(color: selected ? kCatLabel : const Color(0xFFF2F2F4), borderRadius: BorderRadius.circular(999)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label, style: VFont.geist(14, FontWeight.w500, fg, height: 18 / 14)),
+            if (sort) ...[
+              const SizedBox(width: 4),
+              RotatedBox(quarterTurns: 1, child: VSvg('assets/vingo/category/ic_chevron_12.svg', size: 12, color: fg)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Category/Filters button (2208:274): h29, padding 6 / 12, Geist SemiBold 13/17.
+/// Default "Filters" on #F2F2F4; applied "Filters · `<count>`" on #171B24.
+class _FiltersButton extends StatelessWidget {
+  const _FiltersButton({required this.count});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = count > 0;
+    return Pressable(
+      scale: 0.95,
+      onTap: () {},
+      child: AnimatedContainer(
+        duration: VMotion.fast,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(color: on ? kCatLabel : const Color(0xFFF2F2F4), borderRadius: BorderRadius.circular(999)),
+        child: Text(on ? 'Filters · $count' : 'Filters', style: VFont.geist(13, FontWeight.w600, on ? VC.white : kCatLabel, height: 17 / 13)),
+      ),
+    );
+  }
+}

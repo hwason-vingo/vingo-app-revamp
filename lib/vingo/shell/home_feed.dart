@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
+import '../category/category_body.dart';
 import '../events/coming_soon_body.dart';
 import '../events/events_body.dart';
 import '../home/home_body.dart';
@@ -103,7 +104,10 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
               child: Transform.translate(offset: Offset(0, 10 * (1 - v)), child: child),
             );
           },
-          child: HomeBody(category: kCategories[_category]),
+          // "For You" keeps the home sections; every other tab shows its category screen.
+          child: _category == 0
+              ? HomeBody(category: kCategories[_category])
+              : CategoryBody(key: ValueKey(kCategories[_category]), name: kCategories[_category]),
         );
       case HomeHub.events:
         return const EventsBody(key: ValueKey('events'));

@@ -30,6 +30,12 @@ flutter:
     - assets/vingo/home/
     - assets/vingo/events/
     - assets/vingo/bid/
+    # Categories (Figma "Dev handoff · Categories")
+    - assets/vingo/category/
+    - assets/vingo/category/art/
+    - assets/vingo/category/banner/
+    - assets/vingo/category/rail/
+    - assets/vingo/category/tabs/
   fonts:
     - family: PlusJakartaSans
       fonts:
@@ -50,6 +56,15 @@ flutter:
     - family: Onest
       fonts:
         - asset: assets/fonts/Onest-Variable.ttf
+    # Geist (Vercel, OFL — assets/fonts/Geist-OFL.txt): category meta, chips, sub-tile labels.
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
 
 # `dart run flutter_launcher_icons` — same icon set as the Expo app.json.
 flutter_launcher_icons:

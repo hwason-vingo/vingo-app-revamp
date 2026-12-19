@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'bid/checkout/checkout_flow.dart';
+import 'category/category_debug.dart';
 import 'bid/checkout/co_address_details.dart';
 import 'bid/checkout/co_bid_live.dart';
 import 'bid/checkout/co_debug.dart';
@@ -23,6 +24,7 @@ final Map<String, Widget Function(BuildContext)> debugPages = {
   ...eventsDebugPages,
   ...bidDebugPages,
   ...checkoutDebugPages,
+  ...categoryDebugPages,
 };
 
 // Filled in by each area (keep these as the only edits to this file).

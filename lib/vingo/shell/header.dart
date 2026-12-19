@@ -12,33 +12,52 @@ import '../widgets/primitives.dart';
 /// "Deals") and Coming soon switch the page into the expanded "event tabs" header.
 enum HomeHub { topDeals, events, comingSoon }
 
+/// Home/Category tab bar (Figma "Dev handoff · Categories" read-me): For You, the 10 categories,
+/// More Finds. "For You" keeps the home feed; every other tab shows the category body.
 const kCategories = [
   'For You',
   'Gaming',
   'Watches',
   'Electronics',
   'Collectibles',
-  'Phones',
-  'Laptops',
-  'Cameras',
-  'Audio',
-  'Sneakers',
+  'Photography',
   'Music',
+  'Kids & Baby',
+  'Art & Handmade',
+  'Pets',
+  'Gardening',
+  'More Finds',
 ];
 
-/// `header/theme/<category>` (Figma "Header theme — canvas colour per category tab").
+/// Header canvas colour per tab: `header/theme/for-you` and `Category/theme/<category>`.
+/// More Finds has no theme variable in the handoff, so it keeps the For You canvas.
 const kCategoryTheme = <String, Color>{
   'For You': Color(0xFF83CAFE),
-  'Gaming': Color(0xFFCBACF8),
-  'Watches': Color(0xFF6CE2B4),
+  'Gaming': Color(0xFFA3B8FF),
+  'Watches': Color(0xFFE3CFA0),
   'Electronics': Color(0xFFC1E5FF),
-  'Collectibles': Color(0xFFFDB9DF),
-  'Phones': Color(0xFFFF9486),
-  'Laptops': Color(0xFFFFE97F),
-  'Cameras': Color(0xFFE5D6FC),
-  'Audio': Color(0xFFFFF4BF),
-  'Sneakers': Color(0xFFB5F0D9),
-  'Music': Color(0xFFFEDCEF),
+  'Collectibles': Color(0xFFFFB874),
+  'Photography': Color(0xFFEDE58A),
+  'Music': Color(0xFFC4AEF5),
+  'Kids & Baby': Color(0xFFFFC3D7),
+  'Art & Handmade': Color(0xFFEBA58C),
+  'Pets': Color(0xFF9FE0D6),
+  'Gardening': Color(0xFFC5E59A),
+  'More Finds': Color(0xFF83CAFE),
+};
+
+/// "Search for `<term>`" per category (Figma category mocks); For You / More Finds keep rolling.
+const _searchTerm = <String, String>{
+  'Gaming': 'PS5 controller',
+  'Watches': 'Seiko automatic',
+  'Electronics': 'iPhone 15',
+  'Collectibles': 'Hot Wheels',
+  'Photography': 'Canon DSLR',
+  'Music': 'Yamaha guitar',
+  'Kids & Baby': 'baby stroller',
+  'Art & Handmade': 'acrylic painting',
+  'Pets': 'aquarium',
+  'Gardening': 'FRP planters',
 };
 
 const _tabCue = <String, CueKind>{
@@ -47,13 +66,17 @@ const _tabCue = <String, CueKind>{
   'Watches': CueKind.wobble,
   'Electronics': CueKind.pop,
   'Collectibles': CueKind.bounce,
-  'Phones': CueKind.tilt,
-  'Laptops': CueKind.pop,
-  'Cameras': CueKind.flash,
-  'Audio': CueKind.beat,
-  'Sneakers': CueKind.step,
-  'Music': CueKind.sway,
+  'Photography': CueKind.flash,
+  'Music': CueKind.beat,
+  'Kids & Baby': CueKind.tap,
+  'Art & Handmade': CueKind.tilt,
+  'Pets': CueKind.step,
+  'Gardening': CueKind.sway,
+  'More Finds': CueKind.pop,
 };
+
+/// Tab widths from Figma: max(72, label + 14).
+const _tabW = [72.0, 72.0, 72.0, 79.0, 84.0, 90.0, 72.0, 82.0, 109.0, 72.0, 72.0, 72.0];
 
 const _hubs = [
   (label: 'Top Deals', asset: 'assets/vingo/header/promo_top_deals.png', cue: CueKind.wobble),
@@ -69,7 +92,7 @@ abstract final class _G {
   static const pillTop = promoRow + 16, pillH = 42.0, pillIcon = 28.0;
   static const colLeft = 16.0, colW = 123.333;
   static const tabRowTop = 187.0, tabIcon = 40.0, tabIconSel = 50.0, underlineTop = tabRowTop + 82;
-  static const tile = 72.0, tileH = 59.0, tileGap = 6.0, tilePadX = 10.0;
+  static const tileH = 59.0, tileGap = 6.0, tilePadX = 10.0;
 }
 
 /// Home/Header (Figma 928:1162) and Home/Header · Events selected (1293:13157) as one widget.
@@ -164,7 +187,7 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
               // ── Top bar · y47 ──
               Positioned(left: 0, right: 0, top: _G.topBar + dy, height: 52, child: const _TopBar()),
               // ── Search · y115 ──
-              Positioned(left: 16, right: 16, top: _G.search + dy, height: 58, child: const _SearchBar()),
+              Positioned(left: 16, right: 16, top: _G.search + dy, height: 58, child: _SearchBar(term: _searchTerm[kCategories[widget.category]])),
               // ── Category tab bar · y245 — fades and lifts away as the hub row expands ──
               Positioned(
                 left: 0,
@@ -446,7 +469,10 @@ class _TopBar extends StatelessWidget {
 }
 
 class _SearchBar extends StatelessWidget {
-  const _SearchBar();
+  const _SearchBar({this.term});
+
+  /// Category placeholder term; null keeps the trending terms rolling.
+  final String? term;
 
   @override
   Widget build(BuildContext context) {
@@ -455,18 +481,20 @@ class _SearchBar extends StatelessWidget {
       onTap: () {},
       child: DecoratedBox(
         decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999), boxShadow: VShadow.search),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [VSvg('assets/vingo/header/search.svg', size: 20), SizedBox(width: 8), _RollingSearch()],
+          children: [const VSvg('assets/vingo/header/search.svg', size: 20), const SizedBox(width: 8), _RollingSearch(pinned: term)],
         ),
       ),
     );
   }
 }
 
-/// "Search for iPhones" — the term rolls up to the next trending search every 2.8 s.
+/// "Search for iPhones" — the term rolls up to the next trending search every 2.8 s. On a
+/// category tab the placeholder rolls to that category's term ([pinned]) and stays there.
 class _RollingSearch extends StatefulWidget {
-  const _RollingSearch();
+  const _RollingSearch({this.pinned});
+  final String? pinned;
 
   @override
   State<_RollingSearch> createState() => _RollingSearchState();
@@ -477,17 +505,32 @@ class _RollingSearchState extends State<_RollingSearch> with SingleTickerProvide
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 360));
   late final Timer _timer;
   var _i = 0;
+  late String _cur = widget.pinned ?? _terms[0];
+  late String _next = _cur;
+
+  void _rollTo(String t) {
+    _next = t;
+    _c.forward(from: 0).whenComplete(() {
+      if (!mounted) return;
+      setState(() => _cur = _next);
+      _c.value = 0;
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(milliseconds: 2800), (_) {
-      _c.forward(from: 0).whenComplete(() {
-        if (!mounted) return;
-        setState(() => _i = (_i + 1) % _terms.length);
-        _c.value = 0;
-      });
+      if (widget.pinned != null || _c.isAnimating) return;
+      _i = (_i + 1) % _terms.length;
+      _rollTo(_terms[_i]);
     });
+  }
+
+  @override
+  void didUpdateWidget(_RollingSearch old) {
+    super.didUpdateWidget(old);
+    if (old.pinned != widget.pinned) _rollTo(widget.pinned ?? _terms[_i]);
   }
 
   @override
@@ -500,7 +543,6 @@ class _RollingSearchState extends State<_RollingSearch> with SingleTickerProvide
   @override
   Widget build(BuildContext context) {
     final style = VFont.pjs(14, FontWeight.w600, VC.ink, height: 20 / 14);
-    final next = (_i + 1) % _terms.length;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -512,7 +554,7 @@ class _RollingSearchState extends State<_RollingSearch> with SingleTickerProvide
               animation: _c,
               builder: (_, _) {
                 final v = Curves.easeInOutCubic.transform(_c.value);
-                final w0 = _w(_terms[_i], style), w1 = _w(_terms[next], style);
+                final w0 = _w(_cur, style), w1 = _w(_next, style);
                 return SizedBox(
                   width: lerpDouble(w0, w1, v),
                   child: Stack(
@@ -523,7 +565,7 @@ class _RollingSearchState extends State<_RollingSearch> with SingleTickerProvide
                         top: -20 * v,
                         child: Opacity(
                           opacity: 1 - v,
-                          child: Text(_terms[_i], style: style),
+                          child: Text(_cur, style: style),
                         ),
                       ),
                       Positioned(
@@ -531,7 +573,7 @@ class _RollingSearchState extends State<_RollingSearch> with SingleTickerProvide
                         top: 20 * (1 - v),
                         child: Opacity(
                           opacity: v,
-                          child: Text(_terms[next], style: style),
+                          child: Text(_next, style: style),
                         ),
                       ),
                     ],
@@ -551,8 +593,9 @@ class _RollingSearchState extends State<_RollingSearch> with SingleTickerProvide
   )..layout()).width;
 }
 
-/// Home/Category tab bar: 11 tabs (72 × 59, gap 6, padding 10), white tile glides to the
-/// selected tab, bar keeps the selection (plus a neighbour) in view.
+/// Home/Category tab bar: 12 tabs (59 tall, width max(72, label + 14), gap 6, padding 10).
+/// The white tile glides (and stretches) to the selected tab; the bar scrolls so the selection's
+/// centre sits ~150 px from the left edge (clamped at both ends).
 class _CategoryBar extends StatefulWidget {
   const _CategoryBar({required this.selected, required this.onSelect});
   final int selected;
@@ -563,10 +606,25 @@ class _CategoryBar extends StatefulWidget {
 }
 
 class _CategoryBarState extends State<_CategoryBar> with TickerProviderStateMixin {
-  static const _step = _G.tile + _G.tileGap;
-  final _scroll = ScrollController();
+  static const _anchor = 150.0;
+  static final _x = [for (var i = 0, x = 0.0; i < _tabW.length; x += _tabW[i] + _G.tileGap, i++) x];
+  static final _content = _x.last + _tabW.last;
+
+  late final _scroll = ScrollController(initialScrollOffset: _offsetFor(widget.selected, VFrame.width));
   late final SpringValue _tile = SpringValue(this, widget.selected.toDouble());
   late final AnimationController _stretch = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+
+  static double _offsetFor(int i, double view) {
+    final max = math.max(0.0, _content + 2 * _G.tilePadX - view);
+    return (_G.tilePadX + _x[i] + _tabW[i] / 2 - _anchor).clamp(0.0, max);
+  }
+
+  /// Tile left / width at a fractional tab position (lerps between neighbouring tabs).
+  static (double, double) _at(double v) {
+    final i = v.floor().clamp(0, _tabW.length - 1), j = (i + 1).clamp(0, _tabW.length - 1);
+    final f = (v - i).clamp(-1.0, 2.0);
+    return (lerpDouble(_x[i], _x[j], f)!, lerpDouble(_tabW[i], _tabW[j], f)!);
+  }
 
   @override
   void didUpdateWidget(_CategoryBar old) {
@@ -574,20 +632,9 @@ class _CategoryBarState extends State<_CategoryBar> with TickerProviderStateMixi
     if (old.selected != widget.selected) {
       _tile.to(widget.selected.toDouble());
       _stretch.forward(from: 0);
-      _keepInView();
-    }
-  }
-
-  void _keepInView() {
-    if (!_scroll.hasClients) return;
-    final view = _scroll.position.viewportDimension;
-    final x = _G.tilePadX + widget.selected * _step;
-    final off = _scroll.offset;
-    double? target;
-    if (x - _step < off) target = math.max(0, x - _step);
-    if (x + _G.tile + _step > off + view) target = x + _G.tile + _step - view;
-    if (target != null) {
-      _scroll.animateTo(target.clamp(0, _scroll.position.maxScrollExtent), duration: VMotion.slow, curve: VMotion.out);
+      if (_scroll.hasClients) {
+        _scroll.animateTo(_offsetFor(widget.selected, _scroll.position.viewportDimension), duration: VMotion.slow, curve: VMotion.out);
+      }
     }
   }
 
@@ -607,7 +654,7 @@ class _CategoryBarState extends State<_CategoryBar> with TickerProviderStateMixi
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(_G.tilePadX, 14, _G.tilePadX, 16),
       child: SizedBox(
-        width: kCategories.length * _step - _G.tileGap,
+        width: _content,
         height: _G.tileH,
         child: Stack(
           clipBehavior: Clip.none,
@@ -617,10 +664,11 @@ class _CategoryBarState extends State<_CategoryBar> with TickerProviderStateMixi
               builder: (_, _) {
                 // quick stretch then settle — the tile "leans" into the move
                 final st = _stretch.isAnimating ? math.sin(_stretch.value * math.pi) * (1 - _stretch.value * .4) : 0.0;
+                final (left, width) = _at(_tile.value);
                 return Positioned(
-                  left: _tile.value * _step,
+                  left: left,
                   top: 0,
-                  width: _G.tile,
+                  width: width,
                   height: _G.tileH,
                   child: Transform(
                     alignment: Alignment.center,
@@ -634,9 +682,9 @@ class _CategoryBarState extends State<_CategoryBar> with TickerProviderStateMixi
             ),
             for (var i = 0; i < kCategories.length; i++)
               Positioned(
-                left: i * _step,
+                left: _x[i],
                 top: 0,
-                width: _G.tile,
+                width: _tabW[i],
                 height: _G.tileH,
                 child: Pressable(
                   scale: 0.93,
@@ -658,18 +706,17 @@ class _CategoryTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final file = name.toLowerCase().replaceAll(' ', '_');
+    final file = name.toLowerCase().replaceAll(' & ', '_').replaceAll(' ', '_');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         children: [
-          Cue(kind: _tabCue[name]!, active: selected, child: VSvg('assets/vingo/header/tab_$file.svg', size: 22)),
+          Cue(kind: _tabCue[name]!, active: selected, child: VSvg('assets/vingo/category/tabs/$file.svg', size: 22)),
           const SizedBox(height: 5),
-          // Labels may run wider than the 72 px tab ("Collectibles") — let them overflow centred, as in Figma.
           SizedBox(
             height: 16,
             child: OverflowBox(
-              maxWidth: 90,
+              maxWidth: 120,
               child: Text(
                 name,
                 maxLines: 1,
