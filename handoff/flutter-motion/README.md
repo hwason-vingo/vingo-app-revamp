@@ -257,30 +257,32 @@ For widgets, use `ff_eob_halo_next_in_line` / `ff_eob_halo_lost` (glow + rings, 
 
 ### Reactions (product page)
 
-Figma: Dev handoff - Final Events, Bid flow · 03 PDP → 05 Reactions → 06 Reaction · float. In the app: screen `pdp-reactions` (`src/screens/events/reactions/`).
+Figma: Dev handoff - Final Events, Bid flow · 03 PDP → 05 Reactions → 06 Reaction · float. **Reference implementation:** `lib/vingo/bid/reactions.dart` on `main` (the Flutter app); exports and recordings are in `docs/motion/reactions/` there.
 
-Lots of people react at once, so each reaction is deliberately small and quiet. It must never cover the page.
+Revised to be clearly visible: each tap sends up a big, opaque emoji that shrinks as it rises, in a narrow column beside the button.
 
-- **Tap the 🔥 button** (48 dp white circle on the photo's bottom-right edge) → the picker opens beside it (🔥 😍 😮 👏 💸) and the button turns into ×. The picker stays open for rapid taps and closes after 4 s without a tap, on ×, or on a tap outside.
-- **Tap an emoji** → one 24 dp emoji rises 260 dp from just above the button in 1.4 s. It pops in (0.5 → 1, 120 ms), sways a little, drifts 8–26 dp left, and fades out over the second half. Peak opacity is 85 %, so the photo shows through. Fire a selection haptic on every tap.
-- **Other people's reactions** use the same float at 20 dp and 75 % of the opacity, coming from your live feed.
-- **At most 14 floats** are on screen at once; the oldest goes first. Fast tapping becomes a soft stream in a narrow column, never a shower.
+- **Tap the 🔥 button** (48 dp white circle on the photo's bottom-right edge) → the picker springs open beside it (🔥 😍 😮 👏 💸), its cells pop in one after another from the button outwards, and the button's 🔥 turns into ×. The picker stays open for rapid taps and closes after 4 s without a tap, on ×, or on a tap outside.
+- **Tap an emoji** → one **46 dp** emoji rises **360 dp** from just above the button in **1.8 s**, in front of the picker's white wash. It pops in (0.6 → 1, 160 ms, ease-out-back), then shrinks steadily to half size, sways a little, drifts 8–26 dp left, and fades out over the last 40 %. Full opacity with a soft shadow (`#00000040`, blur 8, y 3). Fire a selection haptic on every tap.
+- **Other people's reactions** use the same float at 24 dp and 70 % opacity, coming from your live feed.
+- **At most 24 floats** are on screen at once; the oldest goes first.
 
 | Piece | Behaviour | Dart (`reaction_float.dart`) |
 |---|---|---|
 | Float | Path, scale, opacity and tilt as above; random path per float | `ReactionLayer`, `ReactionLayerController.spawn(Reaction.fire)` |
-| Someone else's reaction | Same float, 20 dp, 0.75 × opacity | `ReactionLayerController.spawnAmbient(r)` |
-| Picker | Opacity 0 → 1 and scale 0.88 → 1 from its right edge, 180 ms ease-out cubic (close: 140 ms ease-in quad). White wash on the page 0 → 62 % | `ReactionMotion.pickerIn`, `pickerOut`, `pickerScaleFrom`, `washOpacity` |
-| Button press | Scale 0.9, then spring back (friction 4, tension 260) | `ReactionMotion.pressScale`, `buttonSpring` |
-| Emoji pop in the picker | Scale 1.25, then spring back (friction 5, tension 220) | `ReactionMotion.cellPop`, `cellSpring` |
+| Someone else's reaction | Same float, 24 dp, 0.7 × opacity | `ReactionLayerController.spawnAmbient(r)` |
+| Picker | Progress v: spring (stiffness 320, damping 24) 0 → 1; close 180 ms cubic(0.32, 0, 0.67, 0). Pill opacity v, scale 0.4 + 0.6v from its right edge. White wash 0.62 · v | `ReactionMotion.pickerOpenSpring`, `pickerOut`, `pickerOutCurve`, `pickerScaleFrom`, `washOpacity` |
+| Picker cells | Each pops in 0.3 → 1 after 30·(4 − i) + 40 ms, spring (420, 16) | `ReactionMotion.cellInSpring` |
+| Button press | Scale 0.9 (spring 900/60), release spring 420/18 | `ReactionMotion.pressScale`, `pressSpring`, `releaseSpring` |
+| Emoji press in the picker | Scale 1.25, same springs | `ReactionMotion.cellPop` |
 
-**Native layer (recommended).** One ticker drives every float, so it stays cheap with 14 on screen. Put it in a `Stack` above the page; it ignores touches.
+**Native layer (recommended).** One ticker drives every float. Put it in a `Stack` **above** the picker so floats sit in front of the wash; it ignores touches. The layer remounts when the picker is inserted below it, so only clear the controller in `dispose` if it still points at this layer (done in `reaction_float.dart`).
 
 ```dart
 final reactions = ReactionLayerController();
 
 Stack(children: [
   page,
+  if (pickerOpen) picker,
   ReactionLayer(
     controller: reactions,
     origin: const Offset(362, 376),            // the reaction button's top-centre, in this Stack
@@ -294,18 +296,20 @@ reactions.spawn(Reaction.heartEyes);
 reactions.spawnAmbient(Reaction.fire);
 ```
 
-Without `imageFor`, the layer draws the system emoji font. The Noto images the app uses are in `tools/emoji/` (96 px; the app has 144 px copies in `assets/images/emoji/`).
+Without `imageFor`, the layer draws the system emoji font. The Noto images are in `tools/emoji/` (216 px).
 
-**Lottie files.** `lottie/reactions/ff_reaction_<emoji>.json` is the float for that emoji: one file per emoji, played once per tap. Each file has three fixed paths as markers `a`, `b` and `c` (1.4 s each); pick one at random per tap so a run of taps doesn't stack up identically. The canvas is 96 × 300 dp. Place it so canvas point **(64, 292)** sits on the reaction button's top-centre. Add one widget per tap; they overlap freely.
+**Lottie files.** `lottie/reactions/ff_reaction_<emoji>.json` is the float for that emoji: one file per emoji, played once per tap. Markers `a`, `b`, `c` are three fixed paths at 46 dp (1.8 s each; pick one at random per tap); `ambient_a`, `ambient_b`, `ambient_c` are the same paths at 24 dp / 70 % for other people's reactions. The canvas is 150 × 420 dp. Place it so canvas point **(76, 418)** sits on the reaction button's top-centre. Add one widget per tap; they overlap freely. The shadow is baked into the emoji art.
 
 ```dart
 Positioned(
-  left: buttonCentreX - 64, top: buttonTop - 292, width: 96, height: 300,
+  left: buttonCentreX - 76, top: buttonTop - 418, width: 150, height: 420,
   child: ReactionLottieFloat(reaction: Reaction.clap, onDone: () => removeThisFloat()),
 )
 ```
 
-The emoji art is embedded in each file (asset `emoji_<name>`). Swap it with `Lottie.asset(..., imageProviderFactory: ...)` if needed. Previews: `previews/reactions__app_demo.mp4` (the app: picker, rapid taps, other people's reactions), `previews/reactions_contact_sheet.jpg` (all 15 Lottie paths) and `previews/reactions_lottie_on_pdp.mp4` (the Lottie files playing on the product page). Flutter's render of these files matches lottie-web within 0.15/255 alpha.
+`lottie/reactions/ff_reaction_picker.json` is the picker, full screen (402 × 874): marker `open` (0–1 s) and `close` (180 ms), with the wash, pill, staggered cells and the 🔥 → × button.
+
+Previews: `previews/reactions__app_demo.mp4` (recorded from the Flutter app on `main`: picker, a run of taps, other people's reactions) and `previews/reactions_contact_sheet.jpg` (all 30 Lottie paths: markers a/b/c and ambient_a/b/c for each emoji).
 
 ## Accuracy: what is exact, and what isn't
 

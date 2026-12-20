@@ -207,41 +207,49 @@ micro = [
         'drag', source='src/components/SlideToConfirm.tsx:40-60'),
 ]
 
-RX = 'src/screens/events/reactions/'
+RX = 'lib/vingo/bid/reactions.dart (main branch)'
 reactions = [
-    anim('reaction.float', 'Reaction float (one per tap)', 0, 1400, [
-        {'property': 'translateY', 'formula': '−260 · (0.6t + 0.4 · (1 − (1 − t)²))', 'unit': 'dp', 'note': 't = elapsed / 1400, linear clock'},
+    anim('reaction.float', 'Reaction float (one per tap)', 0, 1800, [
+        {'property': 'translateY', 'formula': '−360 · (0.6t + 0.4 · (1 − (1 − t)²))', 'unit': 'dp', 'note': 't = elapsed / 1800, linear clock'},
         {'property': 'translateX', 'formula': 'drift · t^1.2 + wobble · (sin(2π · 1.1t + phase) − sin(phase)) + jitter', 'unit': 'dp',
          'random': 'drift −26…−8, wobble 4…7, phase 0…2π, jitter ±6 (per float)'},
-        {'property': 'scale', 'formula': '0–120 ms: 0.5 → 1 easeOutBack(1.4); hold; last 40 %: 1 → 0.85 easeInOutQuad'},
-        {'property': 'opacity', 'formula': '0–100 ms: 0 → 0.85 easeOutQuad; hold to 45 %; then → 0 easeInQuad'},
-        {'property': 'rotate', 'formula': 'r0 + 6 · sin(2π · 0.9t + phase2)', 'unit': 'deg', 'random': 'r0 −10…10, phase2 0…2π'}],
+        {'property': 'scale', 'formula': '0–160 ms: 0.6 → 1 easeOutBack(1.4); then 1 → 0.5 easeInOutQuad over the rest'},
+        {'property': 'opacity', 'formula': '0–100 ms: 0 → 1 easeOutQuad; hold to 60 %; then → 0 easeInQuad'},
+        {'property': 'rotate', 'formula': 'r0 + 6 · sin(2π · 0.9t + phase2)', 'unit': 'deg', 'random': 'r0 −10…10, phase2 0…2π'},
+        {'property': 'shadow', 'value': '#00000040, blur 8, offset (0, 3)'}],
         'tap an emoji in the picker', lottie='lottie/reactions/ff_reaction_<emoji>.json (markers a, b, c: three fixed paths)',
-        source=RX + 'motion.ts, ReactionLayer.tsx',
-        note='24 dp emoji. Starts with its bottom-centre 6 dp above the reaction button\'s top-centre. Max 14 alive; the oldest goes first. Selection haptic per tap.'),
-    anim('reaction.ambient', 'Other people\'s reactions', 0, 1400, [
-        {'property': 'all', 'value': 'same as reaction.float, at 20 dp and 0.75 × the opacity'}],
-        'live feed (demo: one every 350–1200 ms, 55 % 🔥)', lottie='same files, scaled 20/24 about the spawn point, opacity 0.75',
-        source=RX + 'ReactionLayer.tsx'),
-    anim('reaction.picker', 'Emoji picker opens / closes', 0, 180, [
-        {'property': 'opacity', 'from': 0, 'to': 1, 'curve': 'easeOutCubic', 'close': '140 ms easeInQuad'},
-        {'property': 'scale', 'from': 0.88, 'to': 1, 'origin': 'right edge of the pill'},
-        {'property': 'page wash (white)', 'from': 0, 'to': 0.62},
-        {'property': 'button glyph', 'value': '🔥 cross-fades to ×'}],
-        'tap the reaction button', source=RX + 'PdpReactionsScreen.tsx',
+        source=RX,
+        note='46 dp emoji, drawn in front of the picker wash. Starts with its bottom-centre 6 dp above the reaction button\'s top-centre. Max 24 alive; the oldest goes first. Selection haptic per tap.'),
+    anim('reaction.ambient', 'Other people\'s reactions', 0, 1800, [
+        {'property': 'all', 'value': 'same as reaction.float, at 24 dp and 0.7 × the opacity'}],
+        'live feed (demo: one every 350–1200 ms, 55 % 🔥)', lottie='same files, markers ambient_a, ambient_b, ambient_c',
+        source=RX),
+    anim('reaction.picker', 'Emoji picker opens / closes', 0, 1000, [
+        {'property': 'progress v', 'from': 0, 'to': 1, 'curve': spring('pickerOpen', rn.Spring.physical(320, 24), 0, 1, 'stiffness 320, damping 24'),
+         'close': '180 ms cubic(0.32, 0, 0.67, 0) back to 0'},
+        {'property': 'pill opacity', 'formula': 'clamp(v)'},
+        {'property': 'pill scale', 'formula': '0.4 + 0.6 · v', 'origin': 'right edge of the pill'},
+        {'property': 'page wash (white)', 'formula': '0.62 · clamp(v)'},
+        {'property': 'cells', 'value': 'each pops in 0.3 → 1 after 30 · (4 − i) + 40 ms (nearest the button first)',
+         'curve': spring('cellIn', rn.Spring.physical(420, 16), 0.3, 1, 'stiffness 420, damping 16')},
+        {'property': 'button glyph', 'value': '🔥 opacity 1 − 2v, scale 1 − 0.4v; + opacity 2v − 1, rotate −45° · v (reads as ×)'}],
+        'tap the reaction button', lottie='lottie/reactions/ff_reaction_picker.json (markers open, close; 402 × 874 full screen)', source=RX,
         note='Stays open while you tap; closes after 4 s without a tap, on ×, or on a tap outside.'),
     anim('reaction.button.press', 'Reaction button press', 0, None, [
-        {'property': 'scale', 'from': 0.9, 'to': 1, 'curve': spring('buttonSpring', rn.Spring.origami(4, 260), 0.9, 1, '{ friction: 4, tension: 260 }')}],
-        'tap', source=RX + 'PdpReactionsScreen.tsx'),
-    anim('reaction.cell.pop', 'Picker emoji pop', 0, None, [
-        {'property': 'scale', 'from': 1.25, 'to': 1, 'curve': spring('cellSpring', rn.Spring.origami(5, 220), 1.25, 1, '{ friction: 5, tension: 220 }')}],
-        'tap', source=RX + 'PdpReactionsScreen.tsx'),
+        {'property': 'scale', 'from': 1, 'to': 0.9, 'curve': spring('press', rn.Spring.physical(900, 60), 1, 0.9, 'stiffness 900, damping 60')},
+        {'property': 'scale (release)', 'from': 0.9, 'to': 1, 'curve': spring('release', rn.Spring.physical(420, 18), 0.9, 1, 'stiffness 420, damping 18')}],
+        'tap', source='lib/vingo/widgets/primitives.dart · Pressable'),
+    anim('reaction.cell.pop', 'Picker emoji press', 0, None, [
+        {'property': 'scale', 'from': 1, 'to': 1.25, 'curve': spring('press', rn.Spring.physical(900, 60), 1, 1.25, 'stiffness 900, damping 60')},
+        {'property': 'scale (release)', 'from': 1.25, 'to': 1, 'curve': spring('release', rn.Spring.physical(420, 18), 1.25, 1, 'stiffness 420, damping 18')}],
+        'tap', source='lib/vingo/widgets/primitives.dart · Pressable'),
 ]
 for a in reactions:
     a['flutter'] = 'dart/reaction_float.dart · ' + {
         'reaction.float': 'ReactionLayer + ReactionLayerController.spawn (or ReactionLottieFloat)', 'reaction.ambient': 'ReactionLayerController.spawnAmbient',
-        'reaction.picker': 'ReactionMotion.pickerIn / pickerOut / pickerScaleFrom / washOpacity', 'reaction.button.press': 'ReactionMotion.pressScale, buttonSpring',
-        'reaction.cell.pop': 'ReactionMotion.cellPop, cellSpring'}[a['id']]
+        'reaction.picker': 'ReactionMotion.pickerOpenSpring / pickerOut / pickerOutCurve / pickerScaleFrom / washOpacity / cellInSpring',
+        'reaction.button.press': 'ReactionMotion.pressScale, pressSpring, releaseSpring',
+        'reaction.cell.pop': 'ReactionMotion.cellPop, pressSpring, releaseSpring'}[a['id']]
 
 spec_only = [
     {'id': 'spec.live_rows', 'name': 'Live position rows', 'status': 'In the Figma motion spec only (not built in the prototype)',

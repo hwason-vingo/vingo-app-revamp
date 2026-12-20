@@ -12,7 +12,6 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -35,32 +34,33 @@ enum Reaction {
 
 /// Every number of the float, and the curves, 1:1 with the app.
 abstract final class ReactionMotion {
-  static const duration = Duration(milliseconds: 1400);
-  static const double durationMs = 1400;
-  static const double rise = 260; // dp
-  static const double size = 24; // dp, your own taps
-  static const double ambientSize = 20; // dp, other people's reactions
-  static const double ambientOpacity = 0.75; // × peak, other people's reactions
-  static const double peak = 0.85; // opacity
+  static const duration = Duration(milliseconds: 1800);
+  static const double durationMs = 1800;
+  static const double rise = 360; // dp
+  static const double size = 46; // dp, your own taps
+  static const double ambientSize = 24; // dp, other people's reactions
+  static const double ambientOpacity = 0.7; // × peak, other people's reactions
+  static const double peak = 1.0; // opacity (a soft shadow keeps it readable on any photo)
   static const double spawnAbove = 6; // dp above the button's top edge
   static const double jitterX = 6; // ± dp
-  static const int maxAlive = 14; // the oldest float goes first
+  static const int maxAlive = 24; // the oldest float goes first
   static const ambientEveryMs = (350, 1200); // one of someone else's reactions every 350–1200 ms
   static const pickerIdle = Duration(milliseconds: 4000); // picker closes after this long without a tap
-  static const pressScale = 0.9; // reaction button on tap, then springs back (buttonSpring)
+  static const pressScale = 0.9; // reaction button on tap (pressSpring), then back (releaseSpring)
 
   // Picker (05 Reactions): a white pill that grows from its right edge, next to the button (which turns into ×).
-  static const pickerIn = Duration(milliseconds: 180); // opacity 0 → 1, scale 0.88 → 1, Cubic ease-out
-  static const pickerOut = Duration(milliseconds: 140); // reverse, Quad ease-in
-  static const double pickerScaleFrom = 0.88;
-  static const double washOpacity = 0.62; // white wash over the page while the picker is open, same timing
-  static const double cellPop = 1.25; // tapped emoji in the picker, then springs back (cellSpring)
-
-  /// RN `Animated.spring({ friction: 4, tension: 260 })`.
-  static const buttonSpring = SpringDescription(mass: 1, stiffness: 1026.6, damping: 13);
-
-  /// RN `Animated.spring({ friction: 5, tension: 220 })`.
-  static const cellSpring = SpringDescription(mass: 1, stiffness: 881.8, damping: 16);
+  // Progress v runs on an unbounded controller: open = spring 0 → 1, close = 180 ms cubic(0.32, 0, 0.67, 0) back to 0.
+  // Pill: opacity clamp(v), scale 0.4 + 0.6·v about its right edge. Wash: white at 0.62·clamp(v).
+  static const pickerOpenSpring = SpringDescription(mass: 1, stiffness: 320, damping: 24);
+  static const pickerOut = Duration(milliseconds: 180);
+  static const pickerOutCurve = Cubic(0.32, 0, 0.67, 0);
+  static const double pickerScaleFrom = 0.4;
+  static const double washOpacity = 0.62;
+  // Each picker cell pops in from 0.3 after 30·(4 − i) + 40 ms (nearest the button first) on cellInSpring.
+  static const cellInSpring = SpringDescription(mass: 1, stiffness: 420, damping: 16);
+  static const double cellPop = 1.25; // tapped emoji in the picker: press spring, then release spring
+  static const pressSpring = SpringDescription(mass: 1, stiffness: 900, damping: 60);
+  static const releaseSpring = SpringDescription(mass: 1, stiffness: 420, damping: 18);
 
   static const _tau = math.pi * 2;
 
@@ -72,23 +72,22 @@ abstract final class ReactionMotion {
       p.drift * math.pow(t, 1.2) + p.wobble * (math.sin(_tau * 1.1 * t + p.phase) - math.sin(p.phase));
   static double y(double t) => -rise * (0.6 * t + 0.4 * (1 - (1 - t) * (1 - t)));
 
-  /// 0.5 → 1 with a small overshoot in the first 120 ms, holds, then 1 → 0.85 over the last 40 %.
+  /// Pops in 0.6 → 1 (ease-out-back) in 160 ms, then shrinks steadily to half as it climbs.
   static double scale(double t) {
     final ms = t * durationMs;
-    if (ms < 120) return 0.5 + 0.5 * _easeOutBack(ms / 120);
-    if (t < 0.6) return 1;
-    return 1 - 0.15 * _easeInOut((t - 0.6) / 0.4);
+    if (ms < 160) return 0.6 + 0.4 * _easeOutBack(ms / 160);
+    return 1 - 0.5 * _easeInOut(((ms - 160) / (durationMs - 160)).clamp(0.0, 1.0));
   }
 
-  /// 0 → peak in 100 ms (ease-out), holds to 45 %, then ease-in to 0.
+  /// 0 → peak in 100 ms (ease-out), holds to 60 %, then ease-in to 0.
   static double opacity(double t, [double top = peak]) {
     final ms = t * durationMs;
     if (ms < 100) {
       final k = ms / 100;
       return top * (1 - (1 - k) * (1 - k));
     }
-    if (t < 0.45) return top;
-    final k = ((t - 0.45) / 0.55).clamp(0.0, 1.0);
+    if (t < 0.6) return top;
+    final k = ((t - 0.6) / 0.4).clamp(0.0, 1.0);
     return top * (1 - k * k);
   }
 
@@ -126,13 +125,13 @@ class FloatPath {
 class ReactionLayerController {
   _ReactionLayerState? _state;
 
-  /// Your own tap: 24 dp, full peak. Fires a selection haptic.
+  /// Your own tap: 46 dp, full peak. Fires a selection haptic.
   void spawn(Reaction r) {
     HapticFeedback.selectionClick();
     _state?._add(r, mine: true);
   }
 
-  /// Someone else's reaction (from the socket): 20 dp, 75 % of the peak.
+  /// Someone else's reaction (from the socket): 24 dp, 70 % of the peak.
   void spawnAmbient(Reaction r) => _state?._add(r, mine: false);
 }
 
@@ -190,14 +189,15 @@ class _ReactionLayerState extends State<ReactionLayer> with SingleTickerProvider
   @override
   void didUpdateWidget(ReactionLayer old) {
     super.didUpdateWidget(old);
-    old.controller._state = null;
+    if (old.controller._state == this) old.controller._state = null;
     widget.controller._state = this;
     if (widget.ambient && !_ticker.isActive) _ticker.start();
   }
 
   @override
   void dispose() {
-    widget.controller._state = null;
+    // A remounted layer (e.g. the picker inserted above it) registers before the old one is disposed.
+    if (widget.controller._state == this) widget.controller._state = null;
     _ticker.dispose();
     super.dispose();
   }
@@ -232,7 +232,9 @@ class _ReactionLayerState extends State<ReactionLayer> with SingleTickerProvider
     final s = f.size;
     final face = widget.imageFor != null
         ? Image(image: widget.imageFor!(f.reaction), width: s, height: s, filterQuality: FilterQuality.medium)
-        : Text(f.reaction.glyph, textAlign: TextAlign.center, style: TextStyle(fontSize: s * 0.92, height: 1.0));
+        : Text(f.reaction.glyph, textAlign: TextAlign.center, style: TextStyle(fontSize: s * 0.92, height: 1.0, shadows: const [
+            Shadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 3)),
+          ]));
     // The emoji's bottom-centre starts at the spawn point; scale and tilt act about its centre.
     return Positioned(
       left: o.dx - s / 2 + f.path.jitter + ReactionMotion.x(t, f.path),
@@ -253,9 +255,9 @@ class _ReactionLayerState extends State<ReactionLayer> with SingleTickerProvider
 // ───────────────────────── Lottie float ─────────────────────────
 
 /// One float from the Lottie file: plays a random path (marker a, b or c) once, then calls [onDone].
-/// Size it 96 × 300 and place it so canvas point (64, 292) sits on the reaction button's top-centre:
+/// Size it 150 × 420 and place it so canvas point (76, 418) sits on the reaction button's top-centre:
 ///
-///   Positioned(left: buttonCentreX - 64, top: buttonTop - 292, width: 96, height: 300,
+///   Positioned(left: buttonCentreX - 76, top: buttonTop - 418, width: 150, height: 420,
 ///              child: ReactionLottieFloat(reaction: r, onDone: () => remove(key)))
 ///
 /// Add one per tap (they overlap freely); keep at most [ReactionMotion.maxAlive].
@@ -265,10 +267,10 @@ class ReactionLottieFloat extends StatefulWidget {
   final Reaction reaction;
   final VoidCallback? onDone;
 
-  /// 'a' | 'b' | 'c'; null picks one at random.
+  /// 'a' | 'b' | 'c'; null picks one at random. With [ambient], plays 'ambient_a|b|c' instead.
   final String? marker;
 
-  /// Other people's reaction: drawn at 20/24 size and 75 % opacity.
+  /// Other people's reaction: the file's ambient markers (24 dp, 70 % opacity).
   final bool ambient;
 
   @override
@@ -286,7 +288,7 @@ class _ReactionLottieFloatState extends State<ReactionLottieFloat> with SingleTi
   }
 
   void _loaded(LottieComposition comp) {
-    final name = widget.marker ?? const ['a', 'b', 'c'][_rng.nextInt(3)];
+    final name = (widget.ambient ? 'ambient_' : '') + (widget.marker ?? const ['a', 'b', 'c'][_rng.nextInt(3)]);
     final m = comp.getMarker(name)!;
     _c.duration = comp.duration;
     _c.value = m.start;
@@ -295,25 +297,14 @@ class _ReactionLottieFloatState extends State<ReactionLottieFloat> with SingleTi
 
   @override
   Widget build(BuildContext context) {
-    Widget w = Lottie.asset(
+    final w = Lottie.asset(
       widget.reaction.lottieAsset,
       controller: _c,
       onLoaded: _loaded,
-      width: 96,
-      height: 300,
+      width: 150,
+      height: 420,
       options: LottieOptions(enableApplyingOpacityToLayers: true),
     );
-    if (widget.ambient) {
-      // shrink about the spawn point (64, 286), fade to 75 %
-      w = Opacity(
-        opacity: ReactionMotion.ambientOpacity,
-        child: Transform.scale(
-          scale: ReactionMotion.ambientSize / ReactionMotion.size,
-          alignment: const Alignment(64 / 48 - 1, 286 / 150 - 1),
-          child: w,
-        ),
-      );
-    }
     return IgnorePointer(child: w);
   }
 }
