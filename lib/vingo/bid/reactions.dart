@@ -341,14 +341,15 @@ class _ReactionLayerState extends State<ReactionLayer> with SingleTickerProvider
   @override
   void didUpdateWidget(ReactionLayer old) {
     super.didUpdateWidget(old);
-    old.controller._state = null;
+    if (old.controller._state == this) old.controller._state = null;
     widget.controller._state = this;
     if (widget.ambient && !_ticker.isActive) _ticker.start();
   }
 
   @override
   void dispose() {
-    widget.controller._state = null;
+    // The layer remounts when the picker opens above it; only let go of the controller if a newer layer hasn't taken it.
+    if (widget.controller._state == this) widget.controller._state = null;
     _ticker.dispose();
     super.dispose();
   }
