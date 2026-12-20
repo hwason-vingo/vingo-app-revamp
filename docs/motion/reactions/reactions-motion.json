@@ -1,0 +1,36 @@
+{
+  "source": "lib/vingo/bid/reactions.dart",
+  "float": {
+    "duration_ms": 1800,
+    "rise_dp": 360,
+    "size_dp": 46,
+    "glyph_scale": 0.92,
+    "peak_opacity": 1.0,
+    "shadow": { "color": "#00000040", "blur": 8, "offset": [0, 3] },
+    "spawn_above_button_dp": 6,
+    "jitter_x_dp": 6,
+    "max_alive": 24,
+    "x": "drift * t^1.2 + wobble * (sin(2pi*1.1*t + phase) - sin(phase))",
+    "y": "-rise * (0.6*t + 0.4*(1 - (1-t)^2))",
+    "scale": "ms < 160: 0.6 + 0.4*easeOutBack(ms/160, s=1.4); else 1 - 0.5*easeInOut((ms-160)/1640)",
+    "opacity": "ms < 100: peak*(1-(1-ms/100)^2); t < 0.6: peak; else peak*(1-k^2), k=(t-0.6)/0.4",
+    "rotation_deg": "r0 + 6*sin(2pi*0.9*t + phase2)",
+    "random_per_float": { "drift": [-26, -8], "wobble": [4, 7], "phase": [0, 6.2832], "phase2": [0, 6.2832], "r0": [-10, 10], "jitter": [-6, 6] }
+  },
+  "ambient": {
+    "size_dp": 24,
+    "opacity": 0.7,
+    "every_ms": [350, 1200],
+    "fire_share": 0.55
+  },
+  "picker": {
+    "open": { "spring": { "mass": 1, "stiffness": 320, "damping": 24 }, "from": 0, "to": 1 },
+    "close": { "duration_ms": 180, "curve": "cubic(0.32, 0, 0.67, 0)" },
+    "idle_close_ms": 4000,
+    "wash": { "color": "#FFFFFF", "opacity": "0.62 * v" },
+    "pill": { "size": [242, 50], "gap_to_button": 8, "scale": "0.4 + 0.6*v from centre-right", "opacity": "v", "radius": 999, "border": "1px #D1D1D1", "shadow": ["0 12 40 #00000029", "0 4 12 #0000001A"] },
+    "cells": { "size": 44, "gap": 2, "emoji_pt": 26, "pop_in": { "from_scale": 0.3, "delay_ms": "30*(4-i) + 40", "spring": { "stiffness": 420, "damping": 16 } } },
+    "button": { "size": 48, "fire_pt": 22, "fire": "opacity 1-2v, scale 1-0.4v", "plus": "opacity 2v-1, rotate -45deg*v (reads as x)" },
+    "press": { "scale": 1.25, "press_spring": { "stiffness": 900, "damping": 60 }, "release_spring": { "stiffness": 420, "damping": 18 } }
+  }
+}
