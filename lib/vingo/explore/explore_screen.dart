@@ -91,7 +91,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       if (!mounted || !_tabs.hasClients) return;
       var x = 0.0;
       for (var i = 0; i < _sel; i++) {
-        x += _ExploreTab.widthFor(_cats[i].name, false) + XD.tabGap;
+        x += _ExploreTab.widthFor(_cats[i].explore, false) + XD.tabGap;
       }
       final target = x.clamp(0.0, _tabs.position.maxScrollExtent);
       if (animate) {
@@ -178,7 +178,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         itemCount: _cats.length,
                         separatorBuilder: (_, _) => const SizedBox(width: XD.tabGap),
                         itemBuilder: (_, i) =>
-                            _ExploreTab(label: _cats[i].name, selected: i == _sel, onTap: () => _tapTab(i)),
+                            _ExploreTab(label: _cats[i].explore, selected: i == _sel, onTap: () => _tapTab(i)),
                       ),
                     ),
                     const SizedBox(height: XD.posterTop - XD.tabsTop - XD.tabHeight),
@@ -324,7 +324,7 @@ class _JumpIntoState extends State<_JumpInto> with SingleTickerProviderStateMixi
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: _stagger(0, Text('Jump into ${c.name}', style: VFont.pjs(20, FontWeight.w700, VC.ink))),
+          child: _stagger(0, Text('Jump into ${c.explore}', style: VFont.pjs(20, FontWeight.w700, VC.ink))),
         ),
         const SizedBox(height: XD.titleGap),
         SizedBox(

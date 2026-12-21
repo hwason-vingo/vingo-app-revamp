@@ -18,7 +18,7 @@ import 'widgets/primitives.dart';
 /// Web deep links for QA (also used by tool/vingo_shots.mjs):
 ///   ?hub=events | coming        open Home with that hub selected
 ///   ?category=3                 open Home with that category tab selected
-///   ?tab=explore[&cat=N]        open the Explore tab (N = 0 Gaming … 9 Gardening; default Collectibles)
+///   ?tab=explore[&cat=N]        open the Explore tab (N = 0 Electronics … 16 Beauty; default 1 Collectibles)
 ///   ?page=`id`                  push a registered inner page on top (see debug_routes.dart)
 ///   &slow=8                     play every animation 8× slower (motion review)
 ///   &bare=1                     no bezel (exact 402 × 874 for pixel diffs)
