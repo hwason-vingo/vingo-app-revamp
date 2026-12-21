@@ -1,0 +1,62 @@
+{
+  "about": "Motion for the two gold celebration overlays on the PDP. Every value matches lib/vingo/events/end_of_bid/won_sheet.dart and lib/vingo/bid/bid_live_overlay.dart. Times are ms from the moment the overlay mounts. 'spring' = mass 1, stiffness, damping (Flutter SpringDescription). Positions are in the 402-wide Figma grid.",
+  "figma": {
+    "file": "5O9okqX3nC2RU5GPTQ0YRO",
+    "page": "Dev handoff - Final Events",
+    "wonOverlay": "1777:1776",
+    "wonSheet": "1787:1903",
+    "wonSpec": "1788:1944",
+    "bidLiveOverlay": "2122:3178",
+    "topBidderCard": "2564:3587",
+    "trophyAsset": "2564:3540"
+  },
+  "wonSheet": {
+    "trigger": "Drop ends while you hold #1 (PDP _endDrop).",
+    "frost": { "opacity": [0, 1], "duration": 240, "ease": "easeOutQuad", "blurSigma": 12, "fill": "#FFFFFF @88% + #000000 @5%" },
+    "sheet": { "translateY": [560, 0], "spring": { "stiffness": 220, "damping": 20 } },
+    "rays": { "start": 120, "duration": 500, "opacity": [0, 1], "scale": [0.9, 1], "rotate": "360° every 24000 ms, continuous", "count": 22, "radius": 230, "centre": [201, 126] },
+    "streaks": { "start": 200, "duration": 600, "opacity": [0, 0.38], "slideX": [-24, 0], "angle": 38 },
+    "glow": { "start": 120, "duration": 420, "scale": [0.8, 1], "breathe": { "amplitude": 0.04, "period": 2400, "fadeInFrom": 900 }, "size": [300, 220] },
+    "haloRings": { "start": 220, "duration": 500, "scale": [0.85, 1], "opacity": [0, 0.25], "diameters": [196, 150] },
+    "ripple": { "start": 380, "duration": 1000, "diameter": [150, 350], "opacity": [0.35, 0], "stroke": 1.5 },
+    "trophy": { "start": 140, "spring": { "stiffness": 280, "damping": 15 }, "scale": [0.6, 1], "rotate": [-8, 0], "translateY": [28, 0], "opacityIn": 180, "float": { "amplitude": 3, "period": 3000, "fadeInFrom": 1100 }, "size": 158, "at": [122, 36] },
+    "floorShadow": { "followsTrophy": true, "scaleX": [0.5, 1], "shrinkWhenUp": 0.06 },
+    "particles": {
+      "burstFrom": [201, 115],
+      "start": "260 + index × 14",
+      "duration": 700,
+      "ease": "easeOutCubic",
+      "spin": "±240° → 0",
+      "bob": { "amplitude": 3, "period": 2600, "phase": "index × 0.9 rad" },
+      "glintTwinkle": { "scale": [0.6, 1], "period": 1600 },
+      "order": ["4 coins", "7 confetti", "5 glints"]
+    },
+    "dust": { "start": "450 + index × 20", "duration": 400, "twinkle": { "range": [0.75, 1], "period": 1300 }, "count": 26 },
+    "copy": { "title": { "start": 300, "duration": 380, "riseY": 10 }, "body": { "start": 360, "duration": 380, "riseY": 10 }, "buttons": { "start": 420, "duration": 380, "riseY": 10 } },
+    "paySweep": { "start": 900, "duration": 750, "ease": "easeInOutQuad", "band": "56 wide, white 0 → 55% → 0, 20°" },
+    "haptic": { "at": 420, "type": "mediumImpact" },
+    "dismiss": { "how": "Later, tap the frost, drag down past 110 pt or flick > 1000 pt/s", "sheet": "translateY → 560, 220 ms easeInCubic", "frost": "→ 0, 200 ms" },
+    "countdown": "ticks every second, tabular figures; closes at 00:00:00"
+  },
+  "bidLive": {
+    "trigger": "Every accepted slide-to-bid or Custom bid after the first one (PDP _bid).",
+    "frost": { "opacity": [0, 1], "duration": 200, "ease": "easeOutQuad" },
+    "headline": { "start": 60, "duration": 320, "riseY": 12 },
+    "sub": { "start": 120, "duration": 320, "riseY": 12 },
+    "glow": { "start": 150, "duration": 500, "scale": [0.6, 1], "size": [360, 170] },
+    "card": { "start": 80, "spring": { "stiffness": 260, "damping": 20 }, "scale": [0.86, 1], "translateY": [40, 0], "rotateX": [12, 0], "perspective": 0.0012, "float": { "amplitude": 2, "period": 3200, "fadeInFrom": 1400 } },
+    "octagon": { "start": 140, "spring": { "stiffness": 200, "damping": 16 }, "rotate": [-20, 0], "scale": [0.8, 1] },
+    "coin": { "start": 260, "duration": 560, "ease": "easeOutBack(1.3)", "rotateY": [180, 0], "perspective": 0.0015, "scale": [0.7, 1], "emblemShownWhen": "cos(angle) > 0" },
+    "coinHalo": { "start": 480, "duration": 400, "pulse": { "start": 760, "duration": 500, "amount": 0.12 } },
+    "crown": { "start": 640, "duration": 320, "ease": "easeOutBack(1.6)", "translateY": [-8, 0] },
+    "eyebrow": { "start": 520, "duration": 260, "riseY": 6 },
+    "title": { "start": 580, "duration": 360, "ease": "easeOutBack(1.4)", "scale": [0.9, 1] },
+    "chip": { "start": 680, "duration": 300, "riseY": 8 },
+    "countUp": { "start": 560, "duration": 520, "from": "your previous bid", "to": "this bid" },
+    "sheen": { "start": 700, "duration": 900, "ease": "easeOutCubic", "slideX": [-260, 0] },
+    "glints": { "start": 820, "duration": 300, "twinkle": { "range": [0.55, 1], "period": 1500 } },
+    "haptic": { "at": 780, "type": "mediumImpact" },
+    "dismiss": { "auto": 2400, "orTap": true, "duration": 220, "opacity": [1, 0], "scale": [1, 0.96] },
+    "rank2plus": "Coin shows #rank, eyebrow 'YOUR BID IS LIVE AT', title is the amount (counts up), chip '#rank of total · raise to lead', headline 'Your bid of ₹… is live', sub 'Raise it any time to take the lead'."
+  }
+}
