@@ -98,10 +98,10 @@ class _CategoryResultsPageState extends State<CategoryResultsPage> {
                       physics: const BouncingScrollPhysics(),
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       children: [
-                        const _Chip(label: 'Newest', selected: true, sort: true),
+                        const CatChip(label: 'Newest', selected: true, sort: true),
                         for (final q in chips) ...[
                           const SizedBox(width: 8),
-                          _Chip(
+                          CatChip(
                             label: q,
                             selected: _quick.contains(q),
                             onTap: () => setState(() => _quick.contains(q) ? _quick.remove(q) : _quick.add(q)),
@@ -125,7 +125,7 @@ class _CategoryResultsPageState extends State<CategoryResultsPage> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        _FiltersButton(count: _quick.length),
+                        CatFiltersButton(count: _quick.length),
                       ],
                     ),
                   ),
@@ -278,8 +278,8 @@ class _HeaderState extends State<_Header> {
 
 /// Category/Chip (2208:267): h34, padding 14, pill, Geist 14/18. Selected = #171B24 / white,
 /// default = #F2F2F4 / #171B24. The sort chip carries a 12 px down chevron (4 gap).
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.selected, this.sort = false, this.onTap});
+class CatChip extends StatelessWidget {
+  const CatChip({super.key, required this.label, required this.selected, this.sort = false, this.onTap});
   final String label;
   final bool selected, sort;
   final VoidCallback? onTap;
@@ -312,8 +312,8 @@ class _Chip extends StatelessWidget {
 
 /// Category/Filters button (2208:274): h29, padding 6 / 12, Geist SemiBold 13/17.
 /// Default "Filters" on #F2F2F4; applied "Filters · `<count>`" on #171B24.
-class _FiltersButton extends StatelessWidget {
-  const _FiltersButton({required this.count});
+class CatFiltersButton extends StatelessWidget {
+  const CatFiltersButton({super.key, required this.count});
   final int count;
 
   @override

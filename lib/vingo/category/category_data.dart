@@ -709,15 +709,33 @@ CategoryDef? categoryNamed(String name) {
   return null;
 }
 
-/// Every listing across the categories — "More Finds" (no sub-categories, straight to listings).
+/// More Finds theme (More Finds · spec 2488:212): header #E2E2E8 · tint #F2F2F5 · scrim #1F1F26.
+const kMoreFindsColors = CatColors(Color(0xFFE2E2E8), Color(0xFFF2F2F5), Color(0xFF1F1F26), Color(0xFF1F1F26));
+
+/// Category · More Finds · full screen (2486:19628): the eight listings of the mock, newest first.
+const kMoreFindsFeatured = [
+  CatItem('090f75ee5f673b48', 'Harry Potter box set', 'Rohan', 'Like new', '₹2,400'),
+  CatItem('9a023719e45c3049', 'Celestron 70 mm', 'Meera', 'Good', '₹7,500'),
+  CatItem('8628ccadba9a9ba7', 'Stanley 60-pc toolbox', 'Sara', 'Like new', '₹3,400'),
+  CatItem('1a2a61b8093e5c3c', "Levi's denim jacket", 'Kabir', 'Good', '₹2,200'),
+  CatItem('029ca63eaf1ce567', 'Wooden TV unit', 'Ishaan', 'Like new', '₹5,200'),
+  CatItem('eb593c327d1bb343', 'Catan board game', 'Diya', 'Like new', '₹2,100'),
+  CatItem('935e1a439aac5b0f', 'Lifelong massage gun', 'Zoya', 'Like new', '₹2,200'),
+  CatItem('e676594ac18c70a5', 'AT cabin trolley', 'Arjun', 'Like new', '₹3,800'),
+];
+
+/// "More Finds" feed: the mock's eight listings, then every other listing across the categories
+/// (interleaved so the feed mixes categories). Cards drop the revised price on this page.
 List<CatItem> get kMoreFindsListings {
-  final seen = <String>{};
+  final seen = {for (final f in kMoreFindsFeatured) f.image};
   final lists = [for (final c in kCategoryDefs) c.listings];
-  final out = <CatItem>[];
-  // Interleave so the feed mixes categories.
+  final out = <CatItem>[...kMoreFindsFeatured];
   for (var i = 0; lists.any((l) => i < l.length); i++) {
     for (final l in lists) {
-      if (i < l.length && seen.add(l[i].image)) out.add(l[i]);
+      if (i < l.length && seen.add(l[i].image)) {
+        final x = l[i];
+        out.add(CatItem(x.image, x.name, x.seller, x.condition, x.price, likes: x.likes));
+      }
     }
   }
   return out;

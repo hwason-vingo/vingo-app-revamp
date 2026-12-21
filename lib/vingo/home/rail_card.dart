@@ -46,10 +46,14 @@ class RailItem {
 /// Taps spring the card down ([Pressable]); the likes pill toggles the wishlist (count ±1, heart
 /// fills red with a pop cue). Reused by Categories (lib/vingo/category) — keep the API stable.
 class RailCard extends StatelessWidget {
-  const RailCard({super.key, required this.item, this.onTap, this.onWishlist, this.fill = false});
+  const RailCard({super.key, required this.item, this.onTap, this.onWishlist, this.fill = false, this.photoSize});
 
   /// Grid use: stretch to the column width (square photo) instead of the 148 px rail size.
   final bool fill;
+
+  /// With [fill]: keep the photo at this size while the text column takes the full width
+  /// (More Finds grid, 2486:20147: 179 wide cards with 148 photos).
+  final double? photoSize;
 
   final RailItem item;
   final VoidCallback? onTap;
@@ -65,7 +69,7 @@ class RailCard extends StatelessWidget {
       : _card(context, width);
 
   Widget _card(BuildContext context, double width) {
-    final photo = width, height = RailCard.height - RailCard.photo + width;
+    final photo = photoSize ?? width, height = RailCard.height - RailCard.photo + photo;
     final it = item;
     return Pressable(
       onTap: onTap ?? () {},

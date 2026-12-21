@@ -1,14 +1,16 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../home/rail_card.dart' show RailCard;
 import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'category_banner.dart';
 import 'category_data.dart';
 import 'category_rail.dart';
-import 'filter_card.dart' show kCatLabel, kCatMeta;
+import 'filter_card.dart' show kCatMeta;
 import 'filter_sections.dart';
 import 'results_page.dart';
+import 'sell_tile.dart';
 
 /// The feed under the home header when a category tab (not "For You") is selected — §06 mocks:
 /// banner carousel → 28 → filter section (ends on the sell tile) → 36 → rails (36 apart).
@@ -57,38 +59,103 @@ class _CategoryFeed extends StatelessWidget {
   }
 }
 
-/// "More Finds": no sub-categories, so no banner or filter section — straight to listings.
-class MoreFindsBody extends StatelessWidget {
+/// Category · More Finds · full screen (2486:19628) + spec (2488:212): no sub-categories, so no
+/// banner, filter section or rails. Body padding 16 / 24 → chip track (sort chip + quick filters,
+/// gap 8) → 16 → Category/Results meta → Results grid · 2 col with the Wide sell tile after the
+/// second row. No Trending badge on this page.
+class MoreFindsBody extends StatefulWidget {
   const MoreFindsBody({super.key});
+
+  static const quick = ['Near me', 'Under ₹1,000', 'Like new', 'Verified sellers', 'Free pickup'];
+
+  @override
+  State<MoreFindsBody> createState() => _MoreFindsBodyState();
+}
+
+class _MoreFindsBodyState extends State<MoreFindsBody> {
+  final _quick = <String>{};
 
   @override
   Widget build(BuildContext context) {
     final items = kMoreFindsListings;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Text('More Finds', style: VFont.pjs(20, FontWeight.w600, kCatLabel, height: 1.1, ls: -0.4)),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-          child: Text(
-            '${items.length} listings across every category',
-            style: VFont.geist(13, FontWeight.w500, kCatMeta, height: 18 / 13),
+    return Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 34,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                const CatChip(label: 'Newest', selected: true, sort: true),
+                for (final q in MoreFindsBody.quick) ...[
+                  const SizedBox(width: 8),
+                  CatChip(
+                    label: q,
+                    selected: _quick.contains(q),
+                    onTap: () => setState(() => _quick.contains(q) ? _quick.remove(q) : _quick.add(q)),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
-        ListingGrid(items: items),
-      ],
+          const SizedBox(height: 16),
+          // Category/Results meta: "<count> listings · <sort>" + Filters button.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '1,248 listings · newest first',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: VFont.geist(14, FontWeight.w400, kCatMeta, height: 18 / 14),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                CatFiltersButton(count: _quick.length),
+              ],
+            ),
+          ),
+          ListingGrid(
+            items: items,
+            fill: false,
+            insertAfterRow: 2,
+            insert: const SellTile.wide(colors: kMoreFindsColors, height: 140, title: 'Got something else to sell?'),
+          ),
+        ],
+      ),
     );
   }
 }
 
 /// Results grid · 2 col: rail cards, column gap 12, row gap 20, 16 side padding.
 class ListingGrid extends StatelessWidget {
-  const ListingGrid({super.key, required this.items, this.trending = const {}});
+  const ListingGrid({
+    super.key,
+    required this.items,
+    this.trending = const {},
+    this.fill = true,
+    this.insert,
+    this.insertAfterRow = 2,
+  });
   final List<CatItem> items;
   final Set<int> trending;
+
+  /// Stretch the photo to the column (results pages) or keep the 148 rail card (More Finds mock).
+  final bool fill;
+
+  /// Optional full-width row (the sell tile) shown once after [insertAfterRow] rows.
+  final Widget? insert;
+  final int insertAfterRow;
+
+  Widget _card(int i) {
+    return railCard(items[i], trending: trending.contains(i), fill: true, photoSize: fill ? null : RailCard.photo);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,15 +165,14 @@ class ListingGrid extends StatelessWidget {
         children: [
           for (var r = 0; r < items.length; r += 2) ...[
             if (r > 0) const SizedBox(height: 20),
+            if (insert != null && r == insertAfterRow * 2) ...[insert!, const SizedBox(height: 20)],
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: railCard(items[r], trending: trending.contains(r), fill: true)),
+                Expanded(child: _card(r)),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: r + 1 < items.length
-                      ? railCard(items[r + 1], trending: trending.contains(r + 1), fill: true)
-                      : const SizedBox.shrink(),
+                  child: r + 1 < items.length ? _card(r + 1) : const SizedBox.shrink(),
                 ),
               ],
             ),

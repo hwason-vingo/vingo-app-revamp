@@ -54,7 +54,7 @@ assets/vingo/{header,nav,common,home,events,bid,category}/   exported from Figma
 - **Categories:** every tab after For You shows its category screen under the same header (canvas =
   `theme/<category>`, search placeholder per category): banner carousel, filter section in the §06 recommended
   layout ending on the Dashed sell tile, rails. A filter card opens the sub-category results page (sibling
-  sub-tiles switch in place, quick-filter chips toggle the Filters count). More Finds goes straight to listings.
+  sub-tiles switch in place, quick-filter chips toggle the Filters count). More Finds (2486:19628) goes straight to listings: pearl-grey header, "Search in More Finds", Newest + quick-filter chips, "1,248 listings · newest first" + Filters, 2-col grid with the Wide sell tile after 4 listings.
 - **Top Deals ⇄ Events ⇄ Coming soon:** the promo pills morph into the Events header (one 560 ms morph); the body
   fades through to the Events hub.
 - **Events:** "Drops of this week" coverflow (drag, snap, haptic), live countdowns (an "Opens in" drop goes live at

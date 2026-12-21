@@ -18,15 +18,17 @@ enum HomeHub { topDeals, events, comingSoon }
 final kCategories = ['For You', for (final c in kCategoryDefs) c.name, 'More Finds'];
 
 /// Header canvas colour per tab: `header/theme/for-you` and `Category/theme/<category>`.
-/// More Finds has no theme variable in the handoff, so it keeps the For You canvas.
+/// More Finds: `Category/theme/more-finds` #E2E2E8 (pearl grey, More Finds · spec 2488:212).
 final kCategoryTheme = <String, Color>{
   'For You': const Color(0xFFCDBBF7), // theme/for-you: light purple
   for (final c in kCategoryDefs) c.name: c.colors.theme,
-  'More Finds': const Color(0xFFCDBBF7),
+  'More Finds': kMoreFindsColors.theme,
 };
 
-/// "Search for `<term>`" per category (Figma category mocks); For You / More Finds keep rolling.
-final _searchTerm = <String, String>{for (final c in kCategoryDefs) c.name: c.search};
+/// "Search for `<term>`" per category (Figma category mocks); For You keeps rolling. More Finds
+/// reads "Search in More Finds" (2486:19639).
+final _searchTerm = <String, String>{for (final c in kCategoryDefs) c.name: c.search, 'More Finds': _inMoreFinds};
+const _inMoreFinds = 'in More Finds';
 
 final _tabCue = <String, CueKind>{
   'For You': CueKind.hop,
@@ -510,7 +512,7 @@ class _RollingSearchState extends State<_RollingSearch> with SingleTickerProvide
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Search for ', style: style),
+        Text(_cur == _inMoreFinds ? 'Search ' : 'Search for ', style: style),
         ClipRect(
           child: SizedBox(
             height: 20,
