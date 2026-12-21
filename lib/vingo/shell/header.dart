@@ -5,6 +5,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import '../category/category_data.dart';
 import '../widgets/cue.dart';
 import '../widgets/primitives.dart';
 
@@ -12,72 +13,35 @@ import '../widgets/primitives.dart';
 /// "Deals") and Coming soon switch the page into the expanded "event tabs" header.
 enum HomeHub { topDeals, events, comingSoon }
 
-/// Home/Category tab bar (Figma "Dev handoff · Categories" read-me): For You, the 10 categories,
+/// Home/Category tab bar (Figma "Dev handoff · Categories" read-me): For You, the 17 categories,
 /// More Finds. "For You" keeps the home feed; every other tab shows the category body.
-const kCategories = [
-  'For You',
-  'Gaming',
-  'Watches',
-  'Electronics',
-  'Collectibles',
-  'Photography',
-  'Music',
-  'Kids & Baby',
-  'Art & Handmade',
-  'Pets',
-  'Gardening',
-  'More Finds',
-];
+final kCategories = ['For You', for (final c in kCategoryDefs) c.name, 'More Finds'];
 
 /// Header canvas colour per tab: `header/theme/for-you` and `Category/theme/<category>`.
 /// More Finds has no theme variable in the handoff, so it keeps the For You canvas.
-const kCategoryTheme = <String, Color>{
-  'For You': Color(0xFF83CAFE),
-  'Gaming': Color(0xFFA3B8FF),
-  'Watches': Color(0xFFE3CFA0),
-  'Electronics': Color(0xFFC1E5FF),
-  'Collectibles': Color(0xFFFFB874),
-  'Photography': Color(0xFFEDE58A),
-  'Music': Color(0xFFC4AEF5),
-  'Kids & Baby': Color(0xFFFFC3D7),
-  'Art & Handmade': Color(0xFFEBA58C),
-  'Pets': Color(0xFF9FE0D6),
-  'Gardening': Color(0xFFC5E59A),
-  'More Finds': Color(0xFF83CAFE),
+final kCategoryTheme = <String, Color>{
+  'For You': const Color(0xFF83CAFE),
+  for (final c in kCategoryDefs) c.name: c.colors.theme,
+  'More Finds': const Color(0xFF83CAFE),
 };
 
 /// "Search for `<term>`" per category (Figma category mocks); For You / More Finds keep rolling.
-const _searchTerm = <String, String>{
-  'Gaming': 'PS5 controller',
-  'Watches': 'Seiko automatic',
-  'Electronics': 'iPhone 15',
-  'Collectibles': 'Hot Wheels',
-  'Photography': 'Canon DSLR',
-  'Music': 'Yamaha guitar',
-  'Kids & Baby': 'baby stroller',
-  'Art & Handmade': 'acrylic painting',
-  'Pets': 'aquarium',
-  'Gardening': 'FRP planters',
-};
+final _searchTerm = <String, String>{for (final c in kCategoryDefs) c.name: c.search};
 
-const _tabCue = <String, CueKind>{
+final _tabCue = <String, CueKind>{
   'For You': CueKind.hop,
-  'Gaming': CueKind.dance,
-  'Watches': CueKind.wobble,
-  'Electronics': CueKind.pop,
-  'Collectibles': CueKind.bounce,
-  'Photography': CueKind.flash,
-  'Music': CueKind.beat,
-  'Kids & Baby': CueKind.tap,
-  'Art & Handmade': CueKind.tilt,
-  'Pets': CueKind.step,
-  'Gardening': CueKind.sway,
+  for (final c in kCategoryDefs) c.name: c.cue,
   'More Finds': CueKind.pop,
 };
 
-/// Tab widths from Figma: max(72, label + 14).
-const _tabW = [72.0, 72.0, 72.0, 79.0, 84.0, 90.0, 72.0, 82.0, 109.0, 72.0, 72.0, 72.0];
+final _tabIcon = <String, String>{
+  'For You': 'for_you',
+  for (final c in kCategoryDefs) c.name: c.icon,
+  'More Finds': 'more_finds',
+};
 
+/// Tab widths from Figma: max(72, label + 14).
+const _tabW = [72.0, 80.0, 84.0, 72.0, 72.0, 90.0, 72.0, 72.0, 72.0, 72.0, 79.0, 72.0, 106.0, 72.0, 72.0, 72.0, 72.0, 72.0, 72.0];
 const _hubs = [
   (label: 'Top Deals', asset: 'assets/vingo/header/promo_top_deals.png', cue: CueKind.wobble),
   (label: 'Events', asset: 'assets/vingo/header/promo_events.png', cue: CueKind.flash),
@@ -706,7 +670,7 @@ class _CategoryTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final file = name.toLowerCase().replaceAll(' & ', '_').replaceAll(' ', '_');
+    final file = _tabIcon[name]!;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(

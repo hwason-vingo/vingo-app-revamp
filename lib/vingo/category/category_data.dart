@@ -1,8 +1,10 @@
-/// Copy, colours and art for the category screens — Figma "Dev handoff · Categories" (2056:3709),
-/// §06 recommended layouts. Theme colours are the `theme/ tint/ scrim/ eyebrow/<category>` variables.
+/// Copy, colours and art for the 17 category screens — Figma "Dev handoff · Categories" (2056:3709),
+/// §06 mocks (final priority order). Theme colours are the `theme/ tint/ scrim/ eyebrow/<category>` variables.
 library;
 
 import 'package:flutter/widgets.dart';
+
+import '../widgets/cue.dart';
 
 const kCatAssets = 'assets/vingo/category';
 
@@ -20,23 +22,31 @@ enum CatLayout { a, b, c, d }
 /// A sub-category: its filter-card label, art (square PNG with the tint baked in) and where the
 /// art sits inside the card, as fractions of the card (left, top, width, height).
 class CatSub {
-  const CatSub(this.label, this.art, this.l, this.t, this.w, this.h, {this.meta, this.labelSize});
+  const CatSub(this.label, this.art, this.l, this.t, this.w, this.h, {this.meta, this.labelSize, this.padRight = 0});
   final String label;
   final String art;
   final double l, t, w, h;
   final String? meta;
 
-  /// Overrides the card size's label size where Figma does ("Smartwatches & Fitness Bands" 13).
+  /// The label size Figma gives this card ("Smartwatches & Fitness Bands" 13 in a 14 grid).
   final double? labelSize;
+
+  /// Right padding that keeps the label off the art on wide cards (Figma `pr`); 0 = the size padding.
+  final double padRight;
 
   String get asset => '$kCatAssets/art/$art.jpg';
 }
 
 class CatBanner {
-  const CatBanner(this.image, this.eyebrow, this.title, this.cta, {this.body});
-  final String image, eyebrow, title, cta;
+  const CatBanner(this.asset, this.eyebrow, this.title, this.cta, {this.body, this.plum = false});
+
+  /// Full asset path: a campaign photo in `banner/` or a sub-category art in `art/`.
+  final String asset;
+  final String eyebrow, title, cta;
   final String? body;
-  String get asset => '$kCatAssets/banner/$image.jpg';
+
+  /// "Bid smarter" card: keeps the Home banner's `scrim/for-you` + forest eyebrow.
+  final bool plum;
 }
 
 /// Home/Rail card content.
@@ -61,26 +71,38 @@ class CatRailSpec {
 class CategoryDef {
   const CategoryDef({
     required this.name,
+    required this.explore,
     required this.title,
     required this.colors,
     required this.search,
     required this.layout,
+    required this.icon,
+    required this.cue,
+    required this.posterFocalX,
     required this.subs,
     this.sellTitle,
     required this.banners,
     required this.rails,
   });
 
-  /// Tab label ("Gardening") and full category name ("Gardening & Plants").
-  final String name, title;
+  /// Home tab label ("Car & Bike"), Explore tab / CTA label and full category name
+  /// ("Car & Bike Accessories").
+  final String name, explore, title;
   final CatColors colors;
 
   /// Header search placeholder term ("Search for `<search>`").
   final String search;
   final CatLayout layout;
+
+  /// Tab glyph (`tabs/<icon>.svg`) and the cue it plays when its tab is selected.
+  final String icon;
+  final CueKind cue;
+
+  /// Explore poster photo focal x (0 = left, 1 = right edge), from the §06 crop-window guides.
+  final double posterFocalX;
   final List<CatSub> subs;
 
-  /// Wide sell-tile title ("Got a console to sell?") — only the layouts that end on a wide tile.
+  /// Wide sell-tile title ("Got a gadget to sell?") — only the sections that end on a wide tile.
   final String? sellTitle;
   final List<CatBanner> banners;
   final List<CatRailSpec> rails;
@@ -99,302 +121,582 @@ class CategoryDef {
 /// Generic Budget chips (layout B).
 const kBudgetChips = ['Under ₹1,000', '₹1k – 5k', '₹5k – 20k', '₹20k +'];
 
-const _bidSmarter = ('Bid smarter', 'Set a max. We bid for you.', 'Win it for less than retail.', 'How bidding works');
-
-List<CatBanner> _banners(String img1, String eyebrow, String title, String cta, String img2, String title2) => [
-  CatBanner(img1, eyebrow, title, cta),
-  CatBanner(img2, 'New this week', title2, 'Explore', body: 'Fresh listings, checked by Vingo.'),
-  CatBanner(img1, _bidSmarter.$1, _bidSmarter.$2, _bidSmarter.$4, body: _bidSmarter.$3),
+List<CatBanner> _banners(String photo, String eyebrow, String title, String cta, String art, String title2) => [
+  CatBanner('$kCatAssets/banner/$photo.jpg', eyebrow, title, cta),
+  CatBanner('$kCatAssets/art/$art.jpg', 'New this week', title2, 'Explore', body: 'Fresh listings, checked by Vingo.'),
+  CatBanner('$kCatAssets/banner/$photo.jpg', 'Bid smarter', 'Set a max. We bid for you.', 'How bidding works', body: 'Win it for less than retail.', plum: true),
 ];
 
-// ── Listings ──────────────────────────────────────────────────────────────
-const _ps4 = CatItem('7ffbc704aa2dd726', 'PS4 Slim + pad', 'Dev', 'Like new', '₹24,000', was: '₹32,000');
-const _kishi = CatItem('1861bae62ce347ef', 'Razer Kishi V3', 'Isha', 'New', '₹10,999', was: '₹14,999', likes: 2);
-const _vita = CatItem('248003b9d1ab2a45', 'PS Vita Console', 'Meera', 'Brand new', '₹7,500', was: '₹12,000');
-const _rtx = CatItem('548518ac82ba2cc7', 'Zotac RTX 3080', 'Vikram', 'Like new', '₹40,000', was: '₹65,000');
-const _wheel = CatItem('7004cb3fa7287bf0', 'Nitho Racing Wheel', 'Rohan', 'Like new', '₹3,000', was: '₹6,500');
-const _redgear = CatItem('4e97f28108af9e44', 'Redgear Keyboard', 'Arjun', 'Like new', '₹700', was: '₹1,499');
-const _wii = CatItem('fa23ccbd05807538', 'Wii Games Bundle', 'Nikhil', 'Good', '₹400', was: '₹900');
-const _ds = CatItem('48017ec884cb6b24', 'Nintendo DS Lite', 'Zoya', 'Fair', '₹1,900', was: '₹3,500');
-const _gta = CatItem('828be919d9c12329', 'PS4 Discs · GTA V', 'Kabir', 'Like new', '₹3,200', was: '₹5,000');
-const _discs = CatItem('150e032643c166a8', '13 PS4 Game Discs', 'Aditi', 'Like new', '₹14,999', was: '₹25,000');
+// ── Listings (§06 mock rails) ─────────────────────────────────────────────
+const _iphone16128Gb = CatItem('e79db0e47e752379', 'iPhone 16 · 128 GB', 'Ananya', 'Like new', '₹56,000');
+const _thinkpadT495 = CatItem('02978e5ee2720f66', 'ThinkPad T495', 'Ishaan', 'Like new', '₹28,000');
+const _galaxyZFold5 = CatItem('23f4ffa184327b45', 'Galaxy Z Fold5', 'Sana', 'Like new', '₹55,000');
+const _kingston4GbDdr4 = CatItem('cc607d14a7437389', 'Kingston 4GB DDR4', 'Vikram', 'Like new', '₹3,000');
+const _tpLinkExtender = CatItem('fbf3754e792f6179', 'TP-Link Extender', 'Tara', 'New', '₹1,700');
+const _skylineGtrR34 = CatItem('ac4f7e0da79409e4', 'Skyline GTR R34', 'Nikhil', 'New', '₹750');
+const _miniGtBugattiW16 = CatItem('da3d786a427e75c5', 'Mini GT Bugatti W16', 'Zoya', 'New', '₹1,799');
+const _pokmonYveltalEx = CatItem('007128cbf03a8e55', 'Pokémon Yveltal EX', 'Arjun', 'New', '₹20');
+const _mercedes540K = CatItem('d40cdbe25610ac9f', 'Mercedes 540K', 'Priya', 'Like new', '₹4,800');
+const _audiR8Spyder = CatItem('48c0cab4e45007e7', 'Audi R8 Spyder', 'Dev', 'New', '₹270');
+const _hamiltonAnalog = CatItem('45d4fdace74dfe60', 'Hamilton Analog', 'Aarav', 'New', '₹90,000');
+const _tommyHilfiger = CatItem('a711fcb2c21874cf', 'Tommy Hilfiger', 'Diya', 'New', '₹10,000');
+const _hmtMaurya = CatItem('acdd8fd5cedfa477', 'HMT Maurya', 'Kabir', 'Good', '₹2,500');
+const _radoAutomatic = CatItem('173d1acc4c4ace1c', 'Rado Automatic', 'Meera', 'Like new', '₹26,999');
+const _vintageSeikoChrono = CatItem('6c7fbb954cc35335', 'Vintage Seiko Chrono', 'Rohan', 'Like new', '₹12,500');
+const _ps4SlimPad = CatItem('23f80106ed5701bd', 'PS4 Slim + pad', 'Dev', 'Like new', '₹24,000', was: '₹32,000');
+const _switchWithDock = CatItem('71476a2208a7cfbe', 'Switch with dock', 'Ananya', 'Like new', '₹18,500', was: '₹29,999', likes: 2);
+const _psVitaConsole = CatItem('95ed756732daaa94', 'PS Vita Console', 'Meera', 'Brand new', '₹7,500', was: '₹12,000');
+const _nintendoDsLite = CatItem('f046429ecfa76be2', 'Nintendo DS Lite', 'Zoya', 'Fair', '₹1,900', was: '₹3,500');
+const _zotacRtx3080 = CatItem('392a84c8b5938e50', 'Zotac RTX 3080', 'Vikram', 'Like new', '₹40,000', was: '₹65,000');
+const _ryzen5600XPc = CatItem('7141f3ff72cc5373', 'Ryzen 5600X PC', 'Tara', 'New', '₹65,000', was: '₹90,000');
+const _avermediaCapture = CatItem('27b2dbafca7daa58', 'AVerMedia Capture', 'Sana', 'New', '₹13,000', was: '₹18,000');
+const _redgearKeyboard = CatItem('04d386ec290d55b9', 'Redgear Keyboard', 'Arjun', 'Like new', '₹700', was: '₹1,499');
+const _ps4GameDiscs13 = CatItem('04dab7f103e5e62c', '13 PS4 Game Discs', 'Aditi', 'Like new', '₹14,999', was: '₹25,000');
+const _wiiGamesBundle = CatItem('b22fd48dc596aa3c', 'Wii Games Bundle', 'Nikhil', 'Good', '₹400', was: '₹900');
+const _ps4DiscsGtaV = CatItem('33354e97a9617d4b', 'PS4 Discs · GTA V', 'Kabir', 'Like new', '₹3,200', was: '₹5,000');
+const _canonEos1500D = CatItem('4609511c989d6796', 'Canon EOS 1500D', 'Aarav', 'Like new', '₹23,000');
+const _nikonD5200Lens = CatItem('d7406b43dd547cf8', 'Nikon D5200 + lens', 'Diya', 'Like new', '₹20,000');
+const _djiNeo2Combo = CatItem('867bb218e1d3ffec', 'DJI Neo 2 combo', 'Kabir', 'Like new', '₹52,999');
+const _fujifilm35MmF2 = CatItem('4db47296712fb5a9', 'Fujifilm 35mm f/2', 'Meera', 'Like new', '₹12,000');
+const _sovietZenitCamera = CatItem('4f38bb884785894f', 'Soviet Zenit camera', 'Rohan', 'Good', '₹4,500');
+const _yamahaAcoustic = CatItem('f0014aad6628db44', 'Yamaha Acoustic', 'Ananya', 'Like new', '₹8,000');
+const _yamaha61Keyboard = CatItem('61f9c76e350fb545', 'Yamaha 61 Keyboard', 'Ishaan', 'Good', '₹6,500');
+const _sennheiserXsMic = CatItem('4b52560d19c41287', 'Sennheiser XS Mic', 'Sana', 'Like new', '₹18,999');
+const _zabelCondenserMic = CatItem('d59f315a1775efed', 'Zabel Condenser Mic', 'Vikram', 'Good', '₹2,500');
+const _yamahaHs5Monitor = CatItem('abe7be610ed98807', 'Yamaha HS5 Monitor', 'Tara', 'Good', '₹20,000');
+const _luvlapStroller = CatItem('fca0c75c8974a651', 'LuvLap Stroller', 'Nikhil', 'New', '₹2,000');
+const _highFeedingChairs = CatItem('6b82bb49fdfcd6fc', 'High Feeding Chairs', 'Zoya', 'Like new', '₹3,000');
+const _picabooCarSeat = CatItem('066703f90d075ffe', 'Picaboo Car Seat', 'Arjun', 'Like new', '₹2,000');
+const _schnellBicycle = CatItem('dc38f6effd290475', 'Schnell Bicycle', 'Priya', 'Like new', '₹4,000');
+const _mokaRCDriftCar = CatItem('78e69e516dd283ae', 'MOKA R/C Drift Car', 'Dev', 'New', '₹2,865');
+const _curvedAquarium = CatItem('5aac34ec0f239798', 'Curved Aquarium', 'Ananya', 'Like new', '₹1,000');
+const _adaAquaSoil = CatItem('fdeff11b0f8deb84', 'ADA Aqua Soil', 'Ishaan', 'New', '₹4,000');
+const _sunsunCanisterFilter = CatItem('13d391f2bb109fd8', 'Sunsun Canister Filter', 'Sana', 'Good', '₹2,200');
+const _bluepet150LTank = CatItem('361c5fa78516a5e0', 'Bluepet 150L Tank', 'Vikram', 'Good', '₹12,000');
+const _glassFishTank = CatItem('07d89ddbe9876271', 'Glass Fish Tank', 'Tara', 'Good', '₹700');
+const _btwinRockriderSt100 = CatItem('671b388d7ec99ef5', 'Btwin Rockrider ST100', 'Aarav', 'Like new', '₹9,500');
+const _dumbbellSet20Kg = CatItem('555f18bf3967c745', 'Dumbbell set 20 kg', 'Diya', 'Good', '₹3,200');
+const _powermaxTdm98Treadmill = CatItem('61eaec51c860dcf4', 'Powermax TDM-98 treadmill', 'Kabir', 'Good', '₹18,000');
+const _sgCricketKit = CatItem('63f5f42c924b9e6f', 'SG cricket kit', 'Meera', 'Like new', '₹4,500');
+const _yonexAstrox88 = CatItem('81f10539d433941a', 'Yonex Astrox 88', 'Rohan', 'Like new', '₹6,800');
+const _lg7KgFrontLoad = CatItem('bca34900411405fb', 'LG 7 kg front load', 'Ananya', 'Good', '₹14,500');
+const _samsung253LFridge = CatItem('7da4589f7618731e', 'Samsung 253 L fridge', 'Ishaan', 'Good', '₹16,000');
+const _daikin15TSplitAc = CatItem('524ae89d3db176aa', 'Daikin 1.5 T split AC', 'Zoya', 'Like new', '₹24,000');
+const _ifb25LConvection = CatItem('7329a2ddb51bd674', 'IFB 25 L convection', 'Arjun', 'Like new', '₹6,500');
+const _symphonyAirCooler = CatItem('7050d4ae15c927ec', 'Symphony air cooler', 'Nikhil', 'Good', '₹4,200');
+const _steelbirdFullFace = CatItem('e4bae966e8e6feee', 'Steelbird full-face', 'Sara', 'Like new', '₹2,200');
+const _alloysSetOf4 = CatItem('fb45ceb6fce2177b', '15" alloys, set of 4', 'Vikram', 'Good', '₹18,000');
+const _pioneerCarStereo = CatItem('b626d7765c5ab68b', 'Pioneer car stereo', 'Aarav', 'Like new', '₹4,500');
+const _reRidingJacket = CatItem('de42580efba38e9a', 'RE riding jacket', 'Diya', 'Good', '₹5,500');
+const _cretaSeatCovers = CatItem('8fce5bf988bfe222', 'Creta seat covers', 'Kabir', 'New', '₹3,000');
+const _philipsAirFryer = CatItem('b88669e3caf0c385', 'Philips air fryer', 'Meera', 'Like new', '₹4,200');
+const _preethiMixerGrinder = CatItem('7b63f37a8657da7f', 'Preethi mixer grinder', 'Rohan', 'Good', '₹2,800');
+const _deLonghiEspresso = CatItem('b4fa4cca6a9fd379', 'De\'Longhi espresso', 'Ananya', 'Like new', '₹11,500');
+const _monsteraInCeramicPot = CatItem('ec3bed9f7403b7c0', 'Monstera in ceramic pot', 'Ishaan', 'New', '₹1,200');
+const _brassPoojaThali = CatItem('3dbc59a5541a2208', 'Brass pooja thali', 'Zoya', 'Like new', '₹1,800');
+const _boschGsb500WDrill = CatItem('552f5c4722a5ef8d', 'Bosch GSB 500 W drill', 'Arjun', 'Like new', '₹2,600');
+const _honda2KvaGenerator = CatItem('181e5c5a6f31b9f4', 'Honda 2 kVA generator', 'Nikhil', 'Good', '₹38,000');
+const _stanley60PcToolbox = CatItem('8628ccadba9a9ba7', 'Stanley 60-pc toolbox', 'Sara', 'Like new', '₹3,400');
+const _tapariaHandToolSet = CatItem('ca2ea4f12a592c40', 'Taparia hand tool set', 'Vikram', 'Good', '₹1,500');
+const _planetaryMixer7L = CatItem('59bde40478d85f48', '7 L planetary mixer', 'Aarav', 'Good', '₹22,000');
+const _harryPotterBoxSet = CatItem('090f75ee5f673b48', 'Harry Potter box set', 'Diya', 'Like new', '₹2,400');
+const _catanBoardGame = CatItem('eb593c327d1bb343', 'Catan board game', 'Kabir', 'Like new', '₹2,100');
+const _celestron70Mm = CatItem('9a023719e45c3049', 'Celestron 70 mm', 'Meera', 'Good', '₹7,500');
+const _abbeyRoadLp = CatItem('09b67d4f6d779f23', 'Abbey Road LP', 'Rohan', 'Good', '₹2,800');
+const _onePieceVol110 = CatItem('99bb348060a01e97', 'One Piece vol. 1–10', 'Ananya', 'Good', '₹3,000');
+const _fabricSofa3Seater = CatItem('ba87bf7c343cf4c6', '3-seater fabric sofa', 'Ishaan', 'Good', '₹14,000');
+const _greenSoulErgoChair = CatItem('b9b8110083451185', 'Green Soul ergo chair', 'Zoya', 'Like new', '₹7,500');
+const _studyDeskWithDrawer = CatItem('bbc376e66929e96f', 'Study desk with drawer', 'Arjun', 'Good', '₹4,500');
+const _queenBedMattress = CatItem('35f26db36eaa9060', 'Queen bed + mattress', 'Nikhil', 'Good', '₹16,000');
+const _woodenTvUnit = CatItem('029ca63eaf1ce567', 'Wooden TV unit', 'Sara', 'Like new', '₹5,200');
+const _nikeDunkLowPanda = CatItem('c25f89957f6a60dc', 'Nike Dunk Low Panda', 'Vikram', 'Like new', '₹7,200');
+const _coachToteBag = CatItem('099b2be6da274ae7', 'Coach tote bag', 'Aarav', 'Good', '₹9,500');
+const _atCabinTrolley = CatItem('e676594ac18c70a5', 'AT cabin trolley', 'Diya', 'Like new', '₹3,800');
+const _banarasiSilkSaree = CatItem('0dfa0de248d3fbfd', 'Banarasi silk saree', 'Kabir', 'Like new', '₹6,500');
+const _leviSDenimJacket = CatItem('1a2a61b8093e5c3c', 'Levi\'s denim jacket', 'Meera', 'Good', '₹2,200');
+const _dysonSupersonic = CatItem('a98da5d9c5d38ccc', 'Dyson Supersonic', 'Rohan', 'Like new', '₹22,000');
+const _philipsOneblade = CatItem('ce958df549f02538', 'Philips OneBlade', 'Ananya', 'Like new', '₹1,800');
+const _omronBpMonitor = CatItem('38430f89228abb01', 'Omron BP monitor', 'Ishaan', 'Good', '₹1,500');
+const _lifelongMassageGun = CatItem('935e1a439aac5b0f', 'Lifelong massage gun', 'Zoya', 'Like new', '₹2,200');
+const _diorSauvage100Ml = CatItem('f11e939c23cd04ef', 'Dior Sauvage 100 ml', 'Arjun', 'New', '₹7,800');
 
 /// §05 "Category · Gaming › Consoles" results grid.
-const kSwitch = CatItem('71476a2208a7cfbe', 'Switch with dock', 'Ananya', 'Like new', '₹18,500', was: '₹29,999');
-const kGamingConsoleResults = [_ps4, kSwitch, _vita, _ds];
-
-const _hamilton = CatItem('cadf536d141aa2e7', 'Hamilton Analog', 'Aarav', 'New', '₹90,000');
-const _tommy = CatItem('0732727e4fa0b137', 'Tommy Hilfiger', 'Diya', 'New', '₹10,000');
-const _hmt = CatItem('e55b7241b558b425', 'HMT Maurya', 'Kabir', 'Good', '₹2,500');
-const _rado = CatItem('276dc2763160bef2', 'Rado Automatic', 'Meera', 'Like new', '₹26,999');
-const _seiko = CatItem('92aec91e8ce07fe5', 'Vintage Seiko Chrono', 'Rohan', 'Like new', '₹12,500');
-
-const _iphone = CatItem('5f753b37cdf4ef8f', 'iPhone 16 · 128 GB', 'Ananya', 'Like new', '₹56,000');
-const _thinkpad = CatItem('028b8af2ea5e4b1f', 'ThinkPad T495', 'Ishaan', 'Like new', '₹28,000');
-const _fold = CatItem('faf8283f6bfbb243', 'Galaxy Z Fold5', 'Sana', 'Like new', '₹55,000');
-const _ram = CatItem('c82812bfa4161758', 'Kingston 4GB DDR4', 'Vikram', 'Like new', '₹3,000');
-const _tplink = CatItem('e6a9ca3306a7676f', 'TP-Link Extender', 'Tara', 'New', '₹1,700');
-
-const _skyline = CatItem('55bac680de27c4de', 'Skyline GTR R34', 'Nikhil', 'New', '₹750');
-const _bugatti = CatItem('71f5cbd92a46389b', 'Mini GT Bugatti W16', 'Zoya', 'New', '₹1,799');
-const _pokemon = CatItem('64e293550856d72f', 'Pokémon Yveltal EX', 'Arjun', 'New', '₹20');
-const _merc = CatItem('f88ee23b24d51ead', 'Mercedes 540K', 'Priya', 'Like new', '₹4,800');
-const _audi = CatItem('8c63743eb3405fc6', 'Audi R8 Spyder', 'Dev', 'New', '₹270');
-
-const _canon = CatItem('7b5ed56bb25b209f', 'Canon EOS 1500D', 'Aarav', 'Like new', '₹23,000');
-const _nikon = CatItem('47bf60645d299a91', 'Nikon D5200 + lens', 'Diya', 'Like new', '₹20,000');
-const _dji = CatItem('407edb36c55bcebe', 'DJI Neo 2 combo', 'Kabir', 'Like new', '₹52,999');
-const _fuji = CatItem('024c07fdd0ec474f', 'Fujifilm 35mm f/2', 'Meera', 'Like new', '₹12,000');
-const _zenit = CatItem('67051b00b249a362', 'Soviet Zenit camera', 'Rohan', 'Good', '₹4,500');
-
-const _acoustic = CatItem('76f3eb9e16a81635', 'Yamaha Acoustic', 'Ananya', 'Like new', '₹8,000');
-const _keys = CatItem('8b070df7841d74c3', 'Yamaha 61 Keyboard', 'Ishaan', 'Good', '₹6,500');
-const _senn = CatItem('25c784bb0a9fc96a', 'Sennheiser XS Mic', 'Sana', 'Like new', '₹18,999');
-const _zabel = CatItem('4a8064742dc9e18c', 'Zabel Condenser Mic', 'Vikram', 'Good', '₹2,500');
-const _hs5 = CatItem('9e89cfbfcbf94f95', 'Yamaha HS5 Monitor', 'Tara', 'Good', '₹20,000');
-
-const _stroller = CatItem('5a2ca53572707d79', 'LuvLap Stroller', 'Nikhil', 'New', '₹2,000');
-const _chairs = CatItem('4abcc400efa786ab', 'High Feeding Chairs', 'Zoya', 'Like new', '₹3,000');
-const _carSeat = CatItem('06e3a08b3d58947c', 'Picaboo Car Seat', 'Arjun', 'Like new', '₹2,000');
-const _schnell = CatItem('29df3c9e0800a015', 'Schnell Bicycle', 'Priya', 'Like new', '₹4,000');
-const _moka = CatItem('3f4e75df05ac10f0', 'MOKA R/C Drift Car', 'Dev', 'New', '₹2,865');
-
-const _sunset = CatItem('67444e0f8365076e', 'Sunset Wall Set of 4', 'Aarav', 'New', '₹3,099');
-const _penguin = CatItem('ae53ee51ccb0e9b3', 'Christmas Penguin', 'Diya', 'New', '₹200');
-const _pichwai = CatItem('8086fed3898e46b9', 'Pichwai Watercolor', 'Kabir', 'New', '₹1,500');
-const _vase = CatItem('baf1f02be34cac3d', 'Vintage Chinese Vase', 'Meera', 'New', '₹1,999');
-const _beach = CatItem('76d877465d7e5a6b', 'Beach Sunset Acrylic', 'Rohan', 'New', '₹650');
-
-const _curved = CatItem('4615aae67685264a', 'Curved Aquarium', 'Ananya', 'Like new', '₹1,000');
-const _ada = CatItem('f70f71303b3a1be0', 'ADA Aqua Soil', 'Ishaan', 'New', '₹4,000');
-const _sunsun = CatItem('df91cb7800211027', 'Sunsun Canister Filter', 'Sana', 'Good', '₹2,200');
-const _bluepet = CatItem('57895b832ae67829', 'Bluepet 150L Tank', 'Vikram', 'Good', '₹12,000');
-const _glass = CatItem('74d08fdea3079b20', 'Glass Fish Tank', 'Tara', 'Good', '₹700');
-
-const _blueLips = CatItem('2cc52daf9b99a52a', 'Blue Lips Plant', 'Nikhil', 'New', '₹599');
-const _frp = CatItem('a75e568824eee0f9', 'Round FRP Planters', 'Zoya', 'New', '₹1,600');
-const _ceramic = CatItem('a1b5f5b6cba508e9', 'Ceramic Planters', 'Arjun', 'Like new', '₹350');
-const _seeds = CatItem('d54432d95db9e22f', 'Dwarf Cherry Seeds', 'Priya', 'New', '₹160');
-const _swing = CatItem('40c264cda8e51d32', 'Hanging Swing Chair', 'Dev', 'Good', '₹4,000');
+const kGamingConsoleResults = [_ps4SlimPad, _switchWithDock, _psVitaConsole, _nintendoDsLite];
 
 // ── Categories (tab order after "For You") ────────────────────────────────
-const _sq = (-17.5, -4.62, 135.0, 112.5); // the common 3-col square crop
-
-CatSub _s(String label, String art, (double, double, double, double) r, {String? meta, double? labelSize}) =>
-    CatSub(label, art, r.$1 / 100, r.$2 / 100, r.$3 / 100, r.$4 / 100, meta: meta, labelSize: labelSize);
+CatSub _s(String label, String art, (double, double, double, double) r, {String? meta, double? labelSize, double padRight = 0}) =>
+    CatSub(label, art, r.$1 / 100, r.$2 / 100, r.$3 / 100, r.$4 / 100, meta: meta, labelSize: labelSize, padRight: padRight);
 
 final kCategoryDefs = <CategoryDef>[
   CategoryDef(
-    name: 'Gaming',
-    title: 'Gaming',
-    colors: const CatColors(Color(0xFFA3B8FF), Color(0xFFE0E7FC), Color(0xFF0B1A4A), Color(0xFFB9C8FF)),
-    search: 'PS5 controller',
-    layout: CatLayout.a,
-    subs: [
-      _s('Consoles', 'gaming_consoles', (4.42, -3.75, 91.15, 108.77)),
-      _s('Games', 'gaming_games', (1.56, -9.28, 96.88, 115.61)),
-      _s('Peripheral', 'gaming_peripheral', (-3.07, -17.8, 106.15, 126.67)),
-      _s('Accessories', 'gaming_accessories', (5.79, -0.87, 88.42, 105.51)),
-    ],
-    sellTitle: 'Got a console to sell?',
-    banners: const [
-      CatBanner('b31fdc57c052647b', 'Gaming on Vingo', 'Level up for less. Every console checked.', 'Shop consoles'),
-      CatBanner('74e0d41115236cba', 'Retro corner', 'Classics, tested & boxed', 'Explore retro', body: 'Handhelds, cartridges and more.'),
-      CatBanner('5449feb4ada8fcc0', 'Bid smarter', 'Set a max. We bid for you.', 'How bidding works', body: 'Win it for less than retail.'),
-    ],
-    rails: const [
-      CatRailSpec('Trending in Gaming', [_ps4, _kishi, _vita, _rtx, _wheel], trending: {0, 1, 2, 3, 4}),
-      CatRailSpec('Under ₹5,000', [_redgear, _wii, _ds, _wheel, _gta], subtitle: 'Steals for every setup', trending: {}),
-      CatRailSpec('Because you viewed PS4 Slim', [_discs, _gta, _kishi, _ps4], trending: {}),
-    ],
-  ),
-  CategoryDef(
-    name: 'Watches',
-    title: 'Watches',
-    colors: const CatColors(Color(0xFFE3CFA0), Color(0xFFF0E4D0), Color(0xFF2B1F06), Color(0xFFF1DDA8)),
-    search: 'Seiko automatic',
-    layout: CatLayout.c,
-    subs: [
-      _s('Analog', 'watches_analog', (-17.5, 10.82, 135, 95.89), meta: 'Seiko, Titan, Rado'),
-      _s('Digital', 'watches_digital', (-17.5, 10.82, 135, 95.89), meta: 'Casio, G-Shock'),
-    ],
-    sellTitle: 'Got a watch to sell?',
-    banners: _banners('d25e32030f041fc4', 'Watches on Vingo', 'Every watch, checked by Vingo.', 'Shop watches', 'c1d89601b7e62a9a', 'Fresh on the wrist'),
-    rails: const [
-      CatRailSpec('Trending in Watches', [_hamilton, _tommy, _hmt, _rado, _seiko]),
-      CatRailSpec('Fresh on the wrist', [_rado, _seiko, _hmt, _tommy, _hamilton], trending: {}),
-    ],
-  ),
-  CategoryDef(
     name: 'Electronics',
+    explore: 'Electronics',
     title: 'Electronics',
     colors: const CatColors(Color(0xFFC1E5FF), Color(0xFFDCEEFB), Color(0xFF0A2540), Color(0xFFC1E5FF)),
     search: 'iPhone 15',
     layout: CatLayout.a,
+    icon: 'electronics',
+    cue: CueKind.pop,
+    posterFocalX: 1.0,
     subs: [
-      _s('Phones', 'electronics_phones', (-15.47, -1.98, 130.95, 109.12)),
-      _s('Laptops', 'electronics_laptops', _sq),
-      _s('Tablets', 'electronics_tablets', _sq),
-      _s('Audio', 'electronics_audio', _sq),
-      _s('Smartwatches & Fitness Bands', 'electronics_smartwatches', (-2.86, 18.07, 105.71, 88.1), labelSize: 13),
-      _s('TVs & Monitors', 'electronics_tvs', (-12.86, 2.57, 125.71, 104.76)),
-      _s('RAM & Storage', 'electronics_ram_wide', (-18.83, 9.59, 118.83, 101.85)),
+      _s('Phones', 'electronics_phones', (-15.47, -1.98, 130.95, 109.12), labelSize: 14),
+      _s('Laptops', 'electronics_laptops', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('PC Components', 'electronics_pc_components', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Audio', 'electronics_audio', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Peripherals', 'electronics_peripherals', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Smartwatches & Fitness Bands', 'electronics_smartwatches_fitness_bands', (-2.86, 18.07, 105.71, 88.1), labelSize: 13),
+      _s('TVs & Monitors', 'electronics_tvs_monitors', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Tablets', 'electronics_tablets', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('RAM & Storage', 'electronics_ram_storage', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Desktops', 'electronics_desktops', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Chargers & Power Banks', 'electronics_chargers_power_banks', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
+      _s('Projectors', 'electronics_projectors', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Smart Home', 'electronics_smart_home', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('E-readers', 'electronics_e_readers', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Retro Tech', 'electronics_retro_tech', (-17.5, -4.62, 135, 112.5), labelSize: 14),
     ],
-    banners: _banners('b12ac16d1086e489', 'Electronics on Vingo', 'Flagship tech at second-hand prices', 'Shop electronics', '7cebf71a25e3281e', 'Flagships for less'),
+    sellTitle: 'Got a gadget to sell?',
+    banners: _banners('b12ac16d1086e489', 'Electronics on Vingo', 'Checked tech, fair prices', 'Shop electronics', 'electronics_laptops', 'Flagships for less'),
     rails: const [
-      CatRailSpec('Trending in Electronics', [_iphone, _thinkpad, _fold, _ram, _tplink]),
-      CatRailSpec('Flagships for less', [_ram, _tplink, _fold, _thinkpad, _iphone], trending: {}),
+      CatRailSpec('Trending in Electronics', [_iphone16128Gb, _thinkpadT495, _galaxyZFold5, _kingston4GbDdr4, _tpLinkExtender]),
+      CatRailSpec('Flagships for less', [_kingston4GbDdr4, _tpLinkExtender, _galaxyZFold5, _thinkpadT495, _iphone16128Gb], trending: {}),
     ],
   ),
   CategoryDef(
     name: 'Collectibles',
-    title: 'Collectibles',
+    explore: 'Collectibles & Art',
+    title: 'Collectibles & Art',
     colors: const CatColors(Color(0xFFFFB874), Color(0xFFFDE8CC), Color(0xFF3A1A04), Color(0xFFFFC891)),
     search: 'Hot Wheels',
     layout: CatLayout.d,
+    icon: 'collectibles',
+    cue: CueKind.bounce,
+    posterFocalX: 0.5,
     subs: [
-      _s('Hot Wheels & Die-cast', 'collectibles_hotwheels', (-15.66, 8.41, 131.31, 98.48), meta: '1:64, Mini GT'),
-      _s('Trading Cards', 'collectibles_trading_cards', (-17.5, 5.84, 135, 101.25), meta: 'Pokémon, cricket'),
-      _s('Action Figures & Figurines', 'collectibles_action_figures', (-6.21, 21.52, 112.32, 84.24), meta: 'Marvel, anime'),
-      _s('Funko Pop', 'collectibles_funko', (-17.5, 5.84, 135, 101.25), meta: 'Vaulted & rare'),
-      _s('LEGO', 'collectibles_lego', (-17.5, 5.84, 135, 101.25), meta: 'Sets & minifigs'),
-      _s('Coins & Currency', 'collectibles_coins', (-5.56, 22.5, 111.11, 83.33), meta: 'Old & commemorative'),
-      _s('Stamps', 'collectibles_stamps', (-17.5, 5.84, 135, 101.25), meta: 'First-day covers'),
-      _s('Sports Memorabilia', 'collectibles_sports', (-3.82, 24.52, 107.78, 80.83), meta: 'Signed bats & jerseys'),
-      _s('Other Collectibles', 'collectibles_other', (-15.66, 8.41, 131.31, 98.48), meta: 'Vintage finds'),
+      _s('Hot Wheels & Die-cast', 'collectibles_hot_wheels_die_cast', (-15.66, 8.41, 131.31, 98.48), meta: '1:64, Mini GT', labelSize: 15),
+      _s('Trading Cards', 'collectibles_trading_cards', (-17.5, 5.84, 135, 101.25), meta: 'Pokémon, cricket', labelSize: 15),
+      _s('Action Figures & Figurines', 'collectibles_action_figures_figurines', (-6.38, 21, 112.76, 84.57), meta: 'Marvel, anime', labelSize: 15),
+      _s('LEGO', 'collectibles_lego', (-17.5, 5.84, 135, 101.25), meta: 'Sets & minifigs', labelSize: 15),
+      _s('Funko Pop', 'collectibles_funko_pop', (-17.5, 5.84, 135, 101.25), meta: 'Vaulted & rare', labelSize: 15),
+      _s('Anime Merch', 'collectibles_anime_merch', (-17.5, 5.84, 135, 101.25), meta: 'Figures, plushies', labelSize: 15),
+      _s('Sports Memorabilia', 'collectibles_sports_memorabilia', (-3.89, 24.53, 107.78, 80.83), meta: 'Signed bats & jerseys', labelSize: 15),
+      _s('Coins & Currency', 'collectibles_coins_currency', (-5.56, 22.5, 111.11, 83.33), meta: 'Old & commemorative', labelSize: 15),
+      _s('Art & Handmade', 'collectibles_art_handmade', (-9.92, 15.85, 119.85, 89.88), meta: 'Paintings, crafts', labelSize: 15),
+      _s('Stamps', 'collectibles_stamps', (-17.5, 5.84, 135, 101.25), meta: 'First-day covers', labelSize: 15),
+      _s('Antiques', 'collectibles_antiques', (-14.91, 9.09, 129.82, 97.37), meta: 'Brass, clocks, decor', labelSize: 15),
+      _s('Autographs', 'collectibles_autographs', (-16.92, 6.65, 133.84, 100.38), meta: 'Signed photos & books', labelSize: 15),
+      _s('Other Collectibles', 'collectibles_other_collectibles', (-15.66, 8.41, 131.31, 98.48), meta: 'Vintage finds', labelSize: 15),
     ],
-    banners: _banners('62521d843f1d5ebc', 'Collectibles', 'Rare finds from real collectors', 'Start collecting', '050b392ed10bea3d', 'Rare finds this week'),
+    banners: _banners('62521d843f1d5ebc', 'Collectibles & Art on Vingo', 'Rare finds from real collectors', 'Start collecting', 'collectibles_trading_cards', 'Rare finds this week'),
     rails: const [
-      CatRailSpec('Trending in Collectibles', [_skyline, _bugatti, _pokemon, _merc, _audi]),
-      CatRailSpec('Rare finds this week', [_merc, _audi, _pokemon, _bugatti, _skyline], trending: {}),
+      CatRailSpec('Trending in Collectibles', [_skylineGtrR34, _miniGtBugattiW16, _pokmonYveltalEx, _mercedes540K, _audiR8Spyder]),
+      CatRailSpec('Rare finds this week', [_mercedes540K, _audiR8Spyder, _pokmonYveltalEx, _miniGtBugattiW16, _skylineGtrR34], trending: {}),
+    ],
+  ),
+  CategoryDef(
+    name: 'Watches',
+    explore: 'Watches & Jewellery',
+    title: 'Watches & Jewellery',
+    colors: const CatColors(Color(0xFFE3CFA0), Color(0xFFF0E4D0), Color(0xFF2B1F06), Color(0xFFF1DDA8)),
+    search: 'Seiko automatic',
+    layout: CatLayout.c,
+    icon: 'watches',
+    cue: CueKind.wobble,
+    posterFocalX: 0.5,
+    subs: [
+      _s('Analog', 'watches_analog', (-17.5, 10.82, 135, 95.89), meta: 'Seiko, Titan, Rado', labelSize: 17),
+      _s('Luxury Watches', 'watches_luxury_watches', (35.43, -4.16, 75.08, 112), meta: 'Rolex, Omega, Tag', labelSize: 15, padRight: 98.77),
+      _s('Digital', 'watches_digital', (-17.5, 12.64, 135, 93.94), labelSize: 12),
+      _s('Straps & Parts', 'watches_straps_parts', (-17.5, 12.64, 135, 93.94), labelSize: 12),
+      _s('Silver', 'watches_silver', (-11.68, -10.7, 123.35, 118.56), labelSize: 13),
+      _s('Fashion Jewellery', 'watches_fashion_jewellery', (-2.02, 7, 104.05, 100), labelSize: 13),
+      _s('Gold & Diamond', 'watches_gold_diamond', (-0.46, 9.43, 100.92, 97), labelSize: 13),
+    ],
+    sellTitle: 'Got a watch to sell?',
+    banners: _banners('d25e32030f041fc4', 'Watches & Jewellery on Vingo', 'Every piece, checked by Vingo.', 'Shop watches', 'watches_digital', 'Fresh on the wrist'),
+    rails: const [
+      CatRailSpec('Trending in Watches', [_hamiltonAnalog, _tommyHilfiger, _hmtMaurya, _radoAutomatic, _vintageSeikoChrono]),
+      CatRailSpec('Fresh on the wrist', [_radoAutomatic, _vintageSeikoChrono, _hmtMaurya, _tommyHilfiger, _hamiltonAnalog], trending: {}),
+    ],
+  ),
+  CategoryDef(
+    name: 'Gaming',
+    explore: 'Gaming',
+    title: 'Gaming Gear',
+    colors: const CatColors(Color(0xFFA3B8FF), Color(0xFFE0E7FC), Color(0xFF0B1A4A), Color(0xFFB9C8FF)),
+    search: 'PS5 controller',
+    layout: CatLayout.c,
+    icon: 'gaming',
+    cue: CueKind.dance,
+    posterFocalX: 0.5,
+    subs: [
+      _s('Consoles', 'gaming_consoles', (-17.5, 10.82, 135, 95.89), meta: 'PS5, Xbox, Switch', labelSize: 17),
+      _s('Games', 'gaming_games', (35.43, -4.16, 75.08, 112), meta: 'Discs & cartridges', labelSize: 15, padRight: 98.77),
+      _s('Accessories', 'gaming_accessories', (-17.5, 12.64, 135, 93.94), labelSize: 11),
+      _s('Gaming PCs', 'gaming_gaming_pcs', (-17.5, 12.64, 135, 93.94), labelSize: 12),
+      _s('Retro Consoles', 'gaming_retro_consoles', (-13.58, -13.67, 127.17, 122.22), labelSize: 13),
+      _s('Streaming Gear', 'gaming_streaming_gear', (-0.46, 9.43, 100.92, 97), labelSize: 13),
+    ],
+    banners: const [
+      CatBanner('$kCatAssets/banner/b31fdc57c052647b.jpg', 'Gaming Gear on Vingo', 'Level up for less', 'Shop gaming'),
+      CatBanner('$kCatAssets/banner/74e0d41115236cba.jpg', 'Retro corner', 'Fresh drops today', 'Explore retro', body: 'Handhelds, cartridges and more.'),
+      CatBanner('$kCatAssets/banner/5449feb4ada8fcc0.jpg', 'Bid smarter', 'Set a max. We bid for you.', 'How bidding works', body: 'Win it for less than retail.'),
+    ],
+    rails: const [
+      CatRailSpec('Trending in Gaming', [_ps4SlimPad, _switchWithDock, _psVitaConsole, _nintendoDsLite], trending: {0, 1}),
+      CatRailSpec('Fresh drops today', [_zotacRtx3080, _ryzen5600XPc, _avermediaCapture, _redgearKeyboard], trending: {}),
+      CatRailSpec('Game night bundles', [_ps4GameDiscs13, _wiiGamesBundle, _ps4DiscsGtaV], trending: {}),
     ],
   ),
   CategoryDef(
     name: 'Photography',
-    title: 'Photography',
+    explore: 'Photography',
+    title: 'Photography & Drones',
     colors: const CatColors(Color(0xFFEDE58A), Color(0xFFF4EEC4), Color(0xFF2E2A05), Color(0xFFEDE58A)),
-    search: 'Canon DSLR',
+    search: 'Sony a7 III',
     layout: CatLayout.b,
+    icon: 'photography',
+    cue: CueKind.flash,
+    posterFocalX: 0.75,
     subs: [
-      _s('Cameras', 'photography_cameras', (-17.5, 7.97, 135, 98.96)),
-      _s('Drone', 'photography_drone', (-17.5, 7.97, 135, 98.96)),
-      _s('Photography Accessories', 'photography_accessories', (-17.5, 7.97, 135, 98.96), labelSize: 10),
+      _s('Cameras', 'photography_cameras', (-17.5, 7.97, 135, 98.96), labelSize: 13),
+      _s('Photography Accessories', 'photography_photography_accessories', (-17.5, 7.97, 135, 98.96), labelSize: 10),
+      _s('Drone', 'photography_drone', (-17.5, 7.97, 135, 98.96), labelSize: 13),
     ],
-    banners: _banners('0ff4b70e09e13bdd', 'Photography', 'Shoot more. Spend less.', 'Shop cameras', '4e943ff167a1e813', 'Starter kits under ₹25k'),
+    banners: _banners('0ff4b70e09e13bdd', 'Photography & Drones on Vingo', 'Gear that earned its shots', 'Shop cameras', 'photography_drone', 'Lenses for less'),
     rails: const [
-      CatRailSpec('Trending in Photography', [_canon, _nikon, _dji, _fuji, _zenit]),
-      CatRailSpec('Starter kits under ₹25k', [_fuji, _zenit, _dji, _nikon, _canon], trending: {}),
+      CatRailSpec('Trending in Photography', [_canonEos1500D, _nikonD5200Lens, _djiNeo2Combo, _fujifilm35MmF2, _sovietZenitCamera]),
+      CatRailSpec('Lenses for less', [_fujifilm35MmF2, _sovietZenitCamera, _djiNeo2Combo, _nikonD5200Lens, _canonEos1500D], trending: {}),
     ],
   ),
   CategoryDef(
     name: 'Music',
-    title: 'Music',
+    explore: 'Music',
+    title: 'Musical Instruments',
     colors: const CatColors(Color(0xFFC4AEF5), Color(0xFFE9E4FB), Color(0xFF1C1040), Color(0xFFD3C3FA)),
     search: 'Yamaha guitar',
     layout: CatLayout.c,
+    icon: 'music',
+    cue: CueKind.beat,
+    posterFocalX: 0.55,
     subs: [
-      _s('Guitar / Bass', 'music_guitar', (-17.5, 10.82, 135, 95.89), meta: 'Acoustic, electric'),
-      _s('Keyboard / Piano', 'music_keyboard_wide', (17.25, 26.18, 82.75, 82.29), meta: '61 & 88 keys', labelSize: 14.5),
-      _s('Drums', 'music_drums', (-17.5, 12.64, 135, 93.94)),
-      _s('Studio / DJ', 'music_studio', (-17.5, 12.64, 135, 93.94)),
-      _s('Amp & Effects', 'music_amp', (-11.61, -10.77, 123.35, 118.56)),
-      _s('Wind & Brass', 'music_wind', (-1.35, 7.81, 102.41, 98.43)),
-      _s('Music Accessories', 'music_accessories', (-2.02, 7, 104.05, 100)),
+      _s('Guitar / Bass', 'music_guitar_bass', (-17.5, 10.82, 135, 95.89), meta: 'Acoustic, electric', labelSize: 17),
+      _s('Keyboard / Piano', 'music_keyboard_piano', (43.52, 5.15, 66.47, 99.15), meta: '61 & 88 keys', labelSize: 14.5, padRight: 98.77),
+      _s('Amp & Effects', 'music_amp_effects', (-17.5, 12.64, 135, 93.94), labelSize: 12),
+      _s('Studio / DJ', 'music_studio_dj', (-17.5, 12.64, 135, 93.94), labelSize: 12),
+      _s('Drums', 'music_drums', (-13.58, -13.67, 127.17, 122.22), labelSize: 13),
+      _s('Indian Classical', 'music_indian_classical', (-13.58, -13.67, 127.17, 122.22), labelSize: 13),
+      _s('Wind & Brass', 'music_wind_brass', (-1.37, 6.52, 102.75, 98.75), labelSize: 13),
+      _s('Music Accessories', 'music_music_accessories', (41.43, 3.62, 68.53, 102.22), labelSize: 12, padRight: 98.77),
     ],
-    sellTitle: 'Got an instrument to sell?',
-    banners: _banners('c20c19186a976c3f', 'Music', 'Instruments with a story', 'Shop instruments', '32ec70992c07ecdf', 'Studio picks'),
+    banners: _banners('c20c19186a976c3f', 'Musical Instruments on Vingo', 'Instruments with a story', 'Shop instruments', 'music_keyboard_piano', 'Studio picks'),
     rails: const [
-      CatRailSpec('Trending in Music', [_acoustic, _keys, _senn, _zabel, _hs5]),
-      CatRailSpec('Studio picks', [_zabel, _hs5, _senn, _keys, _acoustic], trending: {}),
+      CatRailSpec('Trending in Music', [_yamahaAcoustic, _yamaha61Keyboard, _sennheiserXsMic, _zabelCondenserMic, _yamahaHs5Monitor]),
+      CatRailSpec('Studio picks', [_zabelCondenserMic, _yamahaHs5Monitor, _sennheiserXsMic, _yamaha61Keyboard, _yamahaAcoustic], trending: {}),
     ],
   ),
   CategoryDef(
-    name: 'Kids & Baby',
-    title: 'Kids & Baby',
+    name: 'Baby',
+    explore: 'Baby',
+    title: 'Baby Essentials',
     colors: const CatColors(Color(0xFFFFC3D7), Color(0xFFFCE2EA), Color(0xFF3D0F22), Color(0xFFFFC3D7)),
     search: 'baby stroller',
     layout: CatLayout.a,
+    icon: 'kids_baby',
+    cue: CueKind.tap,
+    posterFocalX: 0.75,
     subs: [
-      _s('Strollers & Prams', 'kids_strollers', (-0.79, 20.17, 101.57, 84.65)),
-      _s('Car Seats', 'kids_car_seats', _sq),
-      _s('Baby Gear', 'kids_baby_gear', _sq),
-      _s('Feeding & Nursing', 'kids_feeding', (-3.98, 14.04, 107.96, 89.96)),
-      _s('Toys & Games', 'kids_toys', (-9.14, 7.59, 118.28, 98.57)),
-      _s('Ride-ons & Cycles', 'kids_ride_ons', (-12.86, 2.57, 125.71, 104.76)),
-      _s('Cribs & Furniture', 'kids_cribs', (-1.77, 17.71, 103.53, 87.26)),
-      _s('Clothing & Footwear', 'kids_clothing', (-12.86, 2.57, 125.71, 104.76)),
+      _s('Strollers & Prams', 'baby_strollers_prams', (-0.79, 20.17, 101.57, 84.65), labelSize: 14),
+      _s('Toys & Games', 'baby_toys_games', (-9.14, 7.59, 118.28, 98.57), labelSize: 14),
+      _s('Ride-ons & Cycles', 'baby_ride_ons_cycles', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Car Seats', 'baby_car_seats', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Baby Gear', 'baby_baby_gear', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Cribs & Furniture', 'baby_cribs_furniture', (-2.36, 17.71, 104.72, 87.26), labelSize: 14),
+      _s('Feeding & Nursing', 'baby_feeding_nursing', (-3.98, 14.04, 107.96, 89.96), labelSize: 14),
+      _s('Baby Safety', 'baby_baby_safety', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Kids Books', 'baby_kids_books', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Maternity', 'baby_maternity', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Clothing & Footwear', 'baby_clothing_footwear', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('School Supplies', 'baby_school_supplies', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
     ],
-    banners: _banners('236794f9a04b5145', 'Kids & Baby', 'Gently used. Loved twice.', 'Shop baby gear', 'b658540b0a31c8ee', 'Gently used, like new'),
+    sellTitle: 'Got baby gear to sell?',
+    banners: _banners('236794f9a04b5145', 'Baby Essentials on Vingo', 'Gently used. Loved twice.', 'Shop baby gear', 'baby_toys_games', 'Gently used, like new'),
     rails: const [
-      CatRailSpec('Trending in Kids & Baby', [_stroller, _chairs, _carSeat, _schnell, _moka]),
-      CatRailSpec('Gently used, like new', [_schnell, _moka, _carSeat, _chairs, _stroller], trending: {}),
-    ],
-  ),
-  CategoryDef(
-    name: 'Art & Handmade',
-    title: 'Art & Handmade',
-    colors: const CatColors(Color(0xFFEBA58C), Color(0xFFFDE4D6), Color(0xFF3A1408), Color(0xFFF4BCA6)),
-    search: 'acrylic painting',
-    layout: CatLayout.d,
-    subs: [
-      _s('Paintings', 'art_paintings', (-10.84, 14.23, 122.15, 91.61), meta: 'Acrylic, watercolour'),
-      _s('Drawings & Sketches', 'art_drawings', (-15.66, 8.41, 131.31, 98.48), meta: 'Pencil & ink'),
-      _s('Prints & Photography', 'art_prints', (-11.58, 13.09, 123.55, 92.66), meta: 'Framed prints'),
-      _s('Pottery & Ceramics', 'art_pottery', (-15.66, 8.41, 131.31, 98.48), meta: 'Vases, planters'),
-      _s('Sculptures & Carvings', 'art_sculptures', (-15.66, 8.41, 131.31, 98.48), meta: 'Wood & stone'),
-      _s('Embroidery & Textile Art', 'art_embroidery', (-11.8, 13.3, 123.55, 92.66), meta: 'Hoops & tapestries'),
-      _s('Folk & Traditional Art', 'art_folk', (-5.56, 22.5, 111.11, 83.33), meta: 'Madhubani, Pichwai'),
-      _s('Handmade Décor & Craft', 'art_decor', (-11.52, 13.33, 123.55, 92.66), meta: 'Macramé, baskets'),
-    ],
-    banners: _banners('f4d4dcbe55a8d655', 'Art & Handmade', 'Original work from local artists', 'Discover art', '632f1249474dc2bf', 'Made by hand'),
-    rails: const [
-      CatRailSpec('Trending in Art', [_sunset, _penguin, _pichwai, _vase, _beach]),
-      CatRailSpec('Made by hand', [_vase, _beach, _pichwai, _penguin, _sunset], trending: {}),
+      CatRailSpec('Trending in Baby', [_luvlapStroller, _highFeedingChairs, _picabooCarSeat, _schnellBicycle, _mokaRCDriftCar]),
+      CatRailSpec('Gently used, like new', [_schnellBicycle, _mokaRCDriftCar, _picabooCarSeat, _highFeedingChairs, _luvlapStroller], trending: {}),
     ],
   ),
   CategoryDef(
     name: 'Pets',
-    title: 'Pets',
+    explore: 'Pets',
+    title: 'Pets & Pet Supplies',
     colors: const CatColors(Color(0xFF9FE0D6), Color(0xFFD9F2EE), Color(0xFF06302B), Color(0xFF9FE0D6)),
-    search: 'aquarium',
+    search: 'dog crate',
     layout: CatLayout.b,
+    icon: 'pets',
+    cue: CueKind.step,
+    posterFocalX: 0.85,
     subs: [
-      _s('Aquariums & Supplies', 'pets_aquariums', (-17.5, 5.84, 135, 101.25)),
-      _s('Food & Treats', 'pets_food', (-17.5, 5.84, 135, 101.25)),
-      _s('Beds, Cages & Carriers', 'pets_beds', (-5.56, 22.5, 111.11, 83.33)),
-      _s('Toys', 'pets_toys', (-17.5, 5.84, 135, 101.25)),
-      _s('Grooming & Health', 'pets_grooming', (-17.5, 5.84, 135, 101.25)),
-      _s('Accessories', 'pets_accessories', (-17.5, 5.84, 135, 101.25)),
-      _s('Live Animals', 'pets_live_animals', (-11.61, 13.93, 123.21, 92.41)),
+      _s('Aquariums & Supplies', 'pets_aquariums_supplies', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Beds, Cages & Carriers', 'pets_beds_cages_carriers', (-5.56, 22.5, 111.11, 83.33), labelSize: 13),
+      _s('Accessories', 'pets_accessories', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Toys', 'pets_toys', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Grooming & Health', 'pets_grooming_health', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Food & Treats', 'pets_food_treats', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Live Animals', 'pets_live_animals', (-11.61, 13.93, 123.21, 92.41), labelSize: 13),
     ],
-    banners: _banners('f2133b70764ce333', 'Pets', 'Everything for your pet, for less', 'Shop pet supplies', '9f866a30931abac2', 'Aquarium corner'),
+    banners: _banners('f2133b70764ce333', 'Pets & Pet Supplies on Vingo', 'Everything for your best friend', 'Shop pet supplies', 'pets_beds_cages_carriers', 'Cosy picks for pets'),
     rails: const [
-      CatRailSpec('Trending in Pets', [_curved, _ada, _sunsun, _bluepet, _glass]),
-      CatRailSpec('Aquarium corner', [_bluepet, _glass, _sunsun, _ada, _curved], trending: {}),
+      CatRailSpec('Trending in Pets', [_curvedAquarium, _adaAquaSoil, _sunsunCanisterFilter, _bluepet150LTank, _glassFishTank]),
+      CatRailSpec('Cosy picks for pets', [_bluepet150LTank, _glassFishTank, _sunsunCanisterFilter, _adaAquaSoil, _curvedAquarium], trending: {}),
     ],
   ),
   CategoryDef(
-    name: 'Gardening',
-    title: 'Gardening & Plants',
-    colors: const CatColors(Color(0xFFC5E59A), Color(0xFFE7F0D2), Color(0xFF16300A), Color(0xFFC5E59A)),
-    search: 'FRP planters',
+    name: 'Sports',
+    explore: 'Sports',
+    title: 'Sports & Cycling',
+    colors: const CatColors(Color(0xFF9EE3B5), Color(0xFFDDF5E5), Color(0xFF06301A), Color(0xFF9EE3B5)),
+    search: 'Btwin cycle',
     layout: CatLayout.a,
+    icon: 'sports',
+    cue: CueKind.bounce,
+    posterFocalX: 0.95,
     subs: [
-      _s('Indoor Plants', 'garden_indoor', _sq),
-      _s('Outdoor Plants & Trees', 'garden_outdoor', (5.1, 30.12, 89.79, 74.83)),
-      _s('Bonsai', 'garden_bonsai', _sq),
-      _s('Pots & Planters', 'garden_pots', (-12.86, 2.57, 125.71, 104.76)),
-      _s('Seeds & Bulbs', 'garden_seeds', (-12.86, 2.57, 125.71, 104.76)),
-      _s('Soil, Compost & Fertiliser', 'garden_soil', (-9.14, 8.14, 118.28, 98.57)),
-      _s('Garden Tools & Equipment', 'garden_tools', (-12.86, 2.57, 125.71, 104.76)),
-      _s('Watering & Irrigation', 'garden_watering', (-12.86, 2.57, 125.71, 104.76)),
-      _s('Garden Decor & Furniture', 'garden_decor', (-12.86, 2.57, 125.71, 104.76)),
+      _s('Bicycles', 'sports_bicycles', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Gym Equipment', 'sports_gym_equipment', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Cardio Machines', 'sports_cardio_machines', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
+      _s('E-bikes', 'sports_e_bikes', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Cricket', 'sports_cricket', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Racquet Sports', 'sports_racquet_sports', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
+      _s('Cycling Gear', 'sports_cycling_gear', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Camping & Trekking', 'sports_camping_trekking', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Yoga', 'sports_yoga', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Football', 'sports_football', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Skating', 'sports_skating', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Boxing', 'sports_boxing', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Swimming', 'sports_swimming', (25.08, -4.16, 87.11, 112), labelSize: 10.5, padRight: 114.9),
     ],
-    sellTitle: 'Got garden gear to sell?',
-    banners: _banners('7d38c9e76c304e60', 'Gardening & Plants', 'Grow your green corner', 'Shop plants', '59f7f6f3056f854a', 'Balcony makeover'),
+    banners: _banners('6ac00c042f3947fb', 'Sports & Cycling on Vingo', 'Gear up, spend less', 'Shop sports', 'sports_gym_equipment', 'Gym at home'),
     rails: const [
-      CatRailSpec('Trending in Gardening', [_blueLips, _frp, _ceramic, _seeds, _swing]),
-      CatRailSpec('Balcony makeover', [_seeds, _swing, _ceramic, _frp, _blueLips], trending: {}),
+      CatRailSpec('Trending in Sports', [_btwinRockriderSt100, _dumbbellSet20Kg, _powermaxTdm98Treadmill, _sgCricketKit, _yonexAstrox88]),
+      CatRailSpec('Gym at home', [_sgCricketKit, _yonexAstrox88, _powermaxTdm98Treadmill, _dumbbellSet20Kg, _btwinRockriderSt100], trending: {}),
+    ],
+  ),
+  CategoryDef(
+    name: 'Appliances',
+    explore: 'Appliances',
+    title: 'Home Appliances',
+    colors: const CatColors(Color(0xFFB9CCE0), Color(0xFFE3EAF2), Color(0xFF102033), Color(0xFFC4D6EA)),
+    search: 'LG washing machine',
+    layout: CatLayout.a,
+    icon: 'appliances',
+    cue: CueKind.pop,
+    posterFocalX: 0.85,
+    subs: [
+      _s('Washing Machines', 'appliances_washing_machines', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
+      _s('Refrigerators', 'appliances_refrigerators', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Air Conditioners', 'appliances_air_conditioners', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Microwaves & Ovens', 'appliances_microwaves_ovens', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Fans & Coolers', 'appliances_fans_coolers', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
+      _s('Water Purifiers', 'appliances_water_purifiers', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
+      _s('Geysers', 'appliances_geysers', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Chimneys & Dishwashers', 'appliances_chimneys_dishwashers', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
+      _s('Air Purifiers', 'appliances_air_purifiers', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+    ],
+    sellTitle: 'Got an appliance to sell?',
+    banners: _banners('5cd32fbee7f8f3f8', 'Home Appliances on Vingo', 'Big buys, smaller prices', 'Shop appliances', 'appliances_refrigerators', 'Summer cooling'),
+    rails: const [
+      CatRailSpec('Trending in Appliances', [_lg7KgFrontLoad, _samsung253LFridge, _daikin15TSplitAc, _ifb25LConvection, _symphonyAirCooler]),
+      CatRailSpec('Summer cooling', [_ifb25LConvection, _symphonyAirCooler, _daikin15TSplitAc, _samsung253LFridge, _lg7KgFrontLoad], trending: {}),
+    ],
+  ),
+  CategoryDef(
+    name: 'Car & Bike',
+    explore: 'Car & Bike',
+    title: 'Car & Bike Accessories',
+    colors: const CatColors(Color(0xFFC7C9D1), Color(0xFFECEDF0), Color(0xFF1A1C22), Color(0xFFD3D5DC)),
+    search: 'car seat covers',
+    layout: CatLayout.b,
+    icon: 'car_bike',
+    cue: CueKind.step,
+    posterFocalX: 0.9,
+    subs: [
+      _s('Alloys & Tyres', 'carbike_alloys_tyres', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Helmets & Riding Gear', 'carbike_helmets_riding_gear', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Car Audio', 'carbike_car_audio', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Bike Accessories', 'carbike_bike_accessories', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Interior & Exterior', 'carbike_interior_exterior', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Spare Parts', 'carbike_spare_parts', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Care & Cleaning', 'carbike_care_cleaning', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+    ],
+    banners: _banners('fa58ff720b6371e4', 'Car & Bike Accessories on Vingo', 'Upgrade the ride', 'Shop accessories', 'carbike_helmets_riding_gear', 'Ride-ready picks'),
+    rails: const [
+      CatRailSpec('Trending in Car & Bike', [_steelbirdFullFace, _alloysSetOf4, _pioneerCarStereo, _reRidingJacket, _cretaSeatCovers]),
+      CatRailSpec('Ride-ready picks', [_reRidingJacket, _cretaSeatCovers, _pioneerCarStereo, _alloysSetOf4, _steelbirdFullFace], trending: {}),
+    ],
+  ),
+  CategoryDef(
+    name: 'Home & Garden',
+    explore: 'Home & Garden',
+    title: 'Home & Garden',
+    colors: const CatColors(Color(0xFFC5E59A), Color(0xFFE7F0D2), Color(0xFF16300A), Color(0xFFC5E59A)),
+    search: 'air fryer',
+    layout: CatLayout.a,
+    icon: 'gardening',
+    cue: CueKind.sway,
+    posterFocalX: 0.5,
+    subs: [
+      _s('Air Fryers & OTGs', 'homegarden_air_fryers_otgs', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
+      _s('Mixers & Blenders', 'homegarden_mixers_blenders', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
+      _s('Coffee Machines', 'homegarden_coffee_machines', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
+      _s('Vacuum Cleaners', 'homegarden_vacuum_cleaners', (-10.97, 5.12, 121.94, 101.62), labelSize: 14),
+      _s('Small Appliances', 'homegarden_small_appliances', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Lighting', 'homegarden_lighting', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Wall Decor', 'homegarden_wall_decor', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Plants', 'homegarden_plants', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Rugs & Bedding', 'homegarden_rugs_bedding', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Cookware', 'homegarden_cookware', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Showpieces', 'homegarden_showpieces', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+      _s('Festive & Pooja', 'homegarden_festive_pooja', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Pots & Planters', 'homegarden_pots_planters', (-12.86, 2.57, 125.71, 104.76), labelSize: 14),
+      _s('Garden Tools', 'homegarden_garden_tools', (-17.5, -4.62, 135, 112.5), labelSize: 14),
+    ],
+    banners: _banners('7d38c9e76c304e60', 'Home & Garden on Vingo', 'Make it feel like home', 'Shop home', 'homegarden_mixers_blenders', 'Balcony makeover'),
+    rails: const [
+      CatRailSpec('Trending in Home & Garden', [_philipsAirFryer, _preethiMixerGrinder, _deLonghiEspresso, _monsteraInCeramicPot, _brassPoojaThali]),
+      CatRailSpec('Balcony makeover', [_monsteraInCeramicPot, _brassPoojaThali, _deLonghiEspresso, _preethiMixerGrinder, _philipsAirFryer], trending: {}),
+    ],
+  ),
+  CategoryDef(
+    name: 'Tools',
+    explore: 'Tools & DIY',
+    title: 'Tools & DIY',
+    colors: const CatColors(Color(0xFFFFCF66), Color(0xFFFFF0CC), Color(0xFF3A2A00), Color(0xFFFFD780)),
+    search: 'Bosch drill',
+    layout: CatLayout.d,
+    icon: 'tools',
+    cue: CueKind.wobble,
+    posterFocalX: 0.9,
+    subs: [
+      _s('Power Tools', 'tools_power_tools', (-17.5, 5.84, 135, 101.25), meta: 'Drills, grinders', labelSize: 15),
+      _s('Hand Tools', 'tools_hand_tools', (-14.91, 9.09, 129.82, 97.37), meta: 'Spanners, hammers', labelSize: 15),
+      _s('Generators & Compressors', 'tools_generators_compressors', (-13.69, 10.8, 127.37, 95.53), meta: 'Gensets, air', labelSize: 15),
+      _s('Shop & Billing Equipment', 'tools_shop_billing_equipment', (-15.66, 8.41, 131.31, 98.48), meta: 'POS, scales', labelSize: 15),
+      _s('Cafe & Bakery Equipment', 'tools_cafe_bakery_equipment', (-13.69, 10.8, 127.37, 95.53), meta: 'Ovens, mixers', labelSize: 15),
+      _s('Measuring Tools', 'tools_measuring_tools', (-15.66, 8.41, 131.31, 98.48), meta: 'Tapes, levels', labelSize: 15),
+      _s('Workshop Machines', 'tools_workshop_machines', (-13.69, 10.8, 127.37, 95.53), meta: 'Lathes, saws', labelSize: 15),
+      _s('Salon Equipment', 'tools_salon_equipment', (-13.69, 10.8, 127.37, 95.53), meta: 'Chairs, dryers', labelSize: 15),
+      _s('Toolboxes', 'tools_toolboxes', (-17.5, 5.84, 135, 101.25), meta: 'Kits & chests', labelSize: 15),
+    ],
+    banners: _banners('934cab7b900fcbdf', 'Tools & DIY on Vingo', 'Pro tools, second-hand prices', 'Shop tools', 'tools_hand_tools', 'For the workshop'),
+    rails: const [
+      CatRailSpec('Trending in Tools', [_boschGsb500WDrill, _honda2KvaGenerator, _stanley60PcToolbox, _tapariaHandToolSet, _planetaryMixer7L]),
+      CatRailSpec('For the workshop', [_tapariaHandToolSet, _planetaryMixer7L, _stanley60PcToolbox, _honda2KvaGenerator, _boschGsb500WDrill], trending: {}),
+    ],
+  ),
+  CategoryDef(
+    name: 'Books',
+    explore: 'Books & Hobbies',
+    title: 'Books & Hobbies',
+    colors: const CatColors(Color(0xFF9ED9EC), Color(0xFFDFF2F8), Color(0xFF062C38), Color(0xFFA8E0F0)),
+    search: 'Harry Potter set',
+    layout: CatLayout.c,
+    icon: 'books',
+    cue: CueKind.tilt,
+    posterFocalX: 1.0,
+    subs: [
+      _s('Books', 'books_books', (-17.5, 10.82, 135, 95.89), meta: 'Fiction, exam prep', labelSize: 17),
+      _s('Comics & Manga', 'books_comics_manga', (35.43, -4.16, 75.08, 112), meta: 'Marvel, manga', labelSize: 15, padRight: 98.77),
+      _s('Board Games', 'books_board_games', (-17.5, 12.64, 135, 93.94), labelSize: 12),
+      _s('Model Kits & Puzzles', 'books_model_kits_puzzles', (-17.5, 12.64, 135, 93.94), labelSize: 12),
+      _s('Vinyl & CDs', 'books_vinyl_cds', (-13.58, -13.67, 127.17, 122.22), labelSize: 13),
+      _s('Telescopes', 'books_telescopes', (-11.68, -10.7, 123.35, 118.56), labelSize: 13),
+      _s('RC & 3D Printing', 'books_rc_3d_printing', (-2.02, 7, 104.05, 100), labelSize: 13),
+      _s('Stationery', 'books_stationery', (35.43, -4.16, 75.08, 112), labelSize: 13, padRight: 98.77),
+    ],
+    banners: _banners('24eeabcd7ac67741', 'Books & Hobbies on Vingo', 'Stories and side quests', 'Shop books', 'books_comics_manga', 'Weekend hobbies'),
+    rails: const [
+      CatRailSpec('Trending in Books', [_harryPotterBoxSet, _catanBoardGame, _celestron70Mm, _abbeyRoadLp, _onePieceVol110]),
+      CatRailSpec('Weekend hobbies', [_abbeyRoadLp, _onePieceVol110, _celestron70Mm, _catanBoardGame, _harryPotterBoxSet], trending: {}),
+    ],
+  ),
+  CategoryDef(
+    name: 'Furniture',
+    explore: 'Furniture',
+    title: 'Furniture',
+    colors: const CatColors(Color(0xFFCFAF8E), Color(0xFFEFE3D6), Color(0xFF2E1E0C), Color(0xFFE2C7A8)),
+    search: 'study table',
+    layout: CatLayout.c,
+    icon: 'furniture',
+    cue: CueKind.sway,
+    posterFocalX: 1.0,
+    subs: [
+      _s('Sofas & Recliners', 'furniture_sofas_recliners', (-17.5, 10.82, 135, 95.89), meta: '3-seaters, recliners', labelSize: 17),
+      _s('Office & Gaming Chairs', 'furniture_office_gaming_chairs', (35.43, -4.16, 75.08, 112), meta: 'Ergonomic, gaming', labelSize: 15, padRight: 98.77),
+      _s('Study & Work Desks', 'furniture_study_work_desks', (-12.87, 18.62, 125.75, 87.5), labelSize: 12),
+      _s('Beds & Mattresses', 'furniture_beds_mattresses', (-17.5, 12.64, 135, 93.94), labelSize: 12),
+      _s('Wardrobes & Storage', 'furniture_wardrobes_storage', (-0.46, 9.43, 100.92, 97), labelSize: 13),
+      _s('Dining & Coffee Tables', 'furniture_dining_coffee_tables', (-2.02, 7, 104.05, 100), labelSize: 13),
+      _s('TV Units & Shelves', 'furniture_tv_units_shelves', (-2.02, 7, 104.05, 100), labelSize: 13),
+    ],
+    sellTitle: 'Got furniture to sell?',
+    banners: _banners('bf8e9d04932462c4', 'Furniture on Vingo', 'Moving out? Moving in.', 'Shop furniture', 'furniture_office_gaming_chairs', 'Room makeovers'),
+    rails: const [
+      CatRailSpec('Trending in Furniture', [_fabricSofa3Seater, _greenSoulErgoChair, _studyDeskWithDrawer, _queenBedMattress, _woodenTvUnit]),
+      CatRailSpec('Room makeovers', [_queenBedMattress, _woodenTvUnit, _studyDeskWithDrawer, _greenSoulErgoChair, _fabricSofa3Seater], trending: {}),
+    ],
+  ),
+  CategoryDef(
+    name: 'Fashion',
+    explore: 'Clothing',
+    title: 'Clothing, Shoes & Accessories',
+    colors: const CatColors(Color(0xFFE4B5F0), Color(0xFFF6E6FA), Color(0xFF2F0B3A), Color(0xFFEBC4F5)),
+    search: 'Nike Dunk',
+    layout: CatLayout.d,
+    icon: 'fashion',
+    cue: CueKind.tilt,
+    posterFocalX: 0.9,
+    subs: [
+      _s('Sneakers', 'fashion_sneakers', (-17.5, 5.84, 135, 101.25), meta: 'Nike, Adidas', labelSize: 15),
+      _s('Handbags & Wallets', 'fashion_handbags_wallets', (-13.69, 10.8, 127.37, 95.53), meta: 'Totes, wallets', labelSize: 15),
+      _s('Backpacks & Luggage', 'fashion_backpacks_luggage', (-13.69, 10.8, 127.37, 95.53), meta: 'Trolleys, bags', labelSize: 15),
+      _s('Ethnic Wear', 'fashion_ethnic_wear', (-17.5, 5.84, 135, 101.25), meta: 'Kurtas, sarees', labelSize: 15),
+      _s('Streetwear', 'fashion_streetwear', (-17.5, 5.84, 135, 101.25), meta: 'Hoodies, tees', labelSize: 15),
+      _s('Sports Shoes', 'fashion_sports_shoes', (-17.5, 5.84, 135, 101.25), meta: 'Running, training', labelSize: 15),
+      _s('Sunglasses & Accessories', 'fashion_sunglasses_accessories', (-5.56, 22.5, 111.11, 83.33), meta: 'Shades, belts, caps', labelSize: 15),
+      _s('Women\'s Clothing', 'fashion_womens_clothing', (-13.69, 10.8, 127.37, 95.53), meta: 'Dresses, tops', labelSize: 15),
+      _s('Men\'s Clothing', 'fashion_mens_clothing', (-17.5, 5.84, 135, 101.25), meta: 'Shirts, jackets', labelSize: 15),
+      _s('Footwear', 'fashion_footwear', (-17.5, 5.84, 135, 101.25), meta: 'Sandals, formals', labelSize: 15),
+    ],
+    banners: _banners('87cbe4c79e47e15d', 'Clothing, Shoes & Accessories on Vingo', 'Pre-loved, still in style', 'Shop fashion', 'fashion_handbags_wallets', 'Sneaker drops'),
+    rails: const [
+      CatRailSpec('Trending in Fashion', [_nikeDunkLowPanda, _coachToteBag, _atCabinTrolley, _banarasiSilkSaree, _leviSDenimJacket]),
+      CatRailSpec('Sneaker drops', [_banarasiSilkSaree, _leviSDenimJacket, _atCabinTrolley, _coachToteBag, _nikeDunkLowPanda], trending: {}),
+    ],
+  ),
+  CategoryDef(
+    name: 'Beauty',
+    explore: 'Beauty',
+    title: 'Beauty & Health',
+    colors: const CatColors(Color(0xFFEBA58C), Color(0xFFFDE4D6), Color(0xFF3A1408), Color(0xFFF4BCA6)),
+    search: 'Dyson Airwrap',
+    layout: CatLayout.b,
+    icon: 'beauty',
+    cue: CueKind.flash,
+    posterFocalX: 0.85,
+    subs: [
+      _s('Perfumes', 'beauty_perfumes', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Grooming', 'beauty_grooming', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Hair Tools', 'beauty_hair_tools', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Massagers', 'beauty_massagers', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Health Monitors', 'beauty_health_monitors', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Mobility Aids', 'beauty_mobility_aids', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+      _s('Makeup & Skincare', 'beauty_makeup_skincare', (-17.5, 5.84, 135, 101.25), labelSize: 13),
+    ],
+    banners: _banners('33575b7645990022', 'Beauty & Health on Vingo', 'Feel good, pay less', 'Shop beauty', 'beauty_grooming', 'Self-care picks'),
+    rails: const [
+      CatRailSpec('Trending in Beauty', [_dysonSupersonic, _philipsOneblade, _omronBpMonitor, _lifelongMassageGun, _diorSauvage100Ml]),
+      CatRailSpec('Self-care picks', [_lifelongMassageGun, _diorSauvage100Ml, _omronBpMonitor, _philipsOneblade, _dysonSupersonic], trending: {}),
     ],
   ),
 ];
