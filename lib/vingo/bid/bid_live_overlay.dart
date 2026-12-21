@@ -1,21 +1,26 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../events/end_of_bid/eob_parts.dart';
-import '../events/end_of_bid/gold_sheet.dart';
+import '../events/end_of_bid/eob_motion.dart';
+import '../events/end_of_bid/gold_fx.dart';
 import '../theme.dart';
 import 'bid_models.dart';
 
 /// "Events/Bid live overlay" (2122:3178, frame "Bid flow · 13b PDP · Bid is live (overlay)"):
-/// shown over the PDP the moment a bid is accepted — no navigation. Scrim #000 30 % (fades in
-/// 160 ms); a compact gold card springs from 0.92 (360 ms) with "YOU’RE #1", the amount counting
-/// up from the previous bid (400 ms) and a success haptic; the rings ripple out once and 26
-/// confetti pieces burst out (700 ms ease-out) then drift down 16 pt while fading. Dismisses
-/// itself after 1.8 s (200 ms fade) or on tap.
+/// shown over the PDP the moment a bid is accepted — no navigation. The PDP frosts over, the
+/// headline "Your bid of ₹836 is leading the drop" rises in and the Events/Top bidder card
+/// (2564:3587) lands under it. Dismisses itself after 2.4 s (220 ms fade + 0.96 scale) or on tap.
+///
+/// Motion (ms from mount): frost 0 → 1 in 200 ms; headline / sub fade up 12 pt (60 / 120 ms);
+/// the card springs 0.86 → 1 from 40 pt below with a 12° backwards tilt (stiffness 260, damping
+/// 20, +80 ms) onto a gold glow; the octagon spins in from −20° (spring 200 / 16, +140 ms); the
+/// coin flips over on Y (560 ms ease-out-back, +260 ms) and lands with a success haptic; the
+/// crown drops 8 pt into place (+640 ms); eyebrow, title (0.9 → 1) and chip follow (520 / 580 /
+/// 680 ms) while the amount counts up from your previous bid; the foil sheen slides across
+/// (+700 ms, 900 ms). Then the card floats ±2 pt and the glints twinkle.
 class BidLiveOverlay extends StatefulWidget {
   const BidLiveOverlay({
     super.key,
@@ -37,28 +42,31 @@ class BidLiveOverlay extends StatefulWidget {
   State<BidLiveOverlay> createState() => _BidLiveOverlayState();
 }
 
-class _BidLiveOverlayState extends State<BidLiveOverlay> with TickerProviderStateMixin {
-  late final AnimationController _t = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))
-    ..forward();
-  late final AnimationController _card = AnimationController.unbounded(vsync: this, value: 0);
-  late final AnimationController _out = AnimationController(vsync: this, duration: const Duration(milliseconds: 200));
+class _BidLiveOverlayState extends State<BidLiveOverlay> with TickerProviderStateMixin, EobClock<BidLiveOverlay> {
+  late final AnimationController _out = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
   Timer? _auto;
+  bool _buzzed = false;
 
-  static const _spring = SpringDescription(mass: 1, stiffness: 320, damping: 22);
+  static const _cardSpring = SpringDescription(mass: 1, stiffness: 260, damping: 20);
 
   @override
   void initState() {
     super.initState();
-    _card.animateWith(SpringSimulation(_spring, 0, 1, 0));
-    HapticFeedback.mediumImpact();
-    if (widget.autoDismiss) _auto = Timer(const Duration(milliseconds: 1800), _dismiss);
+    startClock();
+    if (widget.autoDismiss) _auto = Timer(const Duration(milliseconds: 2400), _dismiss);
+  }
+
+  @override
+  void onClock(double ms) {
+    if (!_buzzed && ms >= 780) {
+      _buzzed = true;
+      HapticFeedback.mediumImpact();
+    }
   }
 
   @override
   void dispose() {
     _auto?.cancel();
-    _t.dispose();
-    _card.dispose();
     _out.dispose();
     super.dispose();
   }
@@ -73,57 +81,308 @@ class _BidLiveOverlayState extends State<BidLiveOverlay> with TickerProviderStat
   @override
   Widget build(BuildContext context) {
     final lead = widget.rank == 1;
-    final detail = lead
-        ? 'You’re leading ${widget.total} bids. We’ll ping you the moment someone outbids you.'
-        : 'You’re #${widget.rank} of ${widget.total}. Raise it any time to take the lead.';
+    final count = timeline(ms, 560, 520);
+    final shown = (widget.from + (widget.amount - widget.from) * count).round();
+    final out = Curves.easeIn.transform(_out.value);
+
+    final title = VFont.titleLarge;
+    final gold = title.copyWith(
+      foreground: Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Gold.g400, Gold.g700],
+        ).createShader(const Rect.fromLTWH(0, 0, 322, 58)),
+    );
+    final price = inr(widget.amount);
+
+    final s = springAt(_cardSpring, ms - 80, 0, 1);
+    final float = -2 * math.sin((ms - 1400) / 3200 * 2 * math.pi) * timeline(ms, 1400, 800, Ease.inOutSine);
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _dismiss,
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_t, _card, _out]),
-        builder: (context, _) {
-          final ms = _t.value * 1800;
-          final scrim = (ms / 160).clamp(0.0, 1.0);
-          final c = _card.value;
-          final count = Curves.easeOutCubic.transform((ms / 400).clamp(0.0, 1.0));
-          final shown = (widget.from + (widget.amount - widget.from) * count).round();
-          final rings = Curves.easeOutCubic.transform((ms / 700).clamp(0.0, 1.0));
-          final size = MediaQuery.sizeOf(context);
-          final centre = Offset(size.width / 2, size.height / 2 - 10.1);
-          return Opacity(
-            opacity: 1 - _out.value,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark,
+        child: Opacity(
+          opacity: 1 - out,
+          child: Stack(
+            children: [
+              Positioned.fill(child: FrostBackdrop(t: timeline(ms, 0, 200, Ease.outQuad))),
+              Align(
+                alignment: const Alignment(0, -0.16),
+                child: Transform.scale(
+                  scale: 1 - 0.04 * out,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FadeUp(
+                        t: timeline(ms, 60, 320),
+                        dy: 12,
+                        child: SizedBox(
+                          width: 322,
+                          child: Text.rich(
+                            TextSpan(
+                              text: 'Your bid of ',
+                              children: [
+                                TextSpan(text: lead ? '$price is leading the drop' : price, style: gold),
+                                if (!lead) const TextSpan(text: ' is live'),
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
+                            style: title,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      FadeUp(
+                        t: timeline(ms, 120, 320),
+                        dy: 12,
+                        child: Text(
+                          lead ? 'We’ll ping you the moment someone outbids you' : 'Raise it any time to take the lead',
+                          textAlign: TextAlign.center,
+                          style: VFont.manrope(14, FontWeight.w500, VC.text2),
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+                      SizedBox(
+                        width: 360,
+                        height: 372,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            // gold/200 glow under the card (360 × 170, 80 % → 0).
+                            Positioned(
+                              left: 0,
+                              top: 278,
+                              width: 360,
+                              height: 170,
+                              child: CustomPaint(painter: _GlowPainter(timeline(ms, 150, 500))),
+                            ),
+                            Positioned(
+                              left: 40,
+                              top: 0,
+                              child: Opacity(
+                                opacity: (s * 1.6).clamp(0.0, 1.0),
+                                child: Transform.translate(
+                                  offset: Offset(0, 40 * (1 - s) + float),
+                                  child: Transform(
+                                    alignment: Alignment.center,
+                                    transform: Matrix4.identity()
+                                      ..setEntry(3, 2, 0.0012)
+                                      ..rotateX(0.21 * (1 - s)),
+                                    child: Transform.scale(
+                                      scale: 0.86 + 0.14 * s,
+                                      child: TopBidderCard(
+                                        ms: ms,
+                                        rank: widget.rank,
+                                        total: widget.total,
+                                        amount: inr(shown),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GlowPainter extends CustomPainter {
+  _GlowPainter(this.t);
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0) return;
+    final k = 0.6 + 0.4 * t;
+    paintOvalGlow(
+      canvas,
+      Rect.fromCenter(center: size.center(Offset.zero), width: size.width * k, height: size.height * k),
+      [Gold.g200.withValues(alpha: 0.8 * t), Gold.g200.withValues(alpha: 0)],
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GlowPainter old) => old.t != t;
+}
+
+// ── Events/Top bidder card (2564:3587) ────────────────────────────────────
+
+/// 280 × 372 gold card: bg/tertiary → bg/primary → gold/50 → gold/200 → gold/400, gold rim,
+/// inner rim, foil sheen, purple octagon, gold coin with a crown (#1) or the rank (#2+),
+/// eyebrow, Display/Large title and a meta chip. [ms] drives its entrance; pass a large value
+/// (e.g. 5000) for the settled state.
+class TopBidderCard extends StatelessWidget {
+  const TopBidderCard({super.key, required this.ms, required this.rank, required this.total, required this.amount});
+  final double ms;
+  final int rank, total;
+
+  /// Formatted bid, e.g. "₹836" (counts up while the overlay plays).
+  final String amount;
+
+  static const w = 280.0, h = 372.0;
+  static const _r = BorderRadius.all(Radius.circular(28));
+
+  @override
+  Widget build(BuildContext context) {
+    final lead = rank == 1;
+    const g900 = Gold.g900;
+    final flip = timeline(ms, 260, 560, Ease.out(Ease.back(1.3)));
+    final angle = math.pi * (1 - flip);
+    final title = timeline(ms, 580, 360, Ease.out(Ease.back(1.4)));
+
+    return Container(
+      width: w,
+      height: h,
+      decoration: const BoxDecoration(
+        borderRadius: _r,
+        // Events/Drop card
+        boxShadow: [
+          BoxShadow(color: Color(0x1A000000), offset: Offset(0, 3.47), blurRadius: 10.4),
+          BoxShadow(color: Color(0x29000000), offset: Offset(0, 10.4), blurRadius: 34.67),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: _r,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Gold.bg3, VC.white, Gold.g50, Gold.g200, Gold.g400],
+              stops: [0, 0.4, 0.58, 0.8, 1],
+            ),
+          ),
+          child: CustomPaint(
+            foregroundPainter: const _RimPainter(),
             child: Stack(
               children: [
-                Positioned.fill(child: ColoredBox(color: const Color(0x4D000000).withValues(alpha: 0.3 * scrim))),
-                Positioned.fill(child: CustomPaint(painter: _ConfettiPainter(ms, centre, fade: widget.autoDismiss))),
-                Center(
-                  child: Transform.translate(
-                    offset: const Offset(0, -10.1),
-                    child: Opacity(
-                      opacity: c.clamp(0.0, 1.0),
+                Positioned.fill(child: CustomPaint(painter: _CardPainter(ms))),
+                // Coin 104 at 88, 76 — flips over on Y.
+                Positioned(
+                  left: 88,
+                  top: 76,
+                  width: 104,
+                  height: 104,
+                  child: Opacity(
+                    opacity: timeline(ms, 240, 120),
+                    child: Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.0015)
+                        ..rotateY(angle),
                       child: Transform.scale(
-                        scale: 0.92 + 0.08 * c,
-                        child: GoldSheet(
-                          width: 300,
-                          haloY: 126.8,
-                          rings: rings,
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              EobEyebrow(outcome: EobOutcome.won, text: 'You’re #${widget.rank}'),
-                              const SizedBox(height: 10),
-                              GoldAmount(inr(shown)),
-                              const SizedBox(height: 14),
-                              Text('Your bid is live', style: VFont.titleLarge),
-                              const SizedBox(height: 8),
-                              Text(
-                                detail,
-                                textAlign: TextAlign.center,
-                                style: VFont.manrope(14, FontWeight.w500, VC.text2, height: 1.4),
+                        scale: 0.7 + 0.3 * timeline(ms, 240, 400),
+                        child: Stack(
+                          children: [
+                            const Positioned.fill(child: CustomPaint(painter: _CoinPainter())),
+                            if (math.cos(angle) > 0)
+                              lead
+                                  ? Positioned(
+                                      left: 30,
+                                      top: 34,
+                                      width: 44,
+                                      height: 36,
+                                      child: CustomPaint(
+                                        painter: _CrownPainter(timeline(ms, 640, 320, Ease.out(Ease.back(1.6)))),
+                                      ),
+                                    )
+                                  : Center(
+                                      child: Text(
+                                        '#$rank',
+                                        style: VFont.pjs(28, FontWeight.w700, g900, height: 1.2, ls: -0.56).copyWith(
+                                          shadows: const [Shadow(color: Color(0xD9FFF7DB), offset: Offset(0, 1))],
+                                        ),
+                                      ),
+                                    ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 252,
+                  child: FadeUp(
+                    t: timeline(ms, 520, 260),
+                    dy: 6,
+                    child: Text(
+                      lead ? 'YOU ARE NOW THE' : 'YOUR BID IS LIVE AT',
+                      textAlign: TextAlign.center,
+                      style: VFont.onest(11, FontWeight.w600, g900.withValues(alpha: 0.75), height: 1.2, ls: 1.1),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 270,
+                  child: Opacity(
+                    opacity: title.clamp(0.0, 1.0),
+                    child: Transform.scale(
+                      scale: 0.9 + 0.1 * title,
+                      child: Text(
+                        lead ? 'top bidder' : amount,
+                        textAlign: TextAlign.center,
+                        style: VFont.pjs(34, FontWeight.w700, g900, height: 1.2, ls: -0.68).copyWith(
+                          shadows: const [Shadow(color: Color(0xB3FFF7DB), offset: Offset(0, 1))],
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 322,
+                  child: FadeUp(
+                    t: timeline(ms, 680, 300),
+                    dy: 8,
+                    child: Center(
+                      child: Container(
+                        height: 26,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: VC.white.withValues(alpha: 0.35),
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(color: Gold.g700.withValues(alpha: 0.35)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              lead ? amount : '#$rank of $total',
+                              style: VFont.manrope(12, FontWeight.w700, g900).copyWith(
+                                fontFeatures: const [FontFeature.tabularFigures()],
                               ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              width: 3,
+                              height: 3,
+                              decoration: BoxDecoration(color: g900.withValues(alpha: 0.5), shape: BoxShape.circle),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              lead ? 'leading $total bids' : 'raise to lead',
+                              style: VFont.manrope(12, FontWeight.w500, g900.withValues(alpha: 0.85)),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -131,82 +390,269 @@ class _BidLiveOverlayState extends State<BidLiveOverlay> with TickerProviderStat
                 ),
               ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
 }
 
-enum _Shape { bar, square, dot }
-
-/// Confetti pieces as placed in the Figma frame: centre relative to the card centre, shape,
-/// size, rotation and brand colour.
-class _ConfettiPainter extends CustomPainter {
-  _ConfettiPainter(this.ms, this.c, {this.fade = true});
-  final double ms;
-  final Offset c;
-  final bool fade;
-
-  static const _y = VC.yellow500, _p = VC.purple500, _k = Color(0xFFFB8BC9), _g = VC.green500, _w = VC.white;
-
-  // (x, y) are frame centres (402 × 874, card centre 201, 426.9).
-  static const _pieces = <(double, double, _Shape, double, double, Color)>[
-    (11.4, 437.7, _Shape.bar, 0, 71, _y),
-    (18.7, 401.8, _Shape.dot, 6, -54, _p),
-    (26.3, 391.8, _Shape.square, 7, -81, _k),
-    (26.5, 360.6, _Shape.bar, 0, 10, _g),
-    (17.6, 335.9, _Shape.dot, 7, -50, _y),
-    (29.5, 309.0, _Shape.square, 7, -7, _p),
-    (45.3, 300.1, _Shape.bar, 0, 23, _w),
-    (62.4, 251.0, _Shape.dot, 8, -51, _y),
-    (79.7, 241.6, _Shape.square, 7, -48, _p),
-    (110.0, 244.3, _Shape.bar, 0, 35, _k),
-    (128.6, 214.5, _Shape.dot, 6, 40, _g),
-    (162.8, 202.1, _Shape.square, 7, 22, _y),
-    (190.4, 196.6, _Shape.bar, 0, 58, _p),
-    (215.3, 224.2, _Shape.dot, 8, -39, _w),
-    (247.5, 230.8, _Shape.square, 7, 29, _y),
-    (266.5, 223.9, _Shape.bar, 0, -14, _p),
-    (300.1, 244.5, _Shape.dot, 6, 3, _k),
-    (318.6, 268.6, _Shape.square, 7, 72, _g),
-    (339.0, 271.4, _Shape.bar, 0, 73, _y),
-    (347.5, 284.6, _Shape.dot, 8, -12, _p),
-    (356.9, 298.1, _Shape.square, 7, -16, _w),
-    (383.4, 338.0, _Shape.bar, 0, 24, _y),
-    (388.1, 360.1, _Shape.dot, 6, 20, _p),
-    (376.2, 393.6, _Shape.square, 7, 72, _k),
-    (378.9, 398.4, _Shape.bar, 0, -87, _g),
-    (372.5, 441.2, _Shape.dot, 7, -41, _y),
-  ];
+/// 1.5 outer rim (bg/tertiary → gold/rim → gold/400) and the inner rim inset 7, r22
+/// (white → gold/rim → gold/700, 1).
+class _RimPainter extends CustomPainter {
+  const _RimPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (ms <= 0) return;
-    final burst = Curves.easeOut.transform((ms / 700).clamp(0.0, 1.0));
-    final drift = fade ? ((ms - 700) / 1100).clamp(0.0, 1.0) : 0.0;
-    final op = 1 - drift;
-    if (op <= 0) return;
-    for (final (i, (x, y, shape, s, deg, color)) in _pieces.indexed) {
-      final to = Offset(x - 201, y - 426.9);
-      final p = c + to * (0.2 + 0.8 * burst) + Offset(0, 16 * drift);
-      final paint = Paint()..color = color.withValues(alpha: op);
+    final outer = RRect.fromRectAndRadius((Offset.zero & size).deflate(0.75), const Radius.circular(27.25));
+    canvas.drawRRect(
+      outer,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Gold.bg3, Gold.rim, Gold.g400],
+          stops: [0, 0.45, 1],
+        ).createShader(Offset.zero & size),
+    );
+    final inner = Rect.fromLTWH(7, 7, size.width - 14, size.height - 14);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(inner.deflate(0.5), const Radius.circular(21.5)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [VC.white, Gold.rim, Gold.g700],
+          stops: [0, 0.5, 1],
+        ).createShader(inner),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RimPainter old) => false;
+}
+
+/// Foil sheen, octagon, coin halo and the two glints.
+class _CardPainter extends CustomPainter {
+  _CardPainter(this.ms);
+  final double ms;
+
+  static const _oc = Offset(140, 128); // octagon + coin centre
+  static const _octSpring = SpringDescription(mass: 1, stiffness: 200, damping: 16);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Foil sheen: two white bands (45 % / 35 %, 32° clockwise) slide into place.
+    final sweep = -260 * (1 - timeline(ms, 700, 900, Ease.outCubic));
+    for (final (x, bw, a) in const [(150.0, 46.0, 0.45), (206.0, 16.0, 0.35)]) {
       canvas
         ..save()
-        ..translate(p.dx, p.dy)
-        ..rotate((deg + (1 - burst) * (i.isEven ? -90 : 90)) * math.pi / 180);
-      switch (shape) {
-        case _Shape.bar:
-          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: 4, height: 12), const Radius.circular(2)), paint);
-        case _Shape.square:
-          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: s, height: s), const Radius.circular(1.5)), paint);
-        case _Shape.dot:
-          canvas.drawCircle(Offset.zero, s / 2, paint);
+        ..translate(x + sweep, -80)
+        ..rotate(32 * math.pi / 180)
+        ..drawRect(Rect.fromLTWH(0, 0, bw, 420), Paint()..color = VC.white.withValues(alpha: a))
+        ..restore();
+    }
+
+    // Octagon 176, r18, overlay/plum-950 → brand/purple/700, spins in from −20°.
+    final o = springAt(_octSpring, ms - 140, 0, 1);
+    if (o > 0) {
+      final path = _roundedPolygon(8, 88, 18);
+      final a = (o * 1.5).clamp(0.0, 1.0);
+      canvas
+        ..save()
+        ..translate(_oc.dx, _oc.dy)
+        ..rotate(-20 * math.pi / 180 * (1 - o))
+        ..scale(0.8 + 0.2 * o)
+        ..drawPath(
+          path.shift(const Offset(0, 8)),
+          Paint()
+            ..color = Gold.plum950.withValues(alpha: 0.35 * a)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+        )
+        ..drawPath(
+          path,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Gold.plum950.withValues(alpha: a), Gold.purple700.withValues(alpha: a)],
+            ).createShader(Rect.fromCircle(center: Offset.zero, radius: 88)),
+        )
+        ..restore();
+    }
+
+    // Coin halo: gold/200 55 % → 0, 140; swells once when the coin lands.
+    final h = timeline(ms, 480, 400);
+    if (h > 0) {
+      final pulse = 1 + 0.12 * math.sin(timeline(ms, 760, 500, Ease.linear) * math.pi);
+      canvas.drawCircle(
+        _oc,
+        70 * pulse,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [Gold.g200.withValues(alpha: 0.55 * h), Gold.g200.withValues(alpha: 0)],
+          ).createShader(Rect.fromCircle(center: _oc, radius: 70 * pulse)),
+      );
+    }
+
+    // Glints (gold/rim): 14 at 182, 70 and 9 at 92, 168 (90 %), twinkling.
+    final gi = timeline(ms, 820, 300);
+    if (gi > 0) {
+      for (final (i, (c, sz, a)) in const [(Offset(189, 77), 14.0, 1.0), (Offset(96.5, 172.5), 9.0, 0.9)].indexed) {
+        final tw = 0.55 + 0.45 * (0.5 + 0.5 * math.sin(ms / 1500 * 2 * math.pi + i * 2.1));
+        canvas
+          ..save()
+          ..translate(c.dx, c.dy)
+          ..scale(gi * tw)
+          ..drawPath(starPath(Offset.zero, sz), Paint()..color = Gold.rim.withValues(alpha: a * gi))
+          ..restore();
       }
-      canvas.restore();
+    }
+  }
+
+  /// Regular [n]-gon (vertex at the top) of circumradius [r] with corners rounded by [cr].
+  static Path _roundedPolygon(int n, double r, double cr) {
+    final pts = [
+      for (var i = 0; i < n; i++)
+        Offset(math.cos(-math.pi / 2 + i * 2 * math.pi / n) * r, math.sin(-math.pi / 2 + i * 2 * math.pi / n) * r),
+    ];
+    final interior = math.pi - 2 * math.pi / n;
+    final d = cr / math.tan(interior / 2);
+    final p = Path();
+    for (var i = 0; i < n; i++) {
+      final v = pts[i], prev = pts[(i - 1 + n) % n], next = pts[(i + 1) % n];
+      final a = v + (prev - v) / (prev - v).distance * d;
+      final b = v + (next - v) / (next - v).distance * d;
+      i == 0 ? p.moveTo(a.dx, a.dy) : p.lineTo(a.dx, a.dy);
+      p.arcToPoint(b, radius: Radius.circular(cr));
+    }
+    return p..close();
+  }
+
+  @override
+  bool shouldRepaint(_CardPainter old) => old.ms != ms;
+}
+
+/// Coin 104: disc gold/50 → gold/200 → gold/400 → gold/700 (135°) with a soft shadow, milled
+/// edge (gold/700 70 %, dash 1 / 2.2) and a face gold/200 → gold/400 with a gold/rim ring.
+class _CoinPainter extends CustomPainter {
+  const _CoinPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2;
+    canvas
+      ..drawCircle(
+        c + const Offset(0, 6),
+        r,
+        Paint()
+          ..color = const Color(0x66000000)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+      )
+      ..drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: [Gold.g50, Gold.g200, Gold.g400, Gold.g700],
+            stops: [0, 0.3, 0.65, 1],
+          ).createShader(Offset.zero & size),
+      );
+    final mill = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..color = Gold.g700.withValues(alpha: 0.7);
+    const mr = 47.0;
+    final arc = Rect.fromCircle(center: c, radius: mr);
+    const dash = 1 / mr, gap = 2.2 / mr;
+    for (var a = 0.0; a < 2 * math.pi; a += dash + gap) {
+      canvas.drawArc(arc, a, dash, false, mill);
+    }
+    final face = Rect.fromCircle(center: c, radius: 39);
+    canvas
+      ..drawCircle(
+        c,
+        39,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.bottomLeft,
+            end: Alignment.topRight,
+            colors: [Gold.g200, Gold.g400],
+          ).createShader(face),
+      )
+      ..drawCircle(
+        c,
+        38.4,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = Gold.rim,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_CoinPainter old) => false;
+}
+
+/// Embossed crown (44 × 36): body + band gold/700 → gold/900, three gold/900 pearls, 1 pt
+/// gold/rim highlight underneath. [t] drops it 8 pt into place.
+class _CrownPainter extends CustomPainter {
+  _CrownPainter(this.t);
+  final double t;
+
+  static final _body = Path()
+    ..moveTo(3, 30)
+    ..lineTo(0, 12)
+    ..lineTo(12, 20)
+    ..lineTo(22, 6)
+    ..lineTo(32, 20)
+    ..lineTo(44, 12)
+    ..lineTo(41, 30)
+    ..close();
+  static final _band = RRect.fromRectAndRadius(const Rect.fromLTWH(3, 30, 38, 5), const Radius.circular(1.5));
+  static const _pearls = [Offset(0, 14), Offset(22, 4), Offset(44, 14)];
+
+  void _shapes(Canvas canvas, Paint body, Paint pearl) {
+    canvas
+      ..drawPath(_body, body)
+      ..drawRRect(_band, body);
+    for (final p in _pearls) {
+      canvas.drawCircle(p, 3, pearl);
     }
   }
 
   @override
-  bool shouldRepaint(_ConfettiPainter old) => old.ms != ms || old.c != c;
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0) return;
+    final a = t.clamp(0.0, 1.0);
+    canvas
+      ..save()
+      ..translate(0, -8 * (1 - t));
+    final hi = Paint()..color = Gold.rim.withValues(alpha: 0.85 * a);
+    canvas
+      ..save()
+      ..translate(0, 1);
+    _shapes(canvas, hi, hi);
+    canvas.restore();
+    _shapes(
+      canvas,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Gold.g700.withValues(alpha: a), Gold.g900.withValues(alpha: a)],
+        ).createShader(const Rect.fromLTWH(0, 6, 44, 29)),
+      Paint()..color = Gold.g900.withValues(alpha: a),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_CrownPainter old) => old.t != t;
 }

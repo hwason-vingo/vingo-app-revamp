@@ -58,6 +58,7 @@ final Map<String, Widget Function(BuildContext)> bidDebugPages = {
   'reaction-burst': (_) => const BidPdpScreen(initialOverlay: BidOverlay.burst),
   'pdp-opens-soon': (_) => const BidPdpScreen(opensIn: Duration(hours: 4, minutes: 12, seconds: 36)),
   'pdp-bid-live': (_) => const BidPdpScreen(initialState: BidDemo.winning, simulate: false, initialOverlay: BidOverlay.bidLive),
+  'pdp-bid-live-behind': (_) => const BidPdpScreen(initialState: BidDemo.behind, simulate: false, initialOverlay: BidOverlay.bidLive),
   'won-pay': (_) => const BidPdpScreen(initialState: BidDemo.winning, simulate: false, initialOverlay: BidOverlay.wonPay),
   'pdp-ending': (_) => const BidPdpScreen(initialState: BidDemo.winning, endsIn: Duration(seconds: 20)),
 };
