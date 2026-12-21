@@ -133,7 +133,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
           key: const ValueKey('wish'),
           builder: (context, _) {
             final mq = MediaQuery.of(context);
-            final h = mq.size.height - HomeHeader.heightFor(1, mq.padding.top, 1) - BottomNav.clearance - mq.padding.bottom;
+            final h = mq.size.height - HomeHeader.heightFor(1, mq.padding.top) - BottomNav.clearance - mq.padding.bottom;
             return SizedBox(height: h.clamp(0.0, double.infinity));
           },
         );

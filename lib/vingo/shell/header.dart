@@ -57,7 +57,6 @@ const _hubs = [
 abstract final class _G {
   static const homeHeight = 394.0, homeCanvas = 371.0; // Home/Header
   static const eventsHeight = 277.0; // Home/Header · Events selected
-  static const wishHeight = 210.0, wishLift = 69.0; // Wish · Reeded glass: header 210, tabs y187 → y118
   static const topBar = 47.0, search = 115.0, promoRow = 173.0, tabBar = 245.0;
   static const pillTop = promoRow + 16, pillH = 42.0, pillIcon = 28.0;
   static const colLeft = 16.0, colW = 123.333;
@@ -94,8 +93,8 @@ class HomeHeader extends StatefulWidget {
   final ValueChanged<int> onCategory;
 
   /// Header height for a given morph progress (0 = home, 1 = events) and wish progress [w].
-  static double heightFor(double t, double topInset, [double w = 0]) =>
-      lerpDouble(lerpDouble(_G.homeHeight, _G.eventsHeight, t)!, _G.wishHeight, w)! + (topInset - VFrame.figmaStatusBar);
+  static double heightFor(double t, double topInset) =>
+      lerpDouble(_G.homeHeight, _G.eventsHeight, t)! + (topInset - VFrame.figmaStatusBar);
 
   @override
   State<HomeHeader> createState() => _HomeHeaderState();
@@ -152,7 +151,8 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
       animation: Listenable.merge([_morph, _wish, _sel.controller]),
       builder: (context, _) {
         final t = _morph.value, w = _wish.value;
-        final height = HomeHeader.heightFor(t, widget.topInset, w);
+        // Make a wish keeps the full header (search bar stays); only the canvas colour clears.
+        final height = HomeHeader.heightFor(t, widget.topInset);
         return SizedBox(
           height: height,
           child: Stack(
@@ -173,23 +173,13 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
               // ── Top bar · y47 ──
               Positioned(left: 0, right: 0, top: _G.topBar + dy, height: 52, child: const _TopBar()),
               // ── Search · y115 ──
-              if (w < 1)
-                Positioned(
-                  left: 16,
-                  right: 16,
-                  top: _G.search + dy,
-                  height: 58,
-                  child: IgnorePointer(
-                    ignoring: w > 0.01,
-                    child: Opacity(
-                      opacity: (1 - w * 1.8).clamp(0.0, 1.0),
-                      child: Transform.translate(
-                        offset: Offset(0, -12 * Curves.easeIn.transform(w)),
-                        child: _SearchBar(term: _searchTerm[kCategories[widget.category]]),
-                      ),
-                    ),
-                  ),
-                ),
+              Positioned(
+                left: 16,
+                right: 16,
+                top: _G.search + dy,
+                height: 58,
+                child: _SearchBar(term: _searchTerm[kCategories[widget.category]]),
+              ),
               // ── Category tab bar · y245 — fades and lifts away as the hub row expands ──
               Positioned(
                 left: 0,
@@ -208,7 +198,7 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
                 ),
               ),
               // ── Promo pills ⇄ event tabs ──
-              ..._hubItems(t, dy - _G.wishLift * VMotion.out.transform(w)),
+              ..._hubItems(t, dy),
             ],
           ),
         );
