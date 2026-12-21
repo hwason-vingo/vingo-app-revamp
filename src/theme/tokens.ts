@@ -148,6 +148,17 @@ export const typography = {
 } as const satisfies Record<string, TextStyleToken>;
 export type TypographyName = keyof typeof typography;
 
+/**
+ * Plus Jakarta Sans glyphs (ascenders + descenders like g, j, p, q, y) are
+ * ~1.26 × fontSize tall. Several display/title tokens use tighter line heights
+ * (1.1–1.2). That's fine for free-flowing text, but a truncated <Text>
+ * (numberOfLines) clips to its line box, cutting off the bottom of the "g".
+ * `Text` enforces this ratio as the minimum line height whenever it truncates.
+ */
+export const textSafety = {
+  minClippedLineHeightRatio: 1.28,
+} as const;
+
 /** Layout constants shared by every frame (Figma frames are 402 × 874). */
 export const layout = {
   frameWidth: 402,

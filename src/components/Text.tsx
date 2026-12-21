@@ -1,6 +1,6 @@
 import React from 'react';
-import { Text as RNText, type TextProps as RNTextProps, type TextStyle } from 'react-native';
-import { fontFamily, typography, useTheme, type ColorTokens, type TypographyName } from '../theme';
+import { StyleSheet, Text as RNText, type TextProps as RNTextProps, type TextStyle } from 'react-native';
+import { fontFamily, textSafety, typography, useTheme, type ColorTokens, type TypographyName } from '../theme';
 
 export interface TextProps extends RNTextProps {
   /** Figma text style name, camelCased, e.g. `bodyMediumStrong` = Body/Medium Strong. */
@@ -19,5 +19,17 @@ export function Text({ variant = 'bodyMedium', color = 'textPrimary', style, ...
     letterSpacing: s.letterSpacing,
     color: colors[color],
   };
-  return <RNText {...rest} style={[base, style]} />;
+
+  // Truncated text clips to its line box, so a line height shorter than the
+  // glyphs cuts descenders ("g", "y"). Raise it to the safe minimum.
+  let safe: TextStyle | null = null;
+  if (rest.numberOfLines != null) {
+    const { fontSize, lineHeight } = StyleSheet.flatten([base, style]) as TextStyle;
+    if (fontSize && lineHeight) {
+      const min = Math.ceil(fontSize * textSafety.minClippedLineHeightRatio);
+      if (lineHeight < min) safe = { lineHeight: min };
+    }
+  }
+
+  return <RNText {...rest} style={[base, style, safe]} />;
 }
