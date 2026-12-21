@@ -9,7 +9,7 @@ import '../events/end_of_bid/bagged_it_page.dart';
 import '../events/end_of_bid/end_of_bid_page.dart';
 import '../events/end_of_bid/eob_data.dart';
 import '../events/end_of_bid/eob_parts.dart' show EobOutcome;
-import '../events/end_of_bid/gold_sheet.dart' show WonPayOverlay;
+import '../events/end_of_bid/won_sheet.dart' show WonPayOverlay;
 import '../theme.dart';
 import '../widgets/cue.dart';
 import '../widgets/primitives.dart';
@@ -110,6 +110,10 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
     super.initState();
     _scroll.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) setState(() {}); });
+    // The Won sheet's trophy pops 140 ms after the sheet mounts: have it decoded by then.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) precacheImage(const AssetImage('assets/vingo/events/won_trophy.png'), context);
+    });
     if (widget.endsIn != null) _auction.endsAt = DateTime.now().add(widget.endsIn!);
     _scheduleSim();
     _scheduleEnd();
