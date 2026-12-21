@@ -194,7 +194,7 @@ class _CategoryItem extends StatelessWidget {
   }
 }
 
-/// Home/Collection tile (932:1026): 111 wide, r16, #C1E5FF; two 45 px thumbs (r10, 4 gap),
+/// Home/Collection tile (932:1026): 111 wide, r16, tint/for-you #EEE8FC; two 45 px thumbs (r10, 4 gap),
 /// "+N more" Manrope Medium 12, title Manrope Bold 12.
 class _CollectionTile extends StatelessWidget {
   const _CollectionTile(this.c);
@@ -207,7 +207,7 @@ class _CollectionTile extends StatelessWidget {
       child: Container(
         width: 111,
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-        decoration: BoxDecoration(color: VC.blue100, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: HC.forYouTint, borderRadius: BorderRadius.circular(16)),
         child: Column(
           children: [
             Row(

@@ -117,35 +117,25 @@ abstract final class HomeCopy {
 const kBanners = [
   BannerData(
     kind: BannerKind.plum,
-    photo: HA.bannerPlum,
+    photo: HA.bannerHow,
     eyebrow: 'How Vingo works',
     title: 'Pre-owned tech, checked by Vingo first',
     cta: 'See how it works',
   ),
-  BannerData(kind: BannerKind.imageOnly, photo: HA.bannerImageOnly),
   BannerData(
     kind: BannerKind.forest,
-    photo: HA.bannerForest,
+    photo: HA.bannerBid,
     eyebrow: 'Bid smarter',
     title: 'Set a max. We bid for you.',
     body: 'Win it for less than retail.',
     cta: 'How bidding works',
   ),
-  // The handoff shows 5 dots but only 3 creatives; two more education cards in the same types.
   BannerData(
     kind: BannerKind.plum,
-    photo: HA.guitar,
+    photo: HA.bannerSell,
     eyebrow: 'Sell on Vingo',
-    title: 'Name your price. We pick it up.',
-    cta: 'Get a price',
-  ),
-  BannerData(
-    kind: BannerKind.forest,
-    photo: HA.casio,
-    eyebrow: 'Delivered tomorrow',
-    title: 'Re-verified, packed, at your door',
-    body: 'Free returns if it isn’t as described.',
-    cta: 'Learn more',
+    title: 'Your old. Their new.',
+    cta: 'Sell in 2 minutes',
   ),
 ];
 
@@ -302,14 +292,14 @@ HomeContent homeContentFor(String category) => switch (category) {
 // ── Browse categories (Figma 932:1032) ───────────────────────────────────
 
 const kCategoryShortcuts = [
-  CategoryShortcut('Phones', HA.phones3d, Color(0xFFE6F1FF)),
-  CategoryShortcut('Watches', HA.watches3d, Color(0xFFE3F5EA)),
-  CategoryShortcut('Gaming', HA.gaming3d, Color(0xFFFFE9EF)),
-  CategoryShortcut('Audio', HA.audio3d, Color(0xFFFFEEE2)),
-  CategoryShortcut('Cameras', HA.cameras3d, Color(0xFFEEEAFF)),
-  CategoryShortcut('Laptops', HA.laptops3d, Color(0xFFFFF5D6)),
-  CategoryShortcut('Sneakers', HA.sneakers3d, Color(0xFFF2F2F2)),
-  CategoryShortcut('Music', HA.music3d, Color(0xFFFFF0F3)),
+  CategoryShortcut('Phones', HA.phones3d, HC.forYouTint),
+  CategoryShortcut('Watches', HA.watches3d, HC.forYouTint),
+  CategoryShortcut('Gaming', HA.gaming3d, HC.forYouTint),
+  CategoryShortcut('Audio', HA.audio3d, HC.forYouTint),
+  CategoryShortcut('Cameras', HA.cameras3d, HC.forYouTint),
+  CategoryShortcut('Laptops', HA.laptops3d, HC.forYouTint),
+  CategoryShortcut('Sneakers', HA.sneakers3d, HC.forYouTint),
+  CategoryShortcut('Music', HA.music3d, HC.forYouTint),
 ];
 
 const kCollections = [
@@ -326,6 +316,14 @@ const kRecent = [
   RecentItem('Avant 906i speakers', HA.speakers, '₹22,000', '25% off', Condition.likeNew),
   RecentItem('Nintendo Switch with dock', HA.nintendoSwitch, '₹24,000', '14% off', Condition.good),
   RecentItem('Casio Edifice chrono', HA.casio, '₹4,199', '48% off', Condition.fair),
+];
+
+// Recently viewed as rail cards (no Trending tab), same card as every other rail.
+const kRecentRail = [
+  RailItem(name: 'Apple Watch Series 9', photo: HA.watchS9, seller: 'Aditi', condition: 'Like new', price: '₹30,000', was: '₹51,900', trending: false),
+  RailItem(name: 'Avant 906i speakers', photo: HA.speakers, seller: 'Kabir', condition: 'Like new', price: '₹22,000', was: '₹29,500', trending: false),
+  RailItem(name: 'Galaxy Watch 6 Classic', photo: HA.galaxyWatch, seller: 'Rohan', condition: 'Good', price: '₹7,500', was: '₹20,300', likes: 2, wishlisted: true, trending: false),
+  RailItem(name: 'Casio Edifice chrono', photo: HA.casio, seller: 'Meera', condition: 'Fair', price: '₹4,199', was: '₹8,100', trending: false),
 ];
 
 // ── Collector boxes (Figma 984:2044) ─────────────────────────────────────
@@ -349,10 +347,10 @@ const kSold = [
 // ── Sell categories (Figma 994:2361) ─────────────────────────────────────
 
 const kSellCategories = [
-  SellCategory('Phone', HA.phones3d, Color(0xFFE6F1FF)),
-  SellCategory('Watch', HA.watches3d, Color(0xFFE3F5EA)),
-  SellCategory('Laptop', HA.laptops3d, Color(0xFFEEEAFF)),
-  SellCategory('Console', HA.gaming3d, Color(0xFFFFE9EF)),
-  SellCategory('Audio', HA.audio3d, Color(0xFFFFEEE2)),
-  SellCategory('Camera', HA.cameras3d, Color(0xFFFFF5D6)),
+  SellCategory('Phone', HA.phones3d, HC.forYouTint),
+  SellCategory('Watch', HA.watches3d, HC.forYouTint),
+  SellCategory('Laptop', HA.laptops3d, HC.forYouTint),
+  SellCategory('Console', HA.gaming3d, HC.forYouTint),
+  SellCategory('Audio', HA.audio3d, HC.forYouTint),
+  SellCategory('Camera', HA.cameras3d, HC.forYouTint),
 ];

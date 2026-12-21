@@ -20,16 +20,19 @@ abstract final class HC {
   static const brand = Color(0xFF5A2EF5); // sell-cat/link, condition/sealed
 
   // Banner
-  static const scrimPlum = Color(0xFF1A0833);
-  static const scrimForest = Color(0xFF032418);
+  // For You palette (Category theme/ tint/ scrim/ eyebrow/for-you): light purple, a step lighter than Music.
+  static const forYouTheme = Color(0xFFCDBBF7);
+  static const forYouTint = Color(0xFFEEE8FC);
+  static const forYouScrim = Color(0xFF1E1046);
+  static const forYouEyebrow = Color(0xFFDACDFB);
 
   // Product card
   static const wishlistBg = Color(0xE0FFFFFF); // alpha/white-88
   static const heartOn = Color(0xFFFF4C36);
 
   // Sell banner
-  static const sellStart = Color(0xFF1B1B1F);
-  static const sellEnd = Color(0xFF2A2340);
+  static const sellStart = forYouScrim; // sell-banner/bg/start → scrim/for-you
+  static const sellEnd = Color(0xFF3B267A);
   static const sellSubtitle = Color(0xFFB9B4CC);
 
   // Glass condition chip (Home/Condition chip 981:1959, product card chip): ink 32 % + blur + 28 % white rim
@@ -73,9 +76,10 @@ abstract final class HA {
   static const heartFilled = '$_d/ic_heart_filled.svg';
   static const verifiedWhite = '$_d/ic_verified_white.svg';
 
-  static const bannerPlum = '$_d/banner_plum.jpg';
-  static const bannerForest = '$_d/banner_forest.jpg';
-  static const bannerImageOnly = '$_d/banner_image_only.jpg';
+  // Purple-toned banner art (Figma Home/Banner card, same treatment as the category banners).
+  static const bannerHow = '$_d/banner_how.jpg';
+  static const bannerBid = '$_d/banner_bid.jpg';
+  static const bannerSell = '$_d/banner_sell.jpg';
 
   static const speakers = '$_d/photo_speakers.jpg';
   static const watchS9 = '$_d/photo_aw9.jpg';

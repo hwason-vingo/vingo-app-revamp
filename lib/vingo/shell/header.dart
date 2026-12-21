@@ -32,7 +32,7 @@ const kCategories = [
 /// Header canvas colour per tab: `header/theme/for-you` and `Category/theme/<category>`.
 /// More Finds has no theme variable in the handoff, so it keeps the For You canvas.
 const kCategoryTheme = <String, Color>{
-  'For You': Color(0xFF83CAFE),
+  'For You': Color(0xFFCDBBF7), // theme/for-you: light purple
   'Gaming': Color(0xFFA3B8FF),
   'Watches': Color(0xFFE3CFA0),
   'Electronics': Color(0xFFC1E5FF),
@@ -43,7 +43,7 @@ const kCategoryTheme = <String, Color>{
   'Art & Handmade': Color(0xFFEBA58C),
   'Pets': Color(0xFF9FE0D6),
   'Gardening': Color(0xFFC5E59A),
-  'More Finds': Color(0xFF83CAFE),
+  'More Finds': Color(0xFFCDBBF7),
 };
 
 /// "Search for `<term>`" per category (Figma category mocks); For You / More Finds keep rolling.

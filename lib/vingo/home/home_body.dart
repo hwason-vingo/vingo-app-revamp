@@ -11,9 +11,9 @@ import 'sections.dart';
 
 /// Home feed under the header (Top Deals hub), Figma mocks 936:1181 (For You) and 1994:2745
 /// (Catch-up section A):
-/// Banner carousel (270 + 18 pager) → 28 → Catch-up (A) → Because you viewed × 2 → Browse
-/// categories → Recently viewed → Sell banner → Collector boxes → Sold near you → Sell
-/// categories → 36, with 36 between sections.
+/// Banner carousel (270 + 18 pager) → 28 → Catch-up (A) → Because you viewed × 2 → Recently viewed
+/// (rail cards) → Sell banner → Browse categories → Sell categories → 36, with 36 between sections.
+/// One light-purple palette (HC.forYou*), like the category pages.
 ///
 /// The rail sections are 300 tall in Figma while their content is 308 (52 title + 16 + 240 card),
 /// so the section after a rail starts 28 below the cards; [_railOverhang] keeps that rhythm.
@@ -49,12 +49,12 @@ class _HomeBodyState extends State<HomeBody> {
     final sections = <(Widget, bool)>[
       if (variant == CatchUpVariant.section) (CatchUpSection(state: scope?.state ?? CatchUpState.paymentDue), false),
       for (final r in content.rails) (RailSection(key: ValueKey(r.title), title: r.title, items: r.items), true),
-      (const BrowseCategoriesSection(), false),
-      (const RecentlyViewedSection(), false),
+      // Every product card on the homepage is the Verified rail card (same as the category pages).
+      (const RailSection(key: ValueKey('recent'), title: 'Recently viewed', items: kRecentRail), true),
       (const SellBannerSection(), false),
-      (const CollectorBoxesSection(), false),
-      (const SoldNearYouSection(), false),
+      (const BrowseCategoriesSection(), false),
       (const SellCategoriesSection(), false),
+      // Collector boxes and Sold near you stay in sections.dart (and on the handoff page) but are not in the mock.
     ];
     Widget enter(int i, Widget child) =>
         _animate ? Entrance(delay: Duration(milliseconds: 40 * i), child: child) : child;
