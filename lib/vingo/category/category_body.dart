@@ -9,6 +9,7 @@ import 'category_data.dart';
 import 'category_rail.dart';
 import 'filter_card.dart' show kCatMeta;
 import 'filter_sections.dart';
+import 'live_pets.dart';
 import 'results_page.dart';
 import 'sell_tile.dart';
 
@@ -53,6 +54,11 @@ class _CategoryFeed extends StatelessWidget {
           category: c,
           onSub: (i) => pushPage(context, CategoryResultsPage(category: c, sub: i)),
         ),
+        // Pets · Live pets card slot (2471:646): 36 under the filters, 36 above the rails.
+        if (c.name == 'Pets') ...[
+          const SizedBox(height: 36),
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: LivePetsCard()),
+        ],
         for (final r in c.rails) ...[const SizedBox(height: 36), CategoryRail(rail: r)],
       ],
     );

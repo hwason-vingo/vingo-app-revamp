@@ -70,6 +70,12 @@ assets/vingo/{header,nav,common,home,events,bid,category}/   exported from Figma
 `reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`,
 `home-catchup-a`, `home-catchup-b` (catch-up iterations A / B; add `&state=draft|paymentDue|paid`).
 
+Live pets (Figma "Pets" page 2470:216): `search` (empty search screen), `search-puppy` / `search-kitten` /
+`search-parrot` / `search-dog` / `search-cat`, `pets-search` (Search · "puppy" · Live pets card 2471:225),
+`pets-consent` (consent sheet open, 2471:315), `live-pets` (listing shown after "Yes, I agree").
+Pets category with the card: `?category=8`. Flow: home search bar → type a pet term → Live pets card →
+"View live pets" → consent sheet → "Yes, I agree" → Pets › Live Animals; Cancel / scrim / drag down dismisses.
+
 Home catch-up: the handoff has two open iterations (14 · Catch-up cards). The feed shows A (section under the
 banner); B (floating bar above the nav) is only on `?page=home-catchup-b` until one is chosen.
 `reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`, `pdp-live`.

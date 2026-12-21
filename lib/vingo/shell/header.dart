@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 import '../category/category_data.dart';
+import '../category/live_pets.dart' show SearchPage;
 import '../widgets/cue.dart';
 import '../widgets/primitives.dart';
 
@@ -444,7 +445,7 @@ class _SearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Pressable(
       scale: 0.985,
-      onTap: () {},
+      onTap: () => pushPage(context, const SearchPage()),
       child: DecoratedBox(
         decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999), boxShadow: VShadow.search),
         child: Row(
