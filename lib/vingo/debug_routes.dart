@@ -63,4 +63,4 @@ final Map<String, Widget Function(BuildContext)> bidDebugPages = {
 };
 
 // Tabs are opened with `?tab=` rather than `?page=` (they are not pushed pages): `?tab=explore&cat=N`
-// opens Explore on category N (0 Gaming … 9 Gardening) — handled in app.dart (VingoRoot).
+// opens Explore on category N (0 Electronics … 16 Beauty) — handled in app.dart (VingoRoot).

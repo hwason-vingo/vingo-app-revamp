@@ -89,7 +89,8 @@ class _BannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = colors.scrim;
+    final s = banner.plum ? const Color(0xFF1E1046) : colors.scrim;
+    final eyebrow = banner.plum ? const Color(0xFFDACDFB) : colors.eyebrow;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return Pressable(
       scale: 0.98,
@@ -129,7 +130,7 @@ class _BannerCard extends StatelessWidget {
                   children: [
                     Text(
                       banner.eyebrow.toUpperCase(),
-                      style: VFont.onest(11, FontWeight.w600, colors.eyebrow, height: 1.2, ls: 11 * 0.009),
+                      style: VFont.onest(11, FontWeight.w600, eyebrow, height: 1.2, ls: 11 * 0.009),
                     ),
                     const SizedBox(height: 6),
                     ConstrainedBox(

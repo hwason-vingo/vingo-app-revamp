@@ -22,27 +22,13 @@ abstract final class XD {
   static const step = posterW + trackGap;
 }
 
-/// Poster photo (§06 assets) and its focal x (0 = left edge, 1 = right edge of the 1280 × 1024 photo).
-const _posters = <String, (String, double)>{
-  'Gaming': ('gaming', 0.5),
-  'Watches': ('watches', 0.5),
-  'Electronics': ('electronics', 1),
-  'Collectibles': ('collectibles', 0.5),
-  'Photography': ('photography', 0.75),
-  'Music': ('music', 0.55),
-  'Kids & Baby': ('kids', 0.75),
-  'Art & Handmade': ('art', 0.85),
-  'Pets': ('pets', 0.85),
-  'Gardening': ('gardening', 0.5),
-};
-
+/// Poster photo = the category's campaign banner (§06 assets); its focal x lives on [CategoryDef].
 extension ExplorePoster on CategoryDef {
-  String get posterAsset => '$kExploreAssets/poster/${_posters[name]!.$1}.jpg';
-  double get posterFocalX => _posters[name]!.$2;
+  String get posterAsset => banners.first.asset;
 }
 
-/// The 10 browsable categories in Home tab order (More Finds is not on Explore).
+/// The 17 browsable categories in Home tab order (More Finds is not on Explore).
 List<CategoryDef> get kExploreCategories => kCategoryDefs;
 
 /// Default tab on first open = most live listings (Collectibles in the mocks); remembered per session.
-int exploreSessionIndex = 3;
+int exploreSessionIndex = 1;

@@ -49,7 +49,7 @@ class ExplorePosterCard extends StatelessWidget {
     final tags = posterTags(c);
     // Wash: f = (content height + 20 + 16) ÷ 420; content grows by one title line when it wraps.
     final titleLines = (TextPainter(
-      text: TextSpan(text: c.name, style: _titleStyle),
+      text: TextSpan(text: c.title, style: _titleStyle),
       textDirection: TextDirection.ltr,
       maxLines: 2,
     )..layout(maxWidth: XD.posterW - XD.posterPad * 2)).computeLineMetrics().length;
@@ -101,7 +101,7 @@ class ExplorePosterCard extends StatelessWidget {
                       style: VFont.onest(11, FontWeight.w600, VC.text2, height: null, ls: 0.9),
                     ),
                     const SizedBox(height: 4),
-                    Text(c.name, maxLines: 2, style: _titleStyle),
+                    Text(c.title, maxLines: 2, style: _titleStyle),
                     const SizedBox(height: 12),
                     Row(
                       children: [
@@ -112,7 +112,7 @@ class ExplorePosterCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    GlassTag(label: 'Explore ${c.name}', cta: true, onTap: onOpen),
+                    GlassTag(label: 'Explore ${c.explore}', cta: true, onTap: onOpen),
                   ],
                 ),
               ),

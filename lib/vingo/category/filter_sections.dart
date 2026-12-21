@@ -15,12 +15,12 @@ class FilterSection extends StatelessWidget {
   final CategoryDef category;
   final ValueChanged<int> onSub;
 
-  CatColors get _c => category.colors;
+  CatColors get _colors => category.colors;
   List<CatSub> get _s => category.subs;
 
   Widget _card(int i, FilterSize size, {double? width, required double height, double radius = 16, double padRight = 0}) => FilterCard(
     sub: _s[i],
-    tint: _c.tint,
+    tint: _colors.tint,
     size: size,
     width: width,
     height: height,
@@ -61,114 +61,94 @@ class FilterSection extends StatelessWidget {
     ),
   );
 
+  Widget _c(int i, FilterSize size, {double? width, required double height, double radius = 16}) =>
+      _card(i, size, width: width, height: height, radius: radius, padRight: _s[i].padRight);
+
   @override
-  Widget build(BuildContext context) => switch (category.name) {
-    'Gaming' => _gaming(),
-    'Watches' => _watches(),
-    'Electronics' => _electronics(),
-    'Collectibles' || 'Art & Handmade' => _scrollerD(),
-    'Photography' => _photography(),
-    'Music' => _music(),
-    'Kids & Baby' => _kids(),
-    'Pets' => _pets(),
-    'Gardening' => _garden(),
-    _ => const SizedBox.shrink(),
+  Widget build(BuildContext context) => switch (category.layout) {
+    CatLayout.a => _gridA(),
+    CatLayout.b => _compactB(),
+    CatLayout.c => _bentoC(),
+    CatLayout.d => _scrollerD(),
   };
 
-  // A · 2 × 2 grid (M, 150) + wide sell 150.
-  Widget _gaming() => _pad(
-    _col([
-      _row([_card(0, FilterSize.m, height: 150), _card(1, FilterSize.m, height: 150)], 12),
-      _row([_card(2, FilterSize.m, height: 150), _card(3, FilterSize.m, height: 150)], 12),
-      SellTile.wide(colors: _c, height: 150, title: category.sellTitle!),
-    ], 12),
-  );
-
-  // C · bento pair (L, 179 × 252) + wide sell 120.
-  Widget _watches() => _pad(
-    _col([
-      _row([_card(0, FilterSize.l, height: 252), _card(1, FilterSize.l, height: 252)], 12),
-      SellTile.wide(colors: _c, height: 120, title: category.sellTitle!),
-    ], 12),
-  );
-
-  // A · 3-col (S, 140) ×2, then RAM & Storage 180 wide + sell tile.
-  Widget _electronics() => _pad(
-    _col([
-      _row([_card(0, FilterSize.s, height: 140), _card(1, FilterSize.s, height: 140), _card(2, FilterSize.s, height: 140)], 10),
-      _row([_card(3, FilterSize.s, height: 140), _card(4, FilterSize.s, height: 140), _card(5, FilterSize.s, height: 140)], 10),
-      _row([_card(6, FilterSize.s, height: 140, padRight: 92), SellTile.tile(colors: _c, height: 140)], 10),
-    ], 10),
-  );
-
-  // A · 3-col (S, 140), the sell tile takes the last cell.
-  Widget _grid3(List<int> subs, Widget trailing) {
-    final cells = [for (final i in subs) _card(i, FilterSize.s, height: 140), trailing];
-    final rows = <Widget>[];
-    for (var i = 0; i < cells.length; i += 3) {
-      final r = cells.sublist(i, (i + 3).clamp(0, cells.length));
-      while (r.length < 3) {
-        r.add(const SizedBox.shrink());
-      }
-      rows.add(_row(r, 10));
-    }
-    return _pad(_col(rows, 10));
+  // A · 3-col (S, 140, gap 10). Full rows end on a wide sell 140; one left over goes 180 wide
+  // beside the sell tile; two left over share the row with it.
+  Widget _gridA() {
+    final n = _s.length, full = n - n % 3;
+    return _pad(
+      _col([
+        for (var i = 0; i < full; i += 3)
+          _row([for (var j = i; j < i + 3; j++) _c(j, FilterSize.s, height: 140)], 10),
+        switch (n % 3) {
+          0 => SellTile.wide(colors: _colors, height: 140, title: category.sellTitle ?? 'Got one to sell?'),
+          1 => Row(children: [
+            SizedBox(width: 180, child: _c(full, FilterSize.s, height: 140)),
+            const SizedBox(width: 10),
+            Expanded(child: SellTile.tile(colors: _colors, height: 140)),
+          ]),
+          _ => _row([
+            _c(full, FilterSize.s, height: 140),
+            _c(full + 1, FilterSize.s, height: 140),
+            SellTile.tile(colors: _colors, height: 140),
+          ], 10),
+        },
+      ], 10),
+    );
   }
 
-  Widget _kids() => _grid3(List.generate(_s.length, (i) => i), SellTile.tile(colors: _c, height: 140));
+  // B · up to three subs: compact row (XS, 86.5 × 118, r14); more: row-scroll 96 × 128.
+  // Both end on the compact sell tile, then the budget chips.
+  Widget _compactB() => _col([
+    if (_s.length <= 3)
+      _pad(
+        _row([
+          for (var i = 0; i < _s.length; i++) _c(i, FilterSize.xs, height: 118, radius: 14),
+          SellTile.compact(colors: _colors, height: 118),
+        ], 8),
+      )
+    else
+      _scroller([
+        for (var i = 0; i < _s.length; i++) _c(i, FilterSize.xs, width: 96, height: 128, radius: 14),
+        SellTile.compact(colors: _colors, width: 96, height: 128),
+      ], 8, 128),
+    const BudgetChips(),
+  ], 16);
 
-  Widget _garden() => _pad(
-    _col([
-      _grid3Rows(List.generate(_s.length, (i) => i)),
-      SellTile.wide(colors: _c, height: 140, title: category.sellTitle!),
-    ], 10),
-  );
-
-  Widget _grid3Rows(List<int> subs) => _col([
-    for (var i = 0; i < subs.length; i += 3)
-      _row([for (final j in subs.sublist(i, i + 3)) _card(j, FilterSize.s, height: 140)], 10),
-  ], 10);
+  // C · bento: hero (L, 179 × 252) + (wide 179 × 120 / two XXS), rows of three XS 120; the tail
+  // ends on a wide sell 120, or a 179 card + compact sell, or two cards + compact sell.
+  Widget _bentoC() {
+    final n = _s.length;
+    final rows = <Widget>[
+      _row([
+        _c(0, FilterSize.l, height: 252),
+        _col([
+          _c(1, FilterSize.m, height: 120),
+          _row([_c(2, FilterSize.xxs, height: 120), _c(3, FilterSize.xxs, height: 120)], 12),
+        ], 12),
+      ], 12),
+    ];
+    var i = 4;
+    for (; i + 3 <= n; i += 3) {
+      rows.add(_row([for (var j = i; j < i + 3; j++) _c(j, FilterSize.xs, height: 120)], 12));
+    }
+    rows.add(switch (n - i) {
+      0 => SellTile.wide(colors: _colors, height: 120, title: category.sellTitle ?? 'Got one to sell?'),
+      1 => _row([_c(i, FilterSize.xs, height: 120), SellTile.compact(colors: _colors, height: 120)], 12),
+      _ => _row([
+        _c(i, FilterSize.xs, height: 120),
+        _c(i + 1, FilterSize.xs, height: 120),
+        SellTile.compact(colors: _colors, height: 120),
+      ], 12),
+    });
+    return _pad(_col(rows, 12));
+  }
 
   // D · scroller of 132 × 176 (M + meta), ends on the sell tile.
   Widget _scrollerD() => _scroller([
-    for (var i = 0; i < _s.length; i++) _card(i, FilterSize.m, width: 132, height: 176),
-    SellTile.tile(colors: _c, width: 132, height: 176),
+    for (var i = 0; i < _s.length; i++) _c(i, FilterSize.m, width: 132, height: 176),
+    SellTile.tile(colors: _colors, width: 132, height: 176),
   ], 10, 176);
-
-  // B · compact row (XS, 86.5 × 118, r14) + compact sell, then budget chips.
-  Widget _photography() => _col([
-    _pad(
-      _row([
-        for (var i = 0; i < _s.length; i++) _card(i, FilterSize.xs, height: 118, radius: 14),
-        SellTile.compact(colors: _c, height: 118),
-      ], 8),
-    ),
-    const BudgetChips(),
-  ], 16);
-
-  // B · row-scroll (XS, 96 × 128, r14) + compact sell, then budget chips.
-  Widget _pets() => _col([
-    _scroller([
-      for (var i = 0; i < _s.length; i++) _card(i, FilterSize.xs, width: 96, height: 128, radius: 14),
-      SellTile.compact(colors: _c, width: 96, height: 128),
-    ], 8, 128),
-    const BudgetChips(),
-  ], 16);
-
-  // C · bento: Guitar hero + (Keyboard wide / Drums · Studio), a row of three, wide sell 120.
-  Widget _music() => _pad(
-    _col([
-      _row([
-        _card(0, FilterSize.l, height: 252),
-        _col([
-          _card(1, FilterSize.s, height: 120, padRight: 92),
-          _row([_card(2, FilterSize.xxs, height: 120), _card(3, FilterSize.xxs, height: 120)], 12),
-        ], 12),
-      ], 12),
-      _row([_card(4, FilterSize.xs, height: 120), _card(5, FilterSize.xs, height: 120), _card(6, FilterSize.xs, height: 120)], 12),
-      SellTile.wide(colors: _c, height: 120, title: category.sellTitle!),
-    ], 12),
-  );
 }
 
 /// Budget chips under layout B: #F2F2F4 pills, padding 14 × 9, Geist Medium 14, gap 8 — scrolls.
