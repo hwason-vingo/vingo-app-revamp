@@ -49,7 +49,7 @@ final _tabIcon = <String, String>{
 const _tabW = [72.0, 80.0, 84.0, 72.0, 72.0, 90.0, 72.0, 72.0, 72.0, 72.0, 79.0, 72.0, 106.0, 72.0, 72.0, 72.0, 72.0, 72.0, 72.0];
 const _hubs = [
   (label: 'Top Deals', asset: 'assets/vingo/header/promo_top_deals.png', cue: CueKind.wobble),
-  (label: 'Events', asset: 'assets/vingo/header/promo_events.png', cue: CueKind.flash),
+  (label: 'Drops', asset: 'assets/vingo/header/promo_events.png', cue: CueKind.flash),
   (label: 'Make a wish', asset: 'assets/vingo/header/promo_make_a_wish.png', cue: CueKind.bounce),
 ];
 
