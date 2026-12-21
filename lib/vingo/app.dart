@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp, ThemeData, PageT
 import 'package:flutter/widgets.dart';
 
 import 'debug_routes.dart';
+import 'explore/explore_screen.dart';
 import 'shell/bottom_nav.dart';
 import 'shell/header.dart';
 import 'shell/home_feed.dart';
@@ -17,6 +18,7 @@ import 'widgets/primitives.dart';
 /// Web deep links for QA (also used by tool/vingo_shots.mjs):
 ///   ?hub=events | coming        open Home with that hub selected
 ///   ?category=3                 open Home with that category tab selected
+///   ?tab=explore[&cat=N]        open the Explore tab (N = 0 Gaming … 9 Gardening; default Collectibles)
 ///   ?page=`id`                  push a registered inner page on top (see debug_routes.dart)
 ///   &slow=8                     play every animation 8× slower (motion review)
 ///   &bare=1                     no bezel (exact 402 × 874 for pixel diffs)
@@ -71,7 +73,7 @@ class VingoRoot extends StatefulWidget {
 }
 
 class _VingoRootState extends State<VingoRoot> {
-  NavTab _tab = NavTab.home;
+  late NavTab _tab = widget.params['tab'] == 'explore' ? NavTab.explore : NavTab.home;
 
   @override
   void initState() {
@@ -103,7 +105,7 @@ class _VingoRootState extends State<VingoRoot> {
               index: _tab.index,
               children: [
                 HomeFeed(initialHub: hub, initialCategory: category),
-                const _TabPlaceholder(title: 'Explore', line: 'Browse every category and collection.'),
+                ExploreScreen(initial: int.tryParse(p['cat'] ?? '')),
                 const _TabPlaceholder(title: 'Sell', line: 'Instant price. Free pickup.'),
                 const _TabPlaceholder(title: 'Bids', line: 'Your live bids and wins show up here.'),
                 const _TabPlaceholder(title: 'Profile', line: 'Sign in to see your orders and listings.'),
@@ -130,7 +132,7 @@ class _VingoRootState extends State<VingoRoot> {
   }
 }
 
-/// Explore / Sell / Bids / User are outside this handoff; they get a calm placeholder so the nav is testable.
+/// Sell / Bids / User are outside this handoff; they get a calm placeholder so the nav is testable.
 class _TabPlaceholder extends StatelessWidget {
   const _TabPlaceholder({required this.title, required this.line});
   final String title, line;

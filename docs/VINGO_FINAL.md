@@ -84,6 +84,12 @@ Similar listings.
 `category-results` (Gaming › Consoles), `category-results-N` / `category-results-N-S` (category N = 1 Gaming … 10
 Gardening, sub-category S, 0-based). `?category=` 1–10 = categories, 11 = More Finds.
 
+Explore (Figma "Dev handoff · Explore", 2308:206, built in `lib/vingo/explore`): `?tab=explore` opens the Explore
+tab on the session default (Collectibles); `&cat=N` selects a category (0 Gaming, 1 Watches, 2 Electronics,
+3 Collectibles, 4 Photography, 5 Music, 6 Kids & Baby, 7 Art & Handmade, 8 Pets, 9 Gardening) — these match the
+ten mock frames 2321:275 … 2321:1774. Swipe the poster track or tap a tab: the canvas colour lerps with the
+track, the selected tab scrolls into view and the "Jump into" row deals in the new sub-tiles.
+
 Note: `vingo_shots.mjs --scroll` sends wheel deltas; the web build scrolls roughly ¼ px per unit.
 
 ## Run

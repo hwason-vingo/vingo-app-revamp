@@ -61,3 +61,6 @@ final Map<String, Widget Function(BuildContext)> bidDebugPages = {
   'won-pay': (_) => const BidPdpScreen(initialState: BidDemo.winning, simulate: false, initialOverlay: BidOverlay.wonPay),
   'pdp-ending': (_) => const BidPdpScreen(initialState: BidDemo.winning, endsIn: Duration(seconds: 20)),
 };
+
+// Tabs are opened with `?tab=` rather than `?page=` (they are not pushed pages): `?tab=explore&cat=N`
+// opens Explore on category N (0 Gaming … 9 Gardening) — handled in app.dart (VingoRoot).
