@@ -15,9 +15,9 @@ const _items = [
   (tab: NavTab.profile, label: 'User', icon: 'user'),
 ];
 
-/// Home/Bottom nav · Blue (Figma 1495:39768): floating white pill, five items spaced evenly.
-/// Selected = blue chip #9FD3FE ("Nav selected glass" shadows), filled Phosphor icon; default =
-/// light icon; labels ink. Sizes are the handoff tokens (matched to the Blinkit floating bar):
+/// Home/Bottom nav (Dev handoff · Final homepage 977:1855): floating white pill, five items spaced
+/// evenly. Selected = glass chip `nav/item/selected/tint` #A9D1F9 @20% with a white rim and soft
+/// shadow, filled Phosphor icon in brand/purple/500; default = light icon; labels slate/700. Sizes are the handoff tokens (matched to the Blinkit floating bar):
 /// pill nav/height 60 with 4 px padding, items/slider 70 × 52, icon 22, label 11 (Home/Nav label),
 /// 20 px margin all round, clearance 100.
 ///
@@ -41,12 +41,12 @@ class BottomNav extends StatefulWidget {
 
   static const pillHeight = 60.0, bottomGap = 20.0;
   static const _pillH = pillHeight, _itemW = 70.0, _itemH = 52.0, _margin = 20.0, _gap = bottomGap;
-  static const selectedColor = Color(0xFF9FD3FE);
+  static const selectedColor = Color(0x33A9D1F9);
 
   /// Events mode (Figma "Header & bottom nav · Events mode" 1763:1924): while the Home tab shows
-  /// the Events / Coming soon hub, the selected item turns yellow/50 with a yellow/700 icon + label.
+  /// the Events / Coming soon hub, the selected chip tint turns #FFE97F @20% with a yellow/700 icon (label stays slate/700).
   static final eventsMode = ValueNotifier<bool>(false);
-  static const eventsSelectedBg = Color(0xFFFFF6CC), eventsSelectedFg = Color(0xFF997400);
+  static const eventsSelectedBg = Color(0x33FFE97F), eventsSelectedFg = Color(0xFF997400);
 
   @override
   State<BottomNav> createState() => _BottomNavState();
@@ -136,7 +136,11 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                           decoration: BoxDecoration(
                             color: c,
                             borderRadius: BorderRadius.circular(999),
-                            boxShadow: VShadow.navSelected,
+                            border: Border.all(color: VC.white, width: 0.5),
+                            boxShadow: const [
+                              BoxShadow(color: Color(0x0A1A1A1A), blurRadius: 1),
+                              BoxShadow(color: Color(0x141A1A1A), offset: Offset(0, 2), blurRadius: 6),
+                            ],
                           ),
                         ),
                       ),
@@ -247,7 +251,7 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
   @override
   Widget build(BuildContext context) {
     final gold = widget.selected && widget.gold;
-    final fg = gold ? BottomNav.eventsSelectedFg : VC.ink;
+    const fg = VC.slate700;
     return Pressable(
       scale: 0.92,
       onTap: widget.onTap,
