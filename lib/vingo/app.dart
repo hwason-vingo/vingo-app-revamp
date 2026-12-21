@@ -16,7 +16,7 @@ import 'widgets/primitives.dart';
 /// Final Home + Events build (Figma dev handoff pages). Launches straight into the For You tab.
 ///
 /// Web deep links for QA (also used by tool/vingo_shots.mjs):
-///   ?hub=events | coming        open Home with that hub selected
+///   ?hub=events | wish          open Home with that hub selected (`coming` = old alias of wish)
 ///   ?category=3                 open Home with that category tab selected
 ///   ?tab=explore[&cat=N]        open the Explore tab (N = 0 Electronics … 16 Beauty; default 1 Collectibles)
 ///   ?page=`id`                  push a registered inner page on top (see debug_routes.dart)
@@ -91,7 +91,7 @@ class _VingoRootState extends State<VingoRoot> {
     final p = widget.params;
     final hub = switch (p['hub']) {
       'events' => HomeHub.events,
-      'coming' => HomeHub.comingSoon,
+      'wish' || 'coming' => HomeHub.wish,
       _ => HomeHub.topDeals,
     };
     final category = (int.tryParse(p['category'] ?? '') ?? 0).clamp(0, kCategories.length - 1);

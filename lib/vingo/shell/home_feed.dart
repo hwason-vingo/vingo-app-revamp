@@ -3,10 +3,10 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/widgets.dart';
 
 import '../category/category_body.dart';
-import '../events/coming_soon_body.dart';
 import '../events/events_body.dart';
 import '../home/home_body.dart';
 import '../theme.dart';
+import '../wish/reeded_glass.dart';
 import 'bottom_nav.dart';
 import 'header.dart';
 
@@ -38,11 +38,18 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     value: _hub == HomeHub.topDeals ? 0 : 1,
   );
 
+  /// Make a wish: the reeded-glass page fades in behind the cleared header.
+  late final AnimationController _wish = AnimationController(
+    vsync: this,
+    duration: VMotion.morph,
+    value: _hub == HomeHub.wish ? 1 : 0,
+  );
+
   @override
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
-    BottomNav.eventsMode.value = _hub != HomeHub.topDeals;
+    BottomNav.eventsMode.value = _hub == HomeHub.events;
   }
 
   double _lastOff = 0;
@@ -70,13 +77,19 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     _scrolled.dispose();
     _dip.dispose();
     _events.dispose();
+    _wish.dispose();
     super.dispose();
   }
 
   void _setHub(HomeHub h) {
     if (h == _hub) return;
     setState(() => _hub = h);
-    BottomNav.eventsMode.value = h != HomeHub.topDeals;
+    BottomNav.eventsMode.value = h == HomeHub.events;
+    if (h == HomeHub.wish) {
+      _wish.animateTo(1, curve: VMotion.inOut);
+    } else {
+      _wish.animateBack(0, curve: VMotion.inOut);
+    }
     if (h == HomeHub.topDeals) {
       _events.animateBack(0, curve: VMotion.inOut);
     } else {
@@ -113,8 +126,17 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
         );
       case HomeHub.events:
         return const EventsBody(key: ValueKey('events'));
-      case HomeHub.comingSoon:
-        return const ComingSoonBody(key: ValueKey('coming'));
+      case HomeHub.wish:
+        // Prototype: the page is the reeded-glass backdrop itself (painted behind the scroll view),
+        // so the body only reserves the screen down to the nav.
+        return LayoutBuilder(
+          key: const ValueKey('wish'),
+          builder: (context, _) {
+            final mq = MediaQuery.of(context);
+            final h = mq.size.height - HomeHeader.heightFor(1, mq.padding.top, 1) - BottomNav.clearance - mq.padding.bottom;
+            return SizedBox(height: h.clamp(0.0, double.infinity));
+          },
+        );
     }
   }
 
@@ -122,9 +144,23 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
     final topInset = pad.top;
-    final tint = _hub == HomeHub.topDeals ? kCategoryTheme[kCategories[_category]]! : VC.yellow200;
+    final tint = switch (_hub) {
+      HomeHub.topDeals => kCategoryTheme[kCategories[_category]]!,
+      HomeHub.events => VC.yellow200,
+      HomeHub.wish => VC.wishCanvas,
+    };
     return Stack(
       children: [
+        // Make a wish: full-screen reeded glass behind the header and feed (built only while shown).
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedBuilder(
+              animation: _wish,
+              builder: (_, child) => _wish.value == 0 ? const SizedBox.shrink() : Opacity(opacity: _wish.value, child: child),
+              child: const ReededGlass(),
+            ),
+          ),
+        ),
         // Pull-down run-up: when the feed is dragged past the top, the gap above the header is
         // filled with the header's own top colour (never white), and grows exactly with the pull.
         Positioned(

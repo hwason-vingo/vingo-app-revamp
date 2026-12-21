@@ -15,6 +15,7 @@ abstract final class VC {
   static const text2 = Color(0xFF5E5E5E); // text/secondary
   static const text3 = Color(0xFF8A8A8A); // text/tertiary
   static const bg2 = Color(0xFFF2F2F2); // bg/secondary
+  static const wishCanvas = Color(0xFFF3F2F8); // Wish · Reeded glass page canvas (2481:1182)
   static const bg3 = Color(0xFFF6F6F6);
   static const line = Color(0xFFE8E8E8);
   static const slate700 = Color(0xFF3F4552);

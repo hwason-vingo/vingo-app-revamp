@@ -44,7 +44,7 @@ class BottomNav extends StatefulWidget {
   static const selectedColor = Color(0x33A9D1F9);
 
   /// Events mode (Figma "Header & bottom nav · Events mode" 1763:1924): while the Home tab shows
-  /// the Events / Coming soon hub, the selected chip tint turns #FFE97F @20% with a yellow/700 icon (label stays slate/700).
+  /// the Events hub (not Make a wish), the selected chip tint turns #FFE97F @20% with a yellow/700 icon (label stays slate/700).
   static final eventsMode = ValueNotifier<bool>(false);
   static const eventsSelectedBg = Color(0x33FFE97F), eventsSelectedFg = Color(0xFF997400);
 

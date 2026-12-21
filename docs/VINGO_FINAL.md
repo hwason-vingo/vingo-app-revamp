@@ -55,8 +55,12 @@ assets/vingo/{header,nav,common,home,events,bid,category}/   exported from Figma
   `theme/<category>`, search placeholder per category): banner carousel, filter section in the §06 recommended
   layout ending on the Dashed sell tile, rails. A filter card opens the sub-category results page (sibling
   sub-tiles switch in place, quick-filter chips toggle the Filters count). More Finds (2486:19628) goes straight to listings: pearl-grey header, "Search in More Finds", Newest + quick-filter chips, "1,248 listings · newest first" + Filters, 2-col grid with the Wide sell tile after 4 listings.
-- **Top Deals ⇄ Events ⇄ Coming soon:** the promo pills morph into the Events header (one 560 ms morph); the body
+- **Top Deals ⇄ Events ⇄ Make a wish:** the promo pills morph into the Events header (one 560 ms morph); the body
   fades through to the Events hub.
+- **Make a wish (prototype, Figma Wish page · "Wish · Reeded glass" 2481:1182):** third hub tab (icon "Promo/Wish a
+  product" 926:157). The search bar fades out, the tab row lifts to y118, the header canvas clears and the
+  full-screen reeded-glass page fades in (`lib/vingo/wish/reeded_glass.dart`): an S-shaped gradient ribbon behind
+  18 px glass flutes, looping every 10 s (drift, undulation, width breathing, hue slide; sin/cos so no seam).
 - **Events:** "Drops of this week" coverflow (drag, snap, haptic), live countdowns (an "Opens in" drop goes live at
   0), bell reminders, Previous drops → previous-drop page (hero, price chart, top bidders).
 - **Bid flow:** Bid now → PDP (stretchy hero, reactions + 🔥 burst, leaderboard) → Slide to bid or Custom (ruler
@@ -65,7 +69,7 @@ assets/vingo/{header,nav,common,home,events,bid,category}/   exported from Figma
 
 ## QA deep links (web)
 
-`?hub=events|coming` · `?category=N` · `?slow=8` (all motion 8× slower) · `?page=` one of
+`?hub=events|wish` (`coming` = alias of `wish`) · `?category=N` · `?slow=8` (all motion 8× slower) · `?page=` one of
 `previous-drop`, `pdp`, `pdp-winning`, `pdp-outbid`, `pdp-behind`, `custom-bid`, `how-bidding`, `reactions`,
 `reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`,
 `home-catchup-a`, `home-catchup-b` (catch-up iterations A / B; add `&state=draft|paymentDue|paid`).
