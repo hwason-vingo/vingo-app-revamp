@@ -69,7 +69,7 @@ assets/vingo/{header,nav,common,home,events,bid,category}/   exported from Figma
 
 ## QA deep links (web)
 
-`?hub=events|wish` (`coming` = alias of `wish`) · `?category=N` · `?slow=8` (all motion 8× slower) · `?page=` one of
+`?hub=events|wish` (`coming` = alias of `wish`) · `?category=N` · `?signedin=1` (header shows bell + wishlist instead of Sign in) · `?slow=8` (all motion 8× slower) · `?page=` one of
 `previous-drop`, `pdp`, `pdp-winning`, `pdp-outbid`, `pdp-behind`, `custom-bid`, `how-bidding`, `reactions`,
 `reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`,
 `home-catchup-a`, `home-catchup-b` (catch-up iterations A / B; add `&state=draft|paymentDue|paid`).
