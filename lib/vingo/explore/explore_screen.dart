@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../category/category_data.dart';
 import '../category/category_style.dart';
+import '../category/live_pets.dart' show SearchPage;
 import '../category/results_page.dart';
 import '../shell/bottom_nav.dart';
 import '../theme.dart';
@@ -136,8 +137,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  void _openCategory(int i) => pushPage(context, CategoryResultsPage(category: _cats[i], sub: 0));
-  void _openSub(int i, int s) => pushPage(context, CategoryResultsPage(category: _cats[i], sub: s));
+  void _openCategory(int i) => pushPage(context, CategoryResultsPage(category: _cats[i], sub: 0, nav: NavTab.explore));
+  void _openSub(int i, int s) => pushPage(context, CategoryResultsPage(category: _cats[i], sub: s, nav: NavTab.explore));
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +274,8 @@ class _ExploreSearch extends StatelessWidget {
     );
     return Pressable(
       scale: 0.985,
-      onTap: () {},
+      // Quick chips · 04 Explore: the search bar opens the same screens as 02 Search.
+      onTap: () => pushPage(context, const SearchPage()),
       child: dark
           ? CustomPaint(foregroundPainter: TopEdgePainter(color: VEdge.search, radius: BorderRadius.circular(999)), child: bar)
           : bar,

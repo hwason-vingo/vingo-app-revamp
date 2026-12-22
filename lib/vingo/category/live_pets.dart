@@ -11,6 +11,8 @@ import 'category_data.dart';
 import 'category_rail.dart';
 import 'category_style.dart';
 import 'filter_card.dart' show kCatLabel, kCatMeta;
+import 'quick_chips.dart' show ChipFilter;
+import 'quick_chips_search.dart';
 import 'results_page.dart';
 
 /// Figma "Pets" page (2470:216): 01 · Touch points (Live pets card 2471:218, Live pets sheet
@@ -481,9 +483,16 @@ class LivePetsPage extends StatelessWidget {
 /// (back · query · clear) at y 59, "Showing results for “q”" at y 135, the Live pets card at
 /// y 177 for pet queries, then the "Related pet supplies" rail 28 below. Opened from the home
 /// search bar; with no [query] the field is focused and empty.
+///
+/// Any other query shows the Quick chips search results ([ChipsSearchBody]); the optional
+/// [chips], [hint], [scroll] and [openSheet] start it in a given state (debug deep links).
 class SearchPage extends StatefulWidget {
-  const SearchPage({super.key, this.query = ''});
+  const SearchPage({super.key, this.query = '', this.chips, this.hint, this.scroll = 0, this.openSheet = false});
   final String query;
+  final ChipFilter? chips;
+  final bool? hint;
+  final double scroll;
+  final bool openSheet;
 
   @override
   State<SearchPage> createState() => _SearchPageState();
@@ -514,11 +523,24 @@ class _SearchPageState extends State<SearchPage> {
     final pet = isPetQuery(_q);
     final c = _pets.colors;
     final q = _q.trim();
+    final chips = q.isNotEmpty && !pet;
     return ColoredBox(
       color: VC.white,
       child: Stack(
         children: [
-          Positioned(
+          if (chips)
+            Positioned.fill(
+              child: ChipsSearchBody(
+                key: ValueKey(q.toLowerCase()),
+                query: q,
+                field: _field(context),
+                initial: widget.chips,
+                hint: widget.hint,
+                initialScroll: widget.scroll,
+                openSheet: widget.openSheet,
+              ),
+            ),
+          if (!chips) Positioned(
             left: 0,
             right: 0,
             top: 0,
@@ -560,7 +582,7 @@ class _SearchPageState extends State<SearchPage> {
                     ),
             ),
           ),
-          Positioned.fill(
+          if (!chips) Positioned.fill(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
               padding: EdgeInsets.only(top: pad.top + 12, bottom: 104 + pad.bottom),
@@ -582,8 +604,7 @@ class _SearchPageState extends State<SearchPage> {
                       ),
                       const SizedBox(height: 28),
                       CategoryRail(rail: CatRailSpec('Related pet supplies', _pets.rails.first.items)),
-                    ] else
-                      CategoryRail(rail: CatRailSpec('Related listings', _related(q))),
+                    ],
                   ],
                 ],
               ),
@@ -602,12 +623,6 @@ class _SearchPageState extends State<SearchPage> {
         ],
       ),
     );
-  }
-
-  List<CatItem> _related(String q) {
-    final all = [for (final d in kCategoryDefs) ...d.listings];
-    final hit = all.where((i) => i.name.toLowerCase().contains(q.toLowerCase())).toList();
-    return (hit.isEmpty ? all : hit).take(8).toList();
   }
 
   /// Search field (2471:241): white pill 52 tall, 16 side padding, gap 12, search shadow.

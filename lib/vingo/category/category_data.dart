@@ -792,5 +792,119 @@ List<CatItem> get kMoreFindsListings {
 /// other sub-categories get the generic condition / trust chips.
 List<String> quickChips(CategoryDef c, CatSub s) {
   if (c.name == 'Gaming' && s.label == 'Consoles') return const ['PlayStation', 'Xbox', 'Nintendo', 'Handheld', 'Retro'];
+  // Quick chips · 03 Categories (2685:2089): Watches › Analog brand chips.
+  if (c.name == 'Watches' && s.label == 'Analog') return const ['Seiko', 'Titan', 'Rado', 'Casio'];
   return const ['Like new', 'Verified sellers', 'Under ₹5,000', 'Near me'];
 }
+
+// ── Quick chips: what a listing comes with (Dev handoff · Quick chips 2682:7957) ──
+
+/// A fact the seller states about what comes with the item. Quick chips and the filter sheet
+/// filter on these; result cards show them as fact tags.
+enum Fact {
+  bill('Bill'),
+  box('Box'),
+  warranty('Warranty'),
+  sealed('Sealed'),
+  original('Original'),
+  certificate('Certificate');
+
+  const Fact(this.label);
+  final String label;
+  String get icon => 'assets/vingo/chips/$name.svg';
+}
+
+/// "Which chips, where" (Read me 2738:54004). Search and More Finds: Bill, Box, Warranty, Sealed,
+/// Original. Watches: Original, Certificate, Box, Bill, Warranty. Consoles: Box, Bill, Warranty,
+/// Original, Sealed. Other categories use the Search set.
+const kSearchFacts = [Fact.bill, Fact.box, Fact.warranty, Fact.sealed, Fact.original];
+const kWatchFacts = [Fact.original, Fact.certificate, Fact.box, Fact.bill, Fact.warranty];
+const kConsoleFacts = [Fact.box, Fact.bill, Fact.warranty, Fact.original, Fact.sealed];
+
+List<Fact> factChips(CategoryDef? c, [CatSub? s]) {
+  if (c?.name == 'Watches') return kWatchFacts;
+  if (c?.name == 'Gaming') return kConsoleFacts;
+  return kSearchFacts;
+}
+
+/// What each listing comes with, in the order the seller listed it (card tag order). Keyed by
+/// listing photo id. The mock listings carry the facts shown in the Quick chips frames; every
+/// other listing gets a stable demo set (see [factsOf]).
+const Map<String, List<Fact>> kListingFacts = {
+  // 02 Search · "Sony" and 04 Explore · Consoles
+  '590a7f20fa27904e': [Fact.bill, Fact.box, Fact.warranty, Fact.original], // Sony Alpha a6000
+  '8ea5e46734c1a469': [Fact.bill, Fact.box, Fact.warranty], // PlayStation 5, disc
+  '71476a2208a7cfbe': [Fact.box, Fact.bill, Fact.warranty], // Switch with dock
+  '23f80106ed5701bd': [Fact.bill, Fact.box], // PS4 Slim + pad
+  '95ed756732daaa94': [Fact.box, Fact.original], // PS Vita Console
+  '33354e97a9617d4b': [Fact.original], // PS4 Discs · GTA V
+  'f046429ecfa76be2': [Fact.original], // Nintendo DS Lite
+  'acf41e5e405c34ac': [], // PlayStation 3
+  // 03 Categories · Watches › Analog
+  '45d4fdace74dfe60': [Fact.original, Fact.certificate, Fact.box, Fact.warranty], // Hamilton Analog
+  'a711fcb2c21874cf': [Fact.original, Fact.box, Fact.bill, Fact.warranty], // Tommy Hilfiger
+  'acdd8fd5cedfa477': [Fact.original], // HMT Maurya
+  '173d1acc4c4ace1c': [Fact.original, Fact.certificate, Fact.box], // Rado Automatic
+  '6c7fbb954cc35335': [Fact.bill], // Vintage Seiko Chrono
+  'b4158c6567acb263': [Fact.original, Fact.bill], // Casio Edifice chrono
+  // 03 Categories · More Finds
+  '090f75ee5f673b48': [Fact.original, Fact.box], // Harry Potter box set
+  '9a023719e45c3049': [Fact.box, Fact.bill, Fact.warranty], // Celestron 70 mm
+  '8628ccadba9a9ba7': [Fact.box, Fact.bill], // Stanley 60-pc toolbox
+  '1a2a61b8093e5c3c': [Fact.original], // Levi's denim jacket
+  '029ca63eaf1ce567': [Fact.bill], // Wooden TV unit
+  'eb593c327d1bb343': [Fact.box, Fact.original], // Catan board game
+  '935e1a439aac5b0f': [Fact.box, Fact.bill, Fact.warranty], // Lifelong massage gun
+  'e676594ac18c70a5': [Fact.bill, Fact.warranty], // AT cabin trolley
+};
+
+/// The listing's facts: [kListingFacts], else a stable demo set derived from the photo id
+/// (0–3 facts; sealed only for brand-new items).
+List<Fact> factsOf(CatItem i) {
+  final known = kListingFacts[i.image];
+  if (known != null) return known;
+  var h = 0;
+  for (final u in i.image.codeUnits) {
+    h = (h * 31 + u) & 0x7fffffff;
+  }
+  final pool = [Fact.bill, Fact.box, Fact.warranty, Fact.original];
+  final out = <Fact>[];
+  for (var k = 0; k < pool.length; k++) {
+    if ((h >> (k * 3)) % 3 == 0) out.add(pool[(k + h) % pool.length]);
+  }
+  if ((i.condition == 'New' || i.condition == 'Brand new') && h % 4 == 0) out.add(Fact.sealed);
+  return out.toSet().toList();
+}
+
+/// Price as a number (`₹32,000` → 32000).
+int priceOf(CatItem i) => int.tryParse(i.price.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+
+/// 02 Search · "Sony" results (2684:1039), in the mock's order.
+const kSonySearchResults = [
+  CatItem('590a7f20fa27904e', 'Sony Alpha a6000', 'Aarav', 'Like new', '₹32,000', was: '₹48,990'),
+  CatItem('8ea5e46734c1a469', 'PlayStation 5, disc', 'Diya', 'Like new', '₹38,000', was: '₹54,990'),
+  CatItem('23f80106ed5701bd', 'PS4 Slim + pad', 'Dev', 'Like new', '₹24,000', was: '₹32,000'),
+  CatItem('95ed756732daaa94', 'PS Vita Console', 'Meera', 'Good', '₹7,500', was: '₹12,000'),
+  CatItem('33354e97a9617d4b', 'PS4 Discs · GTA V', 'Kabir', 'Good', '₹3,200', was: '₹5,000'),
+  CatItem('acf41e5e405c34ac', 'PlayStation 3', 'Rohan', 'Fair', '₹6,500'),
+];
+
+/// 04 Explore · Gaming › Consoles results (2685:3836).
+const kConsoleChipResults = [
+  CatItem('8ea5e46734c1a469', 'PlayStation 5, disc', 'Diya', 'Like new', '₹38,000', was: '₹54,990'),
+  _switchWithDock,
+  CatItem('23f80106ed5701bd', 'PS4 Slim + pad', 'Dev', 'Like new', '₹24,000', was: '₹32,000'),
+  CatItem('95ed756732daaa94', 'PS Vita Console', 'Meera', 'Good', '₹7,500', was: '₹12,000'),
+  _nintendoDsLite,
+  CatItem('acf41e5e405c34ac', 'PlayStation 3', 'Rohan', 'Fair', '₹6,500'),
+];
+
+/// 03 Categories · Watches › Analog results (2685:2089).
+const kWatchesAnalogResults = [
+  CatItem('45d4fdace74dfe60', 'Hamilton Analog', 'Aarav', 'Brand new', '₹90,000'),
+  CatItem('a711fcb2c21874cf', 'Tommy Hilfiger', 'Diya', 'Brand new', '₹10,000'),
+  _hmtMaurya,
+  _radoAutomatic,
+  _vintageSeikoChrono,
+  CatItem('b4158c6567acb263', 'Casio Edifice chrono', 'Meera', 'Fair', '₹4,199', was: '₹8,100'),
+];

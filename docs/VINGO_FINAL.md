@@ -101,6 +101,20 @@ tab on the session default (Collectibles); `&cat=N` selects a category (0 Electr
 i.e. `?category=` minus one) — these match the 17 Explore mock frames. Swipe the poster track or tap a tab: the canvas colour lerps with the
 track, the selected tab scrolls into view and the "Jump into" row deals in the new sub-tiles.
 
+Quick chips (Figma "Quick chips" 2682:7957, dark 2738:53163; `lib/vingo/category/quick_chips.dart`,
+`quick_chips_search.dart`, facts per listing in `category_data.dart` → `kListingFacts` / `factsOf`):
+`search-sony` (no filters), `search-sony-hint` (first-visit hint), `search-sony-bill`, `search-sony-bill-warranty`,
+`search-sony-scrolled` (chips pinned), `search-sony-empty` (Warranty + max ₹2,000 → nothing matches),
+`search-sony-sheet` (filter sheet from Search), `results-watches-analog`, `results-watches-analog-original`,
+`results-watches-analog-scrolled` (header + chips pinned), `results-watches-sheet` (filter sheet from Watches),
+`results-consoles` (Gaming › Consoles from Explore, Explore active in the nav), `results-consoles-box`.
+More Finds "Comes with" row: `?category=18`. All take `&dark=1`. Where chips appear: Search results for any
+non-pet query (pet terms still show the Live pets card), every category / Explore sub-category results page
+("Comes with" row under the sort + brand chips) and More Finds. One tap filters (no Apply), chips combine with
+AND, counts = results with that chip on, 0 → dimmed but kept, Clear / Clear filters reset chips, price and
+condition; Filters opens the sheet (Comes with · Price · Condition, "Show N results" applies). The first-visit
+hint shows once per app session (no persistence package in the app yet).
+
 Note: `vingo_shots.mjs --scroll` sends wheel deltas; the web build scrolls roughly ¼ px per unit.
 
 ## Dark mode

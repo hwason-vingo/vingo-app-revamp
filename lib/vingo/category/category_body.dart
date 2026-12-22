@@ -2,14 +2,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../home/rail_card.dart' show RailCard;
-import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'category_banner.dart';
 import 'category_data.dart';
 import 'category_rail.dart';
-import 'filter_card.dart' show kCatMeta;
 import 'filter_sections.dart';
 import 'live_pets.dart';
+import 'quick_chips.dart';
 import 'results_page.dart';
 import 'sell_tile.dart';
 
@@ -80,10 +79,27 @@ class MoreFindsBody extends StatefulWidget {
 
 class _MoreFindsBodyState extends State<MoreFindsBody> {
   final _quick = <String>{};
+  var _f = ChipFilter();
+
+  /// The mock's summary is "1,248 listings"; chip counts scale the demo feed to that total.
+  static const _total = 1248;
+
+  int _scaled(int n, int of) => of == 0 ? 0 : (n * _total / of).round();
+
+  void _toggle(Fact f) {
+    setState(() => _f.facts.contains(f) ? _f.facts.remove(f) : _f.facts.add(f));
+    chipTrack('quick_filter_tapped', {'fact': f.name, 'on': _f.facts.contains(f), 'screen': 'more_finds'});
+  }
+
+  Future<void> _openSheet(List<CatItem> items) async {
+    final r = await showChipFilterSheet(context, filter: _f, facts: kSearchFacts, items: items);
+    if (r != null && mounted) setState(() => _f = r);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final items = kMoreFindsListings;
+    final all = kMoreFindsListings;
+    final items = _f.apply(all);
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 24),
       child: Column(
@@ -108,81 +124,50 @@ class _MoreFindsBodyState extends State<MoreFindsBody> {
               ],
             ),
           ),
+          // Quick chips · More Finds (2738:53516): "Comes with" row under the sort chips.
+          const SizedBox(height: 12),
+          ComesWithRow(
+            child: SizedBox(
+              height: 34,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: kSearchFacts.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (_, i) {
+                  final f = kSearchFacts[i];
+                  return QuickChip(
+                    fact: f,
+                    selected: _f.facts.contains(f),
+                    count: _scaled(_f.countWith(all, f), all.length),
+                    onTap: () => _toggle(f),
+                  );
+                },
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
-          // Category/Results meta: "<count> listings · <sort>" + Filters button.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '1,248 listings · newest first',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: VFont.geist(14, FontWeight.w400, kCatMeta, height: 18 / 14),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                CatFiltersButton(count: _quick.length),
-              ],
-            ),
+          // Chips/Results meta: "<count> listings · <sort>" + Clear + Filters button.
+          ResultsMeta(
+            summary: _f.isEmpty ? '1,248 listings · newest first' : '${_scaled(items.length, all.length)} listings · newest first',
+            filters: _quick.length + _f.count,
+            onClear: () => setState(() {
+              _f.clear();
+              _quick.clear();
+            }),
+            onFilters: () => _openSheet(all),
           ),
-          ListingGrid(
-            items: items,
-            fill: false,
-            insertAfterRow: 2,
-            insert: const SellTile.wide(colors: kMoreFindsColors, height: 140, title: 'Got something else to sell?'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Results grid · 2 col: rail cards, column gap 12, row gap 20, 16 side padding.
-class ListingGrid extends StatelessWidget {
-  const ListingGrid({
-    super.key,
-    required this.items,
-    this.trending = const {},
-    this.fill = true,
-    this.insert,
-    this.insertAfterRow = 2,
-  });
-  final List<CatItem> items;
-  final Set<int> trending;
-
-  /// Stretch the photo to the column (results pages) or keep the 148 rail card (More Finds mock).
-  final bool fill;
-
-  /// Optional full-width row (the sell tile) shown once after [insertAfterRow] rows.
-  final Widget? insert;
-  final int insertAfterRow;
-
-  Widget _card(int i) {
-    return railCard(items[i], trending: trending.contains(i), fill: true, photoSize: fill ? null : RailCard.photo);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        children: [
-          for (var r = 0; r < items.length; r += 2) ...[
-            if (r > 0) const SizedBox(height: 20),
-            if (insert != null && r == insertAfterRow * 2) ...[insert!, const SizedBox(height: 20)],
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _card(r)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: r + 1 < items.length ? _card(r + 1) : const SizedBox.shrink(),
-                ),
-              ],
+          if (items.isEmpty)
+            ChipsEmptyState(onClear: () => setState(_f.clear))
+          else
+            ResultGrid(
+              items: items,
+              match: _f.facts,
+              photoSize: RailCard.photo,
+              insertAfterRow: 2,
+              insert: const SellTile.wide(colors: kMoreFindsColors, height: 140, title: 'Got something else to sell?'),
             ),
-          ],
         ],
       ),
     );

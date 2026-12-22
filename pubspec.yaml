@@ -32,6 +32,7 @@ flutter:
     - assets/vingo/bid/
     # Categories (Figma "Dev handoff · Categories")
     - assets/vingo/category/
+    - assets/vingo/chips/
     - assets/vingo/category/art/
     - assets/vingo/category/art_dark/
     - assets/vingo/category/banner/
