@@ -142,3 +142,30 @@ python3 -m http.server 8090 -d build/web &
 node tool/vingo_shots.mjs "hub=events" out/events.png
 node tool/vingo_shots.mjs "page=pdp" out/pdp.png --scroll 600
 ```
+
+## Failure & loading states (Figma "Dev handoff · Failure states", light + Dark mode)
+
+Built in `lib/vingo/states/` and **not wired into the app flow yet**: each frame is a demo page reachable
+only with `?page=state-<id>` (add `&dark=1` for the Dark-mode page). Reusable pieces:
+
+- `states_tokens.dart`: `StC` colours (light / dark), `StSize`, `StMotion` (600 ms minimum loading, 900 ms
+  spinner, 1400 + 200 ms shimmer sweep, 200 / 400 / 180 ms skeleton rules, 10 s "too long", 60 s payment lock),
+  `StShadow`, `StAsset` (3D art + icons in `assets/vingo/states/`).
+- `states_widgets.dart`: `StMessage` (page / section), `StCta` (dark / yellow, Loading), `StPageActions`,
+  `StNotice` + `StNoticeSlot`, `StBidBarLocked`, `StInlineRetry`, `StLoadMore`, `StPhotoFallback`,
+  `StPageBackground` (purple / yellow wash), `StFailureSheet` + `StSheetHost` (spring sheet, scrim, lock).
+- `skeletons.dart`: `StShimmer` (one band shared by every `StBone` below it), the section skeletons
+  (`SkelSectionRail`, `SkelBannerCarousel`, `SkelFilterGrid`, `SkelResultsGrid`, `SkelDrops`, `SkelExplore`,
+  `SkelPdp`, …) and `StSkeletonSwitch` (skeleton → content cross-fade).
+
+| Section | Deep links (`?page=…`) |
+| --- | --- |
+| 01 · Global | `state-offline`, `state-offline-saved`, `state-back-online`, `state-error`, `state-trying`, `state-down`, `state-slow` |
+| 02 · Loading | `state-loading-launch`, `state-loading-home`, `state-loading-category`, `state-loading-results`, `state-loading-drops`, `state-loading-live-drop`, `state-loading-explore`, `state-loading-more` |
+| 03 · Browse | `state-home-section`, `state-home-feed`, `state-category`, `state-results`, `state-results-empty`, `state-search-empty`, `state-explore`, `state-results-photos` |
+| 04 · Drops, bids & checkout | `state-drops`, `state-live-drop`, `state-listing-gone`, `state-connection-lost`, `state-checking-bid`, `state-bid-failed`, `state-map`, `state-order-failed`, `state-payment-failed`, `state-checking-payment`, `state-bids` |
+| 05 / 06 · Components, skeletons | `state-components`, `state-skeletons` |
+
+Demo behaviour: "Try again" shows Loading for at least 600 ms and the state stays (the request fails again);
+Inline retry and photo fallbacks load on retry; Load more turns into "Couldn’t load more" after 10 s; Back
+online hides after 2 s and comes back; Checking payment cannot be dismissed for 60 s.

@@ -16,6 +16,7 @@ import 'events/previous_drop_page.dart';
 import 'home/catch_up.dart';
 import 'home/catch_up_demo.dart';
 import 'bid/pdp_screen.dart';
+import 'states/states_debug.dart';
 
 /// Inner pages reachable with the web deep link `?page=<id>` (QA screenshots). Each area adds its
 /// own pages here: the key is a short id, the value builds the page with demo data.
@@ -25,6 +26,7 @@ final Map<String, Widget Function(BuildContext)> debugPages = {
   ...bidDebugPages,
   ...checkoutDebugPages,
   ...categoryDebugPages,
+  ...statesDebugPages,
 };
 
 // Filled in by each area (keep these as the only edits to this file).
