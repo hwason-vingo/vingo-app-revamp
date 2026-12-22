@@ -297,7 +297,7 @@ class _StResultsFrameState extends State<StResultsFrame> {
                                 alignment: Alignment.topCenter,
                                 child: SubTile(
                                   sub: _c.subs[i],
-                                  tint: _c.colors.tint,
+                                  colors: _c.colors,
                                   selected: i == _sub,
                                   onTap: () => setState(() {
                                     _sub = i;
