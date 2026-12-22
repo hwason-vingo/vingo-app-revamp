@@ -61,7 +61,7 @@ class DeviceFrame extends StatelessWidget {
     );
     if (bare) return Align(alignment: Alignment.topLeft, child: screen);
     return ColoredBox(
-      color: const Color(0xFFE9E9EE),
+      color: VTheme.pick(const Color(0xFFE9E9EE), const Color(0xFF242428)), // web page around the phone (dark: night/200)
       child: Center(
         child: Transform.scale(
           scale: scale,
@@ -86,6 +86,8 @@ class _StatusBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Status bar text turns white in dark mode; the icons are recoloured to match (null = as drawn).
+    final icons = VTheme.dark ? VC.ink : null;
     return Stack(
       children: [
         // Dynamic island
@@ -105,7 +107,7 @@ class _StatusBar extends StatelessWidget {
           height: 59,
           child: Center(child: Text('9:41', style: VFont.pjs(17, FontWeight.w600, VC.ink))),
         ),
-        const Positioned(
+        Positioned(
           right: 0,
           top: 0,
           width: 150,
@@ -114,11 +116,11 @@ class _StatusBar extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                VSvg('assets/vingo/header/sys_signal.svg', width: 18, height: 12),
-                SizedBox(width: 6),
-                VSvg('assets/vingo/header/sys_wifi.svg', width: 16, height: 12),
-                SizedBox(width: 6),
-                VSvg('assets/vingo/header/sys_battery.svg', width: 26, height: 13),
+                VSvg('assets/vingo/header/sys_signal.svg', width: 18, height: 12, color: icons),
+                const SizedBox(width: 6),
+                VSvg('assets/vingo/header/sys_wifi.svg', width: 16, height: 12, color: icons),
+                const SizedBox(width: 6),
+                VSvg('assets/vingo/header/sys_battery.svg', width: 26, height: 13, color: icons),
               ],
             ),
           ),
