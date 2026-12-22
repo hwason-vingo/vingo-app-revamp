@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/widgets.dart';
 
 import '../category/category_data.dart';
+import '../category/category_style.dart';
 import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'explore_data.dart';
@@ -36,6 +37,10 @@ List<String> posterTags(CategoryDef c) {
 
 /// Explore/Poster (2311:469): 306 × 420, r28. Tint placeholder · photo (cover, focal x) · tint wash
 /// behind the text only · content anchored 20 from bottom/left/right. Press: scale 0.98.
+///
+/// Dark (2713:8719): the wash is `start/<colour>` (the category scrim) with the family peak glowing
+/// up from the bottom (100 → 0 % at 0.9 f), a 1 px rim at 95 %, the eyebrow in the category eyebrow
+/// and solid bg/primary glass tags.
 class ExplorePosterCard extends StatelessWidget {
   const ExplorePosterCard({super.key, required this.category, this.onOpen, this.onSub});
   final CategoryDef category;
@@ -45,7 +50,9 @@ class ExplorePosterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = category;
+    final dark = VTheme.dark;
     final tint = c.colors.tint;
+    final wash = VTheme.pick(tint, c.colors.scrim);
     final tags = posterTags(c);
     // Wash: f = (content height + 20 + 16) ÷ 420; content grows by one title line when it wraps.
     final titleLines = (TextPainter(
@@ -79,15 +86,26 @@ class ExplorePosterCard extends StatelessWidget {
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
-                      tint.withValues(alpha: 0.97),
-                      tint.withValues(alpha: 0.93),
-                      tint.withValues(alpha: 0.45),
-                      tint.withValues(alpha: 0),
+                      wash.withValues(alpha: 0.97),
+                      wash.withValues(alpha: 0.93),
+                      wash.withValues(alpha: 0.45),
+                      wash.withValues(alpha: 0),
                     ],
                     stops: [0, f, (f + 0.16).clamp(0, 1), (f + 0.30).clamp(0, 1)],
                   ),
                 ),
               ),
+              if (dark)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [c.colors.peak, c.colors.peak.withValues(alpha: 0)],
+                      stops: [0, 0.9 * f],
+                    ),
+                  ),
+                ),
               Positioned(
                 left: XD.posterPad,
                 right: XD.posterPad,
@@ -98,7 +116,7 @@ class ExplorePosterCard extends StatelessWidget {
                   children: [
                     Text(
                       '${c.subs.length} SUB-CATEGORIES',
-                      style: VFont.onest(11, FontWeight.w600, VC.text2, height: null, ls: 0.9),
+                      style: VFont.onest(11, FontWeight.w600, VTheme.pick(VC.text2, c.colors.eyebrow), height: null, ls: 0.9),
                     ),
                     const SizedBox(height: 4),
                     Text(c.title, maxLines: 2, style: _titleStyle),
@@ -116,6 +134,15 @@ class ExplorePosterCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (dark)
+                IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: XC.rim(c.colors)),
+                      borderRadius: BorderRadius.circular(XD.posterRadius),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -125,7 +152,8 @@ class ExplorePosterCard extends StatelessWidget {
 }
 
 /// Explore/Glass tag (2309:213): white 32 % + 1 px white 60 % inside, background blur 8,
-/// Geist Medium 12/16, padding 12 · 6. CTA adds a 14 px arrow, gap 4.
+/// Geist Medium 12/16, padding 12 · 6. CTA adds a 14 px arrow, gap 4. Dark: fill and stroke are
+/// solid bg/primary (`Explore/color/glass-fill`), label and arrow text/primary.
 class GlassTag extends StatelessWidget {
   const GlassTag({super.key, required this.label, this.cta = false, this.onTap});
   final String label;
@@ -144,15 +172,15 @@ class GlassTag extends StatelessWidget {
             // 12 · 6 padding inside a 1 px stroke (Figma lays the tag out 30 tall).
             padding: const EdgeInsets.symmetric(horizontal: XD.glassPadX + 1, vertical: XD.glassPadY + 1),
             decoration: BoxDecoration(
-              color: VC.white.withValues(alpha: 0.32),
+              color: CatC.glassFill(0.32),
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: VC.white.withValues(alpha: 0.6)),
+              border: Border.all(color: CatC.glassFill(0.6)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(label, maxLines: 1, softWrap: false, style: _tagStyle),
-                if (cta) ...[const SizedBox(width: 4), const VSvg('$kExploreAssets/ic_arrow_right.svg', size: 14)],
+                if (cta) ...[const SizedBox(width: 4), VSvg('$kExploreAssets/ic_arrow_right.svg', size: 14, color: VTheme.pick(null, VC.ink))],
               ],
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'category_data.dart';
+import 'category_style.dart';
 import 'filter_card.dart';
 import 'sell_tile.dart';
 
@@ -20,7 +21,7 @@ class FilterSection extends StatelessWidget {
 
   Widget _card(int i, FilterSize size, {double? width, required double height, double radius = 16, double padRight = 0}) => FilterCard(
     sub: _s[i],
-    tint: _colors.tint,
+    colors: _colors,
     size: size,
     width: width,
     height: height,
@@ -151,7 +152,7 @@ class FilterSection extends StatelessWidget {
   ], 10, 176);
 }
 
-/// Budget chips under layout B: #F2F2F4 pills, padding 14 × 9, Geist Medium 14, gap 8 — scrolls.
+/// Budget chips under layout B: #F2F2F4 pills (dark: bg/tertiary #242428), padding 14 × 9, Geist Medium 14, gap 8 — scrolls.
 class BudgetChips extends StatelessWidget {
   const BudgetChips({super.key});
 
@@ -169,7 +170,7 @@ class BudgetChips extends StatelessWidget {
         onTap: () {},
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          decoration: BoxDecoration(color: const Color(0xFFF2F2F4), borderRadius: BorderRadius.circular(999)),
+          decoration: BoxDecoration(color: CatC.chip, borderRadius: BorderRadius.circular(999)),
           child: Text(kBudgetChips[i], style: VFont.geist(14, FontWeight.w500, kCatLabel, height: 18 / 14)),
         ),
       ),

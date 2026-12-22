@@ -5,6 +5,7 @@ import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'category_body.dart' show ListingGrid;
 import 'category_data.dart';
+import 'category_style.dart';
 import 'filter_card.dart' show kCatLabel, kCatMeta;
 import 'sub_tile.dart';
 
@@ -156,6 +157,8 @@ class _CategoryResultsPageState extends State<CategoryResultsPage> {
 }
 
 /// Category/Results header (2209:680): gradient `tint/<category>` → white; gap 14, bottom 16.
+/// Dark (2713:6280): the category glow at 106° (scrim → tint 50 % → theme) under a bg/primary
+/// fade 0 → 30 → 58 → 88 → 100 % (0 · 42 · 65 · 82 · 96 %).
 class _Header extends StatefulWidget {
   const _Header({required this.category, required this.selected, required this.topInset, required this.onSelect});
   final CategoryDef category;
@@ -208,68 +211,96 @@ class _HeaderState extends State<_Header> {
   @override
   Widget build(BuildContext context) {
     final c = widget.category;
+    final dark = VTheme.dark;
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.colors.tint, VC.white]),
+        gradient: dark
+            ? catGlow(c.colors.scrim, c.colors.tint, c.colors.theme, mid: 0.5, angle: 106.02)
+            : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.colors.tint, VC.white]),
       ),
-      child: Padding(
-        padding: EdgeInsets.only(top: widget.topInset + 14, bottom: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Category/Title bar: back button + eyebrow (category) + title (sub-category).
-            Padding(
-              padding: const EdgeInsets.only(left: 16, right: 16, top: 4),
-              child: Row(
-                children: [
-                  Pressable(
-                    scale: 0.92,
-                    onTap: () => Navigator.of(context).maybePop(),
-                    child: Container(
-                      width: 38,
-                      height: 38,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: VC.white, shape: BoxShape.circle),
-                      child: const RotatedBox(quarterTurns: 2, child: VSvg('assets/vingo/category/ic_arrow_18.svg', size: 18)),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(c.title, style: VFont.geist(13, FontWeight.w500, kCatMeta, height: 17 / 13)),
-                        const SizedBox(height: 2),
-                        Text(
-                          c.subs[widget.selected].label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: VFont.pjs(24, FontWeight.w600, kCatLabel, height: 30 / 24),
+      child: DecoratedBox(
+        decoration: dark
+            ? BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    VC.white.withValues(alpha: 0),
+                    VC.white.withValues(alpha: 0.3),
+                    VC.white.withValues(alpha: 0.58),
+                    VC.white.withValues(alpha: 0.88),
+                    VC.white,
+                  ],
+                  stops: const [0, 0.42, 0.65, 0.82, 0.96],
+                ),
+              )
+            : const BoxDecoration(),
+        child: Padding(
+          padding: EdgeInsets.only(top: widget.topInset + 14, bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Category/Title bar: back button + eyebrow (category) + title (sub-category).
+              Padding(
+                padding: const EdgeInsets.only(left: 16, right: 16, top: 4),
+                child: Row(
+                  children: [
+                    Pressable(
+                      scale: 0.92,
+                      onTap: () => Navigator.of(context).maybePop(),
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: VTheme.pick(VC.white, CatC.field),
+                          shape: BoxShape.circle,
+                          border: dark ? Border.all(color: VEdge.photo) : null,
                         ),
-                      ],
+                        child: RotatedBox(
+                          quarterTurns: 2,
+                          child: VSvg('assets/vingo/category/ic_arrow_18.svg', size: 18, color: VTheme.pick(null, kCatLabel)),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            // Sibling row (scrolls): every sub-category, in grid order.
-            SizedBox(
-              height: 64 + 6 + 32,
-              child: ListView.separated(
-                controller: _row,
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: _subs.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (_, i) => Align(
-                  alignment: Alignment.topCenter,
-                  child: SubTile(sub: _subs[i], tint: c.colors.tint, selected: i == widget.selected, onTap: () => widget.onSelect(i)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(c.title, style: VFont.geist(13, FontWeight.w500, kCatMeta, height: 17 / 13)),
+                          const SizedBox(height: 2),
+                          Text(
+                            c.subs[widget.selected].label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: VFont.pjs(24, FontWeight.w600, kCatLabel, height: 30 / 24),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 14),
+              // Sibling row (scrolls): every sub-category, in grid order.
+              SizedBox(
+                height: 64 + 6 + 32,
+                child: ListView.separated(
+                  controller: _row,
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: _subs.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (_, i) => Align(
+                    alignment: Alignment.topCenter,
+                    child: SubTile(sub: _subs[i], colors: c.colors, selected: i == widget.selected, onTap: () => widget.onSelect(i)),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -294,7 +325,7 @@ class CatChip extends StatelessWidget {
         duration: VMotion.fast,
         height: 34,
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(color: selected ? kCatLabel : const Color(0xFFF2F2F4), borderRadius: BorderRadius.circular(999)),
+        decoration: BoxDecoration(color: selected ? kCatLabel : CatC.chip, borderRadius: BorderRadius.circular(999)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -325,8 +356,11 @@ class CatFiltersButton extends StatelessWidget {
       child: AnimatedContainer(
         duration: VMotion.fast,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(color: on ? kCatLabel : const Color(0xFFF2F2F4), borderRadius: BorderRadius.circular(999)),
-        child: Text(on ? 'Filters · $count' : 'Filters', style: VFont.geist(13, FontWeight.w600, on ? VC.white : kCatLabel, height: 17 / 13)),
+        decoration: BoxDecoration(color: on ? kCatLabel : CatC.chip, borderRadius: BorderRadius.circular(999)),
+        child: Text(
+          on ? 'Filters · $count' : 'Filters',
+          style: VFont.geist(13, FontWeight.w600, on ? VC.white : kCatLabel, height: 17 / 13),
+        ),
       ),
     );
   }

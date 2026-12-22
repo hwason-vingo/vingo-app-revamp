@@ -33,6 +33,7 @@ flutter:
     # Categories (Figma "Dev handoff · Categories")
     - assets/vingo/category/
     - assets/vingo/category/art/
+    - assets/vingo/category/art_dark/
     - assets/vingo/category/banner/
     - assets/vingo/category/rail/
     - assets/vingo/category/tabs/

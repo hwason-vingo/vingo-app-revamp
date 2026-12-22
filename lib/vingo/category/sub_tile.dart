@@ -3,15 +3,18 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'category_data.dart';
+import 'category_style.dart';
 import 'filter_card.dart' show kCatLabel, kCatMeta;
 
 /// Category/Sub-tile (Figma 2154:8607): 80 wide · 64 × 64 art tile (r14, `tint/<category>`) ·
 /// 6 gap · Geist 12/16 label, centred, max 2 lines. Selected = 2.5 px inside stroke #171B24 and a
 /// SemiBold label. "Smartwatches" is the one word wider than 80, so that tile grows to 84.
+/// Dark (2713:6074): the category glow at 135° under the transparent cut-out art; stroke and
+/// labels follow the dark sub-tile tokens.
 class SubTile extends StatelessWidget {
-  const SubTile({super.key, required this.sub, required this.tint, required this.selected, this.onTap});
+  const SubTile({super.key, required this.sub, required this.colors, required this.selected, this.onTap});
   final CatSub sub;
-  final Color tint;
+  final CatColors colors;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -35,14 +38,18 @@ class SubTile extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Positioned.fill(child: ColoredBox(color: tint)),
+                    Positioned.fill(
+                      child: VTheme.dark
+                          ? DecoratedBox(decoration: BoxDecoration(gradient: catGlow(colors.scrim, colors.tint, colors.theme, angle: 135)))
+                          : ColoredBox(color: colors.tint),
+                    ),
                     // Figma crop: left −19.44 %, top −33.33 %, 138.89 % of the tile.
                     Positioned(
                       left: -64 * 0.1944,
                       top: -64 * 0.3333,
                       width: 64 * 1.3889,
                       height: 64 * 1.3889,
-                      child: Image.asset(sub.asset, fit: BoxFit.cover, cacheWidth: (89 * dpr).round(), filterQuality: FilterQuality.medium),
+                      child: Image.asset(sub.artAsset, fit: BoxFit.cover, cacheWidth: (89 * dpr).round(), filterQuality: FilterQuality.medium),
                     ),
                     if (selected)
                       Positioned.fill(

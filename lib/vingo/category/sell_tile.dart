@@ -9,6 +9,8 @@ import 'filter_card.dart';
 
 /// Category/Sell tile · Style = Dashed (the style used in the recommended §06 mocks — product had
 /// not yet picked Dashed vs Snap). White card, 1.5 px dashed stroke in `scrim/<category>`.
+/// Dark: bg/secondary card; stroke, add button, "Start" and the pill take `eyebrow/<category>`,
+/// with ink (text/inverse) glyphs on them.
 ///
 /// * [SellTile.tile]    — padding 12, add button 32 on top, "Sell yours here" / "Free listing",
 ///                        "Start →" at the bottom (space-between).
@@ -32,6 +34,12 @@ class SellTile extends StatelessWidget {
   final double height;
   final String? title;
 
+  /// Dashes, add button, "Start" and the wide pill: scrim in light, eyebrow in dark.
+  Color get _accent => VTheme.pick(colors.scrim, colors.eyebrow);
+
+  /// Glyphs on [_accent] (the white SVGs as drawn in light; text/inverse in dark).
+  Color? get _onAccent => VTheme.pick(null, VC.white);
+
   @override
   Widget build(BuildContext context) {
     final radius = _kind == _Kind.compact ? 14.0 : 16.0;
@@ -42,9 +50,9 @@ class SellTile extends StatelessWidget {
         width: width,
         height: height,
         child: CustomPaint(
-          foregroundPainter: DashedRRectPainter(color: colors.scrim, radius: radius),
+          foregroundPainter: DashedRRectPainter(color: _accent, radius: radius),
           child: DecoratedBox(
-            decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(radius)),
+            decoration: BoxDecoration(color: VTheme.pick(VC.white, VC.bg2), borderRadius: BorderRadius.circular(radius)),
             child: switch (_kind) {
               _Kind.tile => _tile(),
               _Kind.compact => _compact(),
@@ -60,16 +68,16 @@ class SellTile extends StatelessWidget {
     width: size,
     height: size,
     alignment: Alignment.center,
-    decoration: BoxDecoration(color: colors.scrim, shape: BoxShape.circle),
-    child: VSvg(asset, size: plus),
+    decoration: BoxDecoration(color: _accent, shape: BoxShape.circle),
+    child: VSvg(asset, size: plus, color: _onAccent),
   );
 
   Widget _start() => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text('Start', style: VFont.onest(13, FontWeight.w600, colors.scrim, height: 1.2)),
+      Text('Start', style: VFont.onest(13, FontWeight.w600, _accent, height: 1.2)),
       const SizedBox(width: 4),
-      VSvg('$kCatAssets/ic_arrow_right_white.svg', size: 14, color: colors.scrim),
+      VSvg('$kCatAssets/ic_arrow_right_white.svg', size: 14, color: _accent),
     ],
   );
 
@@ -129,13 +137,13 @@ class SellTile extends StatelessWidget {
               Container(
                 height: 32,
                 padding: const EdgeInsets.only(left: 14, right: 12),
-                decoration: BoxDecoration(color: colors.scrim, borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: _accent, borderRadius: BorderRadius.circular(999)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text('Sell it here', style: VFont.onest(13, FontWeight.w600, VC.white, height: 1.2)),
                     const SizedBox(width: 6),
-                    const VSvg('$kCatAssets/ic_arrow_right_white.svg', size: 14),
+                    VSvg('$kCatAssets/ic_arrow_right_white.svg', size: 14, color: _onAccent),
                   ],
                 ),
               ),
@@ -144,7 +152,7 @@ class SellTile extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         CustomPaint(
-          foregroundPainter: DashedRRectPainter(color: colors.scrim, radius: 36),
+          foregroundPainter: DashedRRectPainter(color: _accent, radius: 36),
           child: Container(
             width: 72,
             height: 72,
