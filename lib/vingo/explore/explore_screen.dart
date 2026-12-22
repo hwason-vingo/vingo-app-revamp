@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 
 import '../category/category_data.dart';
+import '../category/category_style.dart';
 import '../category/results_page.dart';
 import '../shell/bottom_nav.dart';
 import '../theme.dart';
@@ -103,15 +104,36 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   /// Header canvas colour for the current track position.
-  Color _canvas() {
+  Color _canvas() => _lerp((c) => c.theme);
+
+  /// [pick] of the category colours, lerped between neighbours for the current track position
+  /// (or tweened straight across a tab jump).
+  Color _lerp(Color Function(CatColors) pick) {
     final j = _jump;
     if (j != null && _track.hasClients && j.$3 != j.$4) {
       final t = ((_track.offset - j.$3) / (j.$4 - j.$3)).clamp(0.0, 1.0);
-      return Color.lerp(_cats[j.$1].colors.theme, _cats[j.$2].colors.theme, t)!;
+      return Color.lerp(pick(_cats[j.$1].colors), pick(_cats[j.$2].colors), t)!;
     }
     final p = _page;
     final a = p.floor();
-    return Color.lerp(_cats[a % _cats.length].colors.theme, _cats[(a + 1) % _cats.length].colors.theme, p - a)!;
+    return Color.lerp(pick(_cats[a % _cats.length].colors), pick(_cats[(a + 1) % _cats.length].colors), p - a)!;
+  }
+
+  /// Dark only: the peak glow layer between the theme fill and the fade.
+  Widget _glow(Widget fade) {
+    if (!VTheme.dark) return fade;
+    final peak = _lerp((c) => c.peak);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [peak, peak.withValues(alpha: 0)],
+          stops: const [0, 0.6],
+        ),
+      ),
+      child: fade,
+    );
   }
 
   void _openCategory(int i) => pushPage(context, CategoryResultsPage(category: _cats[i], sub: 0));
@@ -140,6 +162,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
             child: Stack(
               children: [
                 // Header canvas: theme fill + white fade 0 → 35 → 80 → 100 % (top → bottom).
+                // Dark: the family peak glows down from the top (100 → 0 % at 60 %) under the
+                // bg/primary fade.
                 Positioned(
                   left: 0,
                   right: 0,
@@ -149,7 +173,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     animation: _track,
                     builder: (_, _) => DecoratedBox(
                       decoration: BoxDecoration(color: _canvas()),
-                      child: DecoratedBox(
+                      child: _glow(
+                        DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
@@ -157,6 +182,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             colors: [VC.white.withAlpha(0x00), VC.white.withAlpha(0x59), VC.white.withAlpha(0xCC), VC.white],
                             stops: [0, 0.4, 0.7, 1],
                           ),
+                        ),
                         ),
                       ),
                     ),
@@ -219,31 +245,44 @@ class _ExploreScreenState extends State<ExploreScreen> {
 }
 
 /// Home/Search bar on Explore: effects removed, bg/primary fill, "Search Vingo".
+/// Dark (2715:3467): header/search/bg, veil white-10 stroke, Dark/Elevation 2 + top hairline.
 class _ExploreSearch extends StatelessWidget {
   const _ExploreSearch();
 
   @override
   Widget build(BuildContext context) {
+    final dark = VTheme.dark;
+    final bar = Container(
+      height: XD.searchHeight,
+      decoration: BoxDecoration(
+        color: CatC.field,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: dark ? VShadow.darkElevation2 : null,
+      ),
+      foregroundDecoration: dark
+          ? BoxDecoration(border: Border.all(color: VEdge.photo), borderRadius: BorderRadius.circular(999))
+          : null,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          VSvg('assets/vingo/header/search.svg', size: 20, color: VTheme.pick(null, VC.ink)),
+          const SizedBox(width: 8),
+          Text('Search Vingo', style: VFont.pjs(14, FontWeight.w600, VC.ink)),
+        ],
+      ),
+    );
     return Pressable(
       scale: 0.985,
       onTap: () {},
-      child: Container(
-        height: XD.searchHeight,
-        decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999)),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const VSvg('assets/vingo/header/search.svg', size: 20),
-            const SizedBox(width: 8),
-            Text('Search Vingo', style: VFont.pjs(14, FontWeight.w600, VC.ink)),
-          ],
-        ),
-      ),
+      child: dark
+          ? CustomPaint(foregroundPainter: TopEdgePainter(color: VEdge.search, radius: BorderRadius.circular(999)), child: bar)
+          : bar,
     );
   }
 }
 
 /// Explore/Tab (2309:218): selected = white 100 % + Geist SemiBold; default = white 50 % + Medium.
+/// Dark (2713:8640): Home/header/pill — white 20 % + white 32 % stroke selected, white 10 % default.
 class _ExploreTab extends StatelessWidget {
   const _ExploreTab({required this.label, required this.selected, required this.onTap});
   final String label;
@@ -270,9 +309,16 @@ class _ExploreTab extends StatelessWidget {
         curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: XD.tabPadX, vertical: 6),
         decoration: BoxDecoration(
-          color: VC.white.withValues(alpha: selected ? 1 : 0.5),
+          color: XC.tabFill(selected),
           borderRadius: BorderRadius.circular(999),
         ),
+        // Inside stroke over the fill, so the tab keeps its 28 px height.
+        foregroundDecoration: VTheme.dark
+            ? BoxDecoration(
+                border: Border.all(color: XC.tabStroke.withValues(alpha: selected ? XC.tabStroke.a : 0)),
+                borderRadius: BorderRadius.circular(999),
+              )
+            : null,
         child: Text(label, maxLines: 1, softWrap: false, style: _style(selected)),
       ),
     );

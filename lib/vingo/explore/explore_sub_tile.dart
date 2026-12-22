@@ -10,6 +10,9 @@ import 'explore_data.dart';
 /// Explore/Sub-tile (2311:510): 86 × 86, r24, tint → theme gradient; the category art drawn at
 /// 120 × 120, offset −17 / −14 with blend mode Darken (the baked tint disappears); PJS SemiBold 12
 /// label 6 below, max 2 lines. Press: scale 0.96.
+///
+/// Dark (2713:9252): `start/<colour>` (the scrim) → family peak, a 1 px rim at 95 %, and the
+/// transparent cut-out art in the same box with a normal blend.
 class ExploreSubTile extends StatelessWidget {
   const ExploreSubTile({super.key, required this.sub, required this.colors, this.onTap});
   final CatSub sub;
@@ -31,7 +34,8 @@ class ExploreSubTile extends StatelessWidget {
               child: SizedBox.square(
                 dimension: XD.tile,
                 child: CustomPaint(
-                  painter: _TileBg(colors.tint, colors.theme),
+                  painter: VTheme.dark ? _TileBg(colors.scrim, colors.peak) : _TileBg(colors.tint, colors.theme),
+                  foregroundPainter: VTheme.dark ? _Rim(XC.rim(colors)) : null,
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
@@ -40,7 +44,9 @@ class ExploreSubTile extends StatelessWidget {
                         top: XD.artY,
                         width: XD.art,
                         height: XD.art,
-                        child: _DarkenImage(AssetImage(sub.asset)),
+                        child: VTheme.dark
+                            ? Image.asset(sub.assetDark, fit: BoxFit.cover, filterQuality: FilterQuality.medium, gaplessPlayback: true)
+                            : _DarkenImage(AssetImage(sub.asset)),
                       ),
                     ],
                   ),
@@ -81,6 +87,27 @@ class _TileBg extends CustomPainter {
 
   @override
   bool shouldRepaint(_TileBg o) => o.from != from || o.to != to;
+}
+
+/// 1 px inside stroke round the 24-radius tile (dark rim).
+class _Rim extends CustomPainter {
+  _Rim(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = RRect.fromRectAndRadius((Offset.zero & size).deflate(0.5), const Radius.circular(XD.tileRadius - 0.5));
+    canvas.drawRRect(
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Rim o) => o.color != color;
 }
 
 /// Paints an image with `BlendMode.darken` over whatever is already painted beneath it.
