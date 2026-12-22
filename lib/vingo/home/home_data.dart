@@ -299,7 +299,7 @@ List<CategoryShortcut> get kCategoryShortcuts => [
   CategoryShortcut('Audio', HA.audio3d, HC.forYouTint),
   CategoryShortcut('Cameras', HA.cameras3d, HC.forYouTint),
   CategoryShortcut('Laptops', HA.laptops3d, HC.forYouTint),
-  CategoryShortcut('Sneakers', HA.sneakers3d, HC.forYouTint),
+  CategoryShortcut('Sneakers', HA.sneakers3d, HC.sneakersCircle), // dark: category/circle/sneakers (night/200)
   CategoryShortcut('Music', HA.music3d, HC.forYouTint),
 ];
 

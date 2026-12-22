@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import '../widgets/edge.dart';
 import '../widgets/primitives.dart';
 import 'home_data.dart';
 import 'home_style.dart';
@@ -71,7 +72,7 @@ class SectionHeader extends StatelessWidget {
               height: 34,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: HC.grey75, shape: BoxShape.circle),
-              child: const VSvg(HA.arrow18, size: 18),
+              child: VSvg(HA.arrow18, size: 18, color: HC.icon),
             ),
           ),
         ],
@@ -290,6 +291,7 @@ class _RecentCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     Image.asset(r.photo, fit: BoxFit.cover),
+                    if (VTheme.dark) const PhotoEdge(radius: 16),
                     Positioned(left: 8, bottom: 8, child: GlassChip(r.condition, small: true)),
                   ],
                 ),
@@ -354,7 +356,7 @@ class SellBannerSection extends StatelessWidget {
                             HomeCopy.sellBannerTitle,
                             maxLines: 1,
                             softWrap: false,
-                            style: VFont.pjs(18, FontWeight.w800, VC.white, ls: -0.18),
+                            style: VFont.pjs(18, FontWeight.w800, VC.onColour, ls: -0.18),
                           ),
                           const SizedBox(height: 3),
                           Text(HomeCopy.sellBannerSubtitle, maxLines: 1, style: VFont.pjs(13, FontWeight.w500, HC.sellSubtitle)),
@@ -381,7 +383,7 @@ class SellBannerSection extends StatelessWidget {
   }
 }
 
-/// Home/Pill button (993:2329): white, 32 tall, r20, Bold 13 ink label.
+/// Home/Pill button (993:2329): white, 32 tall, r20, Bold 13 ink label — the same in dark (12 Sell banner).
 class _PillButton extends StatelessWidget {
   const _PillButton(this.label);
   final String label;
@@ -391,8 +393,8 @@ class _PillButton extends StatelessWidget {
     return Container(
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(20)),
-      child: Center(widthFactor: 1, child: Text(label, style: VFont.pjs(13, FontWeight.w700, HC.grey950))),
+      decoration: BoxDecoration(color: VC.onColour, borderRadius: BorderRadius.circular(20)),
+      child: Center(widthFactor: 1, child: Text(label, style: VFont.pjs(13, FontWeight.w700, HC.sellButtonFg))),
     );
   }
 }
@@ -437,7 +439,7 @@ class CollectorBoxesSection extends StatelessWidget {
                   onTap: _noop,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(15)),
+                    decoration: BoxDecoration(color: HC.collectorChipBg, borderRadius: BorderRadius.circular(15)),
                     child: Text(HomeCopy.collectorMore, style: VFont.manrope(12, FontWeight.w700, VC.text2)),
                   ),
                 ),
@@ -450,8 +452,8 @@ class CollectorBoxesSection extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: VC.white,
-                      border: Border.all(color: VC.line),
+                      color: HC.collectorChipBg,
+                      border: Border.all(color: HC.collectorSeeAllBorder),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(HomeCopy.seeAll, style: VFont.manrope(12, FontWeight.w700, VC.ink)),
@@ -516,11 +518,11 @@ class _CollectorTile extends StatelessWidget {
                 height: 24,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: VC.ink,
+                  color: HC.collectorAvatarBg,
                   shape: BoxShape.circle,
-                  border: Border.all(color: VC.white, width: 2),
+                  border: Border.all(color: HC.collectorAvatarRim, width: 2),
                 ),
-                child: Text(t.initial, style: VFont.onest(11, FontWeight.w600, VC.white)),
+                child: Text(t.initial, style: VFont.onest(11, FontWeight.w600, HC.collectorAvatarFg)),
               ),
             ),
           ],
@@ -628,11 +630,11 @@ class _SoldItem extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: VC.sold,
+                        color: HC.soldPillBg,
                         border: Border.all(color: VC.white, width: 2),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Text(HomeCopy.soldPill, style: VFont.pjs(10, FontWeight.w800, VC.white)),
+                      child: Text(HomeCopy.soldPill, style: VFont.pjs(10, FontWeight.w800, VC.onColour)),
                     ),
                   ],
                 ),

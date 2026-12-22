@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 import '../widgets/cue.dart';
+import '../widgets/edge.dart';
 import '../widgets/primitives.dart';
 import 'home_data.dart';
 import 'home_style.dart';
@@ -44,6 +45,7 @@ class _ProductCardState extends State<ProductCard> {
                 fit: StackFit.expand,
                 children: [
                   Image.asset(p.photo, fit: BoxFit.cover),
+                  if (VTheme.dark) const PhotoEdge(radius: 20),
                   Positioned(top: 10, right: 10, child: _Wishlist(on: _wished, onTap: () => setState(() => _wished = !_wished))),
                   Positioned(left: 10, bottom: 10, child: GlassChip(p.condition)),
                 ],
@@ -134,7 +136,7 @@ class _Wishlist extends StatelessWidget {
                   opacity: a,
                   child: ScaleTransition(scale: Tween(begin: 0.6, end: 1.0).animate(a), child: c),
                 ),
-                child: VSvg(on ? HA.heartFilled : HA.heart, key: ValueKey(on), size: 18),
+                child: VSvg(on ? HA.heartFilled : HA.heart, key: ValueKey(on), size: 18, color: on ? HC.heartOnTint : HC.icon),
               ),
             ),
           ),
@@ -176,7 +178,7 @@ class GlassChip extends StatelessWidget {
                 decoration: BoxDecoration(color: condition.dot, shape: BoxShape.circle),
               ),
               const SizedBox(width: 5),
-              Text(condition.label, style: VFont.pjs(small ? 10 : 11, FontWeight.w700, VC.white)),
+              Text(condition.label, style: VFont.pjs(small ? 10 : 11, FontWeight.w700, VC.onColour)),
             ],
           ),
         ),

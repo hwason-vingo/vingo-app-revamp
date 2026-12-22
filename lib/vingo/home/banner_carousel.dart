@@ -4,6 +4,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import '../widgets/edge.dart';
 import '../widgets/primitives.dart';
 import 'home_data.dart';
 import 'home_style.dart';
@@ -180,6 +181,8 @@ class _Dots extends StatelessWidget {
 
 /// Home/Banner card (929:880, 324 × 270): photo (cover) on #222 fallback, bottom-up scrim, content pinned
 /// 20 px from left / bottom: eyebrow → title (≤ 2 lines, max 300) → optional body → white CTA pill.
+/// Dark (03 Banner): the photo, scrim, white title and white CTA stay; the fallback is night/200 and a
+/// 1 px veil/white-10 hairline runs inside the edge.
 class _BannerCard extends StatelessWidget {
   const _BannerCard(this.b);
   final BannerData b;
@@ -195,7 +198,7 @@ class _BannerCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: ColoredBox(
-          color: HC.grey875,
+          color: HC.bannerFallback,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -236,25 +239,25 @@ class _BannerCard extends StatelessWidget {
                           b.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: VFont.pjs(24, FontWeight.w600, VC.white, height: 28 / 24, ls: -0.048),
+                          style: VFont.pjs(24, FontWeight.w600, VC.onColour, height: 28 / 24, ls: -0.048),
                         ),
                       ),
                       if (b.body != null) ...[
                         const SizedBox(height: 6),
                         Opacity(
                           opacity: 0.85,
-                          child: Text(b.body!, maxLines: 1, style: VFont.manrope(13, FontWeight.w500, VC.white, height: 18 / 13)),
+                          child: Text(b.body!, maxLines: 1, style: VFont.manrope(13, FontWeight.w500, VC.onColour, height: 18 / 13)),
                         ),
                       ],
                       const SizedBox(height: 6 + 8), // content gap + CTA wrap padding-top
                       Container(
                         height: 38,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999)),
+                        decoration: BoxDecoration(color: VC.onColour, borderRadius: BorderRadius.circular(999)),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(b.cta, style: VFont.onest(14, FontWeight.w600, VC.ink, height: null)),
+                            Text(b.cta, style: VFont.onest(14, FontWeight.w600, VC.onLightColour, height: null)),
                             const SizedBox(width: 6),
                             const VSvg(HA.arrow14, size: 14),
                           ],
@@ -264,6 +267,7 @@ class _BannerCard extends StatelessWidget {
                   ),
                 ),
               ],
+              if (VTheme.dark) const PhotoEdge(radius: 24),
             ],
           ),
         ),

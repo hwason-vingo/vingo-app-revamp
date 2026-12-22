@@ -51,7 +51,44 @@ abstract final class HC {
   static Color get errorSubtle => VTheme.pick(const Color(0xFFFFC9C3), const Color(0xFF371B1A)); // bg/error-subtle
   static Color get textError => VTheme.pick(const Color(0xFF990000), const Color(0xFFFAD1D2)); // text/error
   static Color get trustSubtle => VTheme.pick(const Color(0xFFB5F0D9), const Color(0xFF0F2E1C)); // bg/trust-subtle
-  static Color get navBlue => VTheme.pick(const Color(0xFF9FD3FE), const Color(0x33CBACF8)); // Home/Nav item · Blue selected chip → nav/item/selected/bg
+  /// Catch-up bar go button + photo ring — #9FD3FE in both modes (dark mock 2695:9327).
+  static const navBlue = Color(0xFF9FD3FE);
+
+  // Dark-mode values from "Dev handoff · Homepage dark mode" (2695:4453). Each light branch is the value
+  // the light build already used.
+  /// Icon tint for the ink line icons (arrows, outline heart): text/primary on dark, `null` = as exported.
+  static Color? get icon => VTheme.dark ? const Color(0xFFF5F5F7) : null;
+
+  /// Filled heart: the exported #FF4C36 in light, card/wishlist/icon-active in dark.
+  static Color? get heartOnTint => VTheme.dark ? heartOn : null;
+
+  /// banner/fallback (#222 → night/200).
+  static Color get bannerFallback => VTheme.pick(const Color(0xFF222222), const Color(0xFF242428));
+
+  /// category/circle/sneakers: night/200 on dark (05 Browse categories), the For You tint in light.
+  static Color get sneakersCircle => VTheme.pick(forYouTint, const Color(0xFF242428));
+
+  /// sell-banner/button/fg — #161616 in both modes (the button stays white).
+  static const sellButtonFg = Color(0xFF161616);
+
+  /// sold/pill/bg — #E8174A in both modes (the ring and price lighten, the pill does not).
+  static const soldPillBg = Color(0xFFE8174A);
+
+  // Collector boxes (11): pills and avatar on night/300.
+  static Color get collectorChipBg => VTheme.pick(VC.white, const Color(0xFF2E2E33)); // more/bg, see-all/bg
+  static Color get collectorSeeAllBorder => VTheme.pick(VC.line, const Color(0xFF3A3A41));
+  static Color get collectorAvatarBg => VTheme.pick(VC.ink, const Color(0xFF2E2E33));
+  static Color get collectorAvatarRim => VTheme.pick(VC.white, VC.bg3);
+  static Color get collectorAvatarFg => VTheme.pick(VC.onColour, VC.ink);
+
+  // Catch-up card and bar (14): bg/secondary + veil/white-10 border + Dark/Elevation 1 Card.
+  static Color get catchUpBg => VTheme.pick(VC.white, VC.bg2);
+  static Color get catchUpBorder => VTheme.pick(VC.line, const Color(0x1AFFFFFF)); // veil/white-10
+  static List<BoxShadow> get catchUpShadow => VTheme.pick(_catchUpShadow, VShadow.darkElevation1);
+  static const _catchUpShadow = [
+    BoxShadow(color: Color(0x0F000000), offset: Offset(0, 1), blurRadius: 2),
+    BoxShadow(color: Color(0x14000000), offset: Offset(0, 4), blurRadius: 16),
+  ];
 }
 
 /// Item condition grades. On photos the chip is glass (white label) with a dot in [dot]

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../shell/bottom_nav.dart';
 import '../theme.dart';
+import '../widgets/edge.dart';
 import '../widgets/primitives.dart';
 import 'home_style.dart';
 import 'sections.dart' show SectionHeader;
@@ -123,6 +124,9 @@ class CatchUpSection extends StatelessWidget {
 /// Draft = 110 × 6 progress track + "65% done", otherwise amount (Bold 15) + note (Medium 12);
 /// action on the right = ink pill 38 tall, Bold 13 white + 14 px arrow.
 ///
+/// Dark (2695:9306): bg/secondary card, veil/white-10 border, Dark/Elevation 1 Card with its top
+/// hairline; the ink action flips to soft white with ink text (bg/action, text/inverse).
+///
 /// Motion: the card presses down slightly with the action; the Draft progress fills in once.
 class CatchUpCard extends StatefulWidget {
   const CatchUpCard({super.key, required this.state, this.onAction});
@@ -163,102 +167,103 @@ class _CatchUpCardState extends State<CatchUpCard> with SingleTickerProviderStat
     return Pressable(
       scale: 0.97,
       onTap: widget.onAction ?? () {},
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: VC.white,
-          border: Border.all(color: VC.line),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: const [
-            BoxShadow(color: Color(0x0F000000), offset: Offset(0, 1), blurRadius: 2),
-            BoxShadow(color: Color(0x14000000), offset: Offset(0, 4), blurRadius: 16),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: ColoredBox(
-                    color: VC.bg2,
-                    child: Image.asset(c.photo, width: 60, height: 60, fit: BoxFit.cover),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: chipBg, borderRadius: BorderRadius.circular(999)),
-                        child: Text(c.chip, style: VFont.onest(11, FontWeight.w600, chipFg)),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        c.item,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        style: VFont.pjs(15, FontWeight.w600, VC.ink, height: 20 / 15),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(c.message, style: VFont.manrope(13, FontWeight.w500, VC.text2, height: 18 / 13)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            SizedBox(height: 1, child: ColoredBox(color: VC.line)),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                if (c.progress != null) ...[
-                  Container(
-                    width: 110,
-                    height: 6,
-                    decoration: BoxDecoration(color: VC.bg2, borderRadius: BorderRadius.circular(3)),
-                    alignment: Alignment.centerLeft,
-                    child: AnimatedBuilder(
-                      animation: _fill,
-                      builder: (_, _) => Container(
-                        width: 110 * c.progress! * VMotion.out.transform(_fill.value),
-                        height: 6,
-                        decoration: BoxDecoration(color: VC.green500, borderRadius: BorderRadius.circular(3)),
-                      ),
+      child: TopEdge(
+        color: VEdge.hairline,
+        radius: 24,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: HC.catchUpBg,
+            border: Border.all(color: HC.catchUpBorder),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: HC.catchUpShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: ColoredBox(
+                      color: VC.bg2,
+                      child: Image.asset(c.photo, width: 60, height: 60, fit: BoxFit.cover),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Text('${(c.progress! * 100).round()}% done', style: VFont.pjs(12, FontWeight.w500, VC.text2)),
-                ] else
-                  Text.rich(
-                    TextSpan(
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        TextSpan(text: c.amount, style: VFont.pjs(15, FontWeight.w700, VC.ink)),
-                        TextSpan(text: c.amountNote, style: VFont.pjs(12, FontWeight.w500, VC.text2)),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(color: chipBg, borderRadius: BorderRadius.circular(999)),
+                          child: Text(c.chip, style: VFont.onest(11, FontWeight.w600, chipFg)),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          c.item,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: VFont.pjs(15, FontWeight.w600, VC.ink, height: 20 / 15),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(c.message, style: VFont.manrope(13, FontWeight.w500, VC.text2, height: 18 / 13)),
                       ],
                     ),
                   ),
-                const Spacer(),
-                Container(
-                  height: 38,
-                  padding: const EdgeInsets.only(left: 16, right: 14),
-                  decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.circular(999)),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(c.cta, style: VFont.pjs(13, FontWeight.w700, VC.white)),
-                      const SizedBox(width: 6),
-                      VSvg(HA.arrow14, size: 14, color: VC.white),
-                    ],
+                ],
+              ),
+              const SizedBox(height: 16),
+              SizedBox(height: 1, child: ColoredBox(color: VC.line)),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  if (c.progress != null) ...[
+                    Container(
+                      width: 110,
+                      height: 6,
+                      decoration: BoxDecoration(color: VC.bg2, borderRadius: BorderRadius.circular(3)),
+                      alignment: Alignment.centerLeft,
+                      child: AnimatedBuilder(
+                        animation: _fill,
+                        builder: (_, _) => Container(
+                          width: 110 * c.progress! * VMotion.out.transform(_fill.value),
+                          height: 6,
+                          decoration: BoxDecoration(color: VC.green500, borderRadius: BorderRadius.circular(3)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text('${(c.progress! * 100).round()}% done', style: VFont.pjs(12, FontWeight.w500, VC.text2)),
+                  ] else
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: c.amount, style: VFont.pjs(15, FontWeight.w700, VC.ink)),
+                          TextSpan(text: c.amountNote, style: VFont.pjs(12, FontWeight.w500, VC.text2)),
+                        ],
+                      ),
+                    ),
+                  const Spacer(),
+                  Container(
+                    height: 38,
+                    padding: const EdgeInsets.only(left: 16, right: 14),
+                    decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.circular(999)),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(c.cta, style: VFont.pjs(13, FontWeight.w700, VC.white)),
+                        const SizedBox(width: 6),
+                        VSvg(HA.arrow14, size: 14, color: VC.white),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -271,6 +276,9 @@ class _CatchUpCardState extends State<CatchUpCard> with SingleTickerProviderStat
 /// smaller than it (nav 362 × 60). Home/Nav bar shadow, 5 px padding, 10 gap: 37 px photo in a 2 px
 /// #9FD3FE ring · title Bold 13 / 17 + subtitle Medium 11 #5E5E5E
 /// (1 apart, ellipsised) · 48 px #9FD3FE go button with the 18 px arrow.
+///
+/// Dark (2695:9327): bg/secondary pill, veil/white-10 border, Dark/Elevation 1 Card with its top hairline;
+/// the #9FD3FE ring and go button (with its ink arrow) stay.
 ///
 /// Motion (port of the RN build): rises in 24 px + fades over 520 ms (ease-out, 450 ms delay),
 /// then the arrow nudges 4 px right once; presses scale to 0.97. When the nav tucks away on
@@ -348,7 +356,12 @@ class _CatchUpBarState extends State<CatchUpBar> with TickerProviderStateMixin {
       width: CatchUpBar.width,
       height: CatchUpBar.height,
       padding: const EdgeInsets.symmetric(horizontal: 5),
-      decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999), boxShadow: VShadow.navBar),
+      decoration: BoxDecoration(
+        color: HC.catchUpBg,
+        border: VTheme.dark ? Border.all(color: HC.catchUpBorder) : null,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: VTheme.pick(VShadow.navBar, VShadow.darkElevation1),
+      ),
       child: Row(
         children: [
           Container(
@@ -356,7 +369,12 @@ class _CatchUpBarState extends State<CatchUpBar> with TickerProviderStateMixin {
             height: 41,
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(color: HC.navBlue, shape: BoxShape.circle),
-            child: ClipOval(child: ColoredBox(color: VC.bg2, child: Image.asset(c.photo, fit: BoxFit.cover))),
+            child: ClipOval(
+              child: ColoredBox(
+                color: VC.bg2,
+                child: Image.asset(c.photo, fit: BoxFit.cover),
+              ),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -408,7 +426,11 @@ class _CatchUpBarState extends State<CatchUpBar> with TickerProviderStateMixin {
           child: Transform.translate(offset: Offset(0, 24 * (1 - e) + drop), child: child),
         );
       },
-      child: Pressable(scale: 0.97, onTap: widget.onTap ?? () {}, child: bar),
+      child: Pressable(
+        scale: 0.97,
+        onTap: widget.onTap ?? () {},
+        child: TopEdge(color: VEdge.hairline, child: bar),
+      ),
     );
   }
 }

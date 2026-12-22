@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 import '../widgets/cue.dart';
+import '../widgets/edge.dart';
 import '../widgets/primitives.dart';
 import 'home_style.dart';
 
@@ -42,6 +43,10 @@ class RailItem {
 /// Verified tag (#31A7FE, white seal + Bold 11) → condition (Medium 12 #5E5E5E) → price
 /// (ExtraBold 15 / 20) with the struck-through original (Medium 12 #8C8C8C), 4 px apart.
 /// 148 × 240 overall. Sold: white 50 % scrim on the photo, "Sold" tab in ink, name in #5E5E5E.
+///
+/// Dark (04b, 2695:11469): photo gets the veil/white-10 hairline; Trending tab and likes pill are the
+/// night/50 canvas; heart outline #F5F5F7, filled #F19B9A; the Verified tag keeps its blue with an
+/// inverse (#0F0F11) seal and label; the Sold scrim fades the photo toward the canvas.
 ///
 /// Taps spring the card down ([Pressable]); the likes pill toggles the wishlist (count ±1, heart
 /// fills red with a pop cue). Reused by Categories (lib/vingo/category) — keep the API stable.
@@ -88,7 +93,8 @@ class RailCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     ColoredBox(color: VC.bg2, child: Image.asset(it.photo, fit: BoxFit.cover)),
-                    if (it.sold) const ColoredBox(color: Color(0x80FFFFFF)), // Sold scrim
+                    if (it.sold) ColoredBox(color: VC.white.withAlpha(0x80)), // Sold scrim: page colour @50 %
+                    if (VTheme.dark) const PhotoEdge(radius: 16),
                     if (it.trending || it.sold)
                       Positioned(left: 0, top: 0, child: _CornerTab(sold: it.sold)),
                     if (it.likes != null)
@@ -169,7 +175,7 @@ class VerifiedTag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const VSvg(HA.verifiedWhite, size: 13),
+          VSvg(HA.verifiedWhite, size: 13, color: VTheme.dark ? VC.white : null), // dark: text/inverse
           const SizedBox(width: 4),
           Text('Verified', style: VFont.pjs(11, FontWeight.w700, VC.white)),
         ],
@@ -255,7 +261,7 @@ class _LikesPillState extends State<_LikesPill> {
                   opacity: a,
                   child: ScaleTransition(scale: Tween(begin: 0.6, end: 1.0).animate(a), child: c),
                 ),
-                child: VSvg(_on ? HA.heartFilled : HA.heart, key: ValueKey(_on), size: 16),
+                child: VSvg(_on ? HA.heartFilled : HA.heart, key: ValueKey(_on), size: 16, color: _on ? HC.heartOnTint : HC.icon),
               ),
             ),
           ],
