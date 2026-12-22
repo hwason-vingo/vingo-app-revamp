@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../bid/bid_models.dart';
+import '../../bid/dark_paint.dart';
 import '../../theme.dart';
 import '../../widgets/primitives.dart';
 import 'eob_motion.dart';
@@ -107,7 +108,7 @@ class _WonPayOverlayState extends State<WonPayOverlay> with TickerProviderStateM
     final frost = timeline(ms, 0, 240, Ease.outQuad) * (1 - _out.value);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: VTheme.pick(SystemUiOverlayStyle.dark, SystemUiOverlayStyle.light),
       child: Stack(
         children: [
           Positioned.fill(
@@ -126,10 +127,13 @@ class _WonPayOverlayState extends State<WonPayOverlay> with TickerProviderStateM
                 onVerticalDragEnd: _release,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: VC.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-                    // Elevation/4 Sheet
-                    boxShadow: [BoxShadow(color: Color(0x1F000000), offset: Offset(0, -4), blurRadius: 24)],
+                    color: VTheme.pick(VC.white, DarkInk.night100), // sheet/bg
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+                    // Elevation/4 Sheet (dark: Dark/Elevation 4 Sheet)
+                    boxShadow: VTheme.pick(
+                      const [BoxShadow(color: Color(0x1F000000), offset: Offset(0, -4), blurRadius: 24)],
+                      DarkInk.elevation4,
+                    ),
                   ),
                   child: ClipRRect(
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
@@ -279,7 +283,7 @@ class _Trophy extends StatelessWidget {
 enum _Kind { coin, confetti, glint }
 
 class _Piece {
-  const _Piece(this.kind, this.x, this.y, this.size, this.rot, [this.color = Gold.g400, this.opacity = 1]);
+  _Piece(this.kind, this.x, this.y, this.size, this.rot, [Color? color, this.opacity = 1]) : color = color ?? Gold.g400;
   final _Kind kind;
 
   /// Figma top-left and size in the 402-wide sheet.
@@ -297,7 +301,7 @@ class _StagePainter extends CustomPainter {
   static const _centre = Offset(201, 126); // rays + rings
   static const _burst = Offset(201, 115); // trophy centre
 
-  static const _pieces = <_Piece>[
+  static List<_Piece> get _pieces => <_Piece>[
     _Piece(_Kind.coin, 62, 110, 30, 18),
     _Piece(_Kind.coin, 312, 76, 24, -22),
     _Piece(_Kind.coin, 92, 54, 16, -10),
@@ -337,8 +341,12 @@ class _StagePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0x99F8D467), Gold.g50, VC.white],
-          stops: [0, 0.5, 1],
+          // Dark: deep/yellow/800 → deep/yellow/900 → night/100 (Won sheet top wash).
+          colors: VTheme.pick(
+            [const Color(0x99F8D467), Gold.g50, VC.white],
+            const [Color(0xFF7E6F1A), Color(0xFF5D530E), DarkInk.night100],
+          ),
+          stops: const [0, 0.5, 1],
         ).createShader(wash),
     );
 
@@ -349,7 +357,7 @@ class _StagePainter extends CustomPainter {
     _streaks(canvas);
     canvas.drawRRect(
       RRect.fromRectAndRadius(const Rect.fromLTWH(177, 12, 48, 4), const Radius.circular(2)),
-      Paint()..color = VC.white,
+      Paint()..color = VTheme.pick(VC.white, DarkInk.veilWhite24), // sheet/grabber
     );
     _glowAndRings(canvas);
     _floorShadow(canvas);
@@ -383,9 +391,9 @@ class _StagePainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             colors: [
-              VC.white.withValues(alpha: 0.75 * a),
-              VC.white.withValues(alpha: 0.25 * a),
-              VC.white.withValues(alpha: 0),
+              VC.onColour.withValues(alpha: 0.75 * a),
+              VC.onColour.withValues(alpha: 0.25 * a),
+              VC.onColour.withValues(alpha: 0),
             ],
             stops: const [0, 0.55, 1],
           ).createShader(Rect.fromCircle(center: Offset.zero, radius: r)),
@@ -396,7 +404,7 @@ class _StagePainter extends CustomPainter {
   void _streaks(Canvas canvas) {
     final a = timeline(ms, 200, 600);
     if (a <= 0) return;
-    final paint = Paint()..color = VC.white.withValues(alpha: 0.38 * a);
+    final paint = Paint()..color = VC.onColour.withValues(alpha: 0.38 * a);
     for (final (x, w) in const [(-70.0, 40.0), (-24.0, 14.0), (300.0, 40.0), (354.0, 14.0)]) {
       canvas
         ..save()

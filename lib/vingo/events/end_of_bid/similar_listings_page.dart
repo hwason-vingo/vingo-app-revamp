@@ -3,6 +3,7 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 
 import '../../bid/bid_models.dart';
+import '../../bid/dark_paint.dart';
 import '../../home/home_data.dart' show Product;
 import '../../home/product_card.dart';
 import '../../theme.dart';
@@ -102,12 +103,13 @@ class _SimilarListingsPageState extends State<SimilarListingsPage> {
             right: 0,
             top: 0,
             height: 260 + dy,
-            child: const DecoratedBox(
+            child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x8CFFCFC6), Color(0x00FFCFC6)],
+                  // events/see-all/blush: deep/red/900 100 % → 0 in dark.
+                  colors: VTheme.pick(const [Color(0x8CFFCFC6), Color(0x00FFCFC6)], const [Color(0xFF5F272A), Color(0x005F272A)]),
                 ),
               ),
             ),
@@ -128,10 +130,10 @@ class _SimilarListingsPageState extends State<SimilarListingsPage> {
                           Pressable(
                             onTap: () => Navigator.of(context).maybePop(),
                             scale: 0.9,
-                            child: const VSvg('$_ev/see_back.svg', size: 24),
+                            child: VSvg('$_ev/see_back.svg', size: 24, color: darkTint(DarkInk.night900)),
                           ),
                           const Spacer(),
-                          Pressable(onTap: () {}, scale: 0.9, child: const VSvg('$_ev/see_search.svg', size: 24)),
+                          Pressable(onTap: () {}, scale: 0.9, child: VSvg('$_ev/see_search.svg', size: 24, color: darkTint(DarkInk.night900))),
                         ],
                       ),
                     ),
@@ -177,7 +179,7 @@ class _SimilarListingsPageState extends State<SimilarListingsPage> {
                             }),
                             child: Row(
                               children: [
-                                const VSvg('$_ev/see_ic_swap.svg', size: 16),
+                                VSvg('$_ev/see_ic_swap.svg', size: 16, color: darkTint(DarkInk.night900)),
                                 const SizedBox(width: 6),
                                 Text(_sortLabel, style: VFont.bodySmallStrong),
                               ],
@@ -219,7 +221,7 @@ class _SimilarListingsPageState extends State<SimilarListingsPage> {
         decoration: BoxDecoration(
           color: on ? VC.ink : VC.white,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: on ? VC.ink : const Color(0xFFD1D1D1)),
+          border: Border.all(color: on ? VC.ink : VTheme.pick(const Color(0xFFD1D1D1), DarkInk.night600)),
         ),
         child: Text(label, style: VFont.onest(14, FontWeight.w500, on ? VC.white : VC.ink)),
       ),
@@ -259,7 +261,7 @@ class _SimilarListingsPageState extends State<SimilarListingsPage> {
               Cue(
                 kind: CueKind.wobble,
                 active: _remind,
-                child: const VSvg('$_ev/see_ic_bell.svg', size: 16),
+                child: VSvg('$_ev/see_ic_bell.svg', size: 16, color: darkTint(DarkInk.night900)),
               ),
               const SizedBox(width: 6),
               Text(_remind ? 'Reminder on' : 'Remind me', style: VFont.onest(14, FontWeight.w600, VC.ink)),
