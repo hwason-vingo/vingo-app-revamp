@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'category_data.dart';
 import 'category_rail.dart';
+import 'category_style.dart';
 import 'filter_card.dart' show kCatLabel, kCatMeta;
 import 'results_page.dart';
 
@@ -21,11 +22,16 @@ const _kPetAssets = 'assets/vingo/pets';
 
 CategoryDef get _pets => categoryNamed('Pets')!;
 
-// Pets/Live pets sheet colours (2471:219).
-const _sheetMuted = Color(0xFFD9DCE1); // grabber, secondary button stroke
-const _sheetDivider = Color(0xFFEEF0F3);
+// Pets/Live pets sheet colours (2471:219) — light-only; dark (2744:242) icon tiles use the cyan
+// sweep below. Grabber, divider, strokes and the policy link come from [CatC].
 const _ruleTile = Color(0xFFE6F7F3);
-const _policyLink = Color(0xFF0E7A6A);
+
+/// Dark icon tile (2744:251): start/cyan → deep/cyan/950 → 900 → 700 at 106.7°, rim/cyan 12 % stroke.
+const _ruleTileDark = CssGradient(
+  angle: 106.7,
+  colors: [Color(0xFF0C1B1E), Color(0xFF112830), Color(0xFF1A3F4F), Color(0xFF2A7497)],
+  stops: [0.0808, 0.3323, 0.6258, 0.9192],
+);
 
 /// Search terms that are about live animals → the Live pets card leads the results.
 const kPetTerms = {
@@ -51,6 +57,10 @@ Future<void> openLivePets(BuildContext context) async {
 
 /// Pets/Live pets card (2471:218): 370 × 384, radius 28; photo, tint wash, glass "Live pets" chip,
 /// eyebrow + 30 px title, glass tags, CTA + care note.
+///
+/// Dark (2744:216): tint/pets under the photo, the wash plus the cyan sweep (scrim from the bottom
+/// left, theme into the top right), a lit rim/cyan stroke (12 → 30 → 95 %), canvas-72 chip, eyebrow
+/// in eyebrow/pets, solid bg/primary tags and the bg/action CTA.
 class LivePetsCard extends StatelessWidget {
   const LivePetsCard({super.key});
 
@@ -59,13 +69,14 @@ class LivePetsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = _pets.colors;
+    final dark = VTheme.dark;
     return SizedBox(
       height: height,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: Stack(
           children: [
-            Positioned.fill(child: ColoredBox(color: VC.white)),
+            Positioned.fill(child: ColoredBox(color: VTheme.pick(VC.white, c.tint))),
             // Photo: 166.67 % × 128.21 % of the card at (−50 %, −25.64 %).
             Positioned.fill(
               child: LayoutBuilder(
@@ -84,23 +95,58 @@ class LivePetsCard extends StatelessWidget {
               ),
             ),
             // Wash · tint/pets 97 % → 93 % @52 → 45 % @68 → 0 % @82 (bottom → top).
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [c.tint.withValues(alpha: 0.97), c.tint.withValues(alpha: 0.93), c.tint.withValues(alpha: 0.45), c.tint.withValues(alpha: 0)],
-                    stops: const [0, 0.52, 0.68, 0.82],
+            if (!dark)
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [c.tint.withValues(alpha: 0.97), c.tint.withValues(alpha: 0.93), c.tint.withValues(alpha: 0.45), c.tint.withValues(alpha: 0)],
+                      stops: const [0, 0.52, 0.68, 0.82],
+                    ),
+                  ),
+                ),
+              )
+            else ...[
+              // Dark wash · tint/pets 100 → 96 @50 → 40 @62 → 0 @74 (bottom → top), then the sweep:
+              // scrim/pets 95 → 55 → 0 % from the bottom left, theme/pets into the top right.
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [c.tint, c.tint.withValues(alpha: 0.96), c.tint.withValues(alpha: 0.4), c.tint.withValues(alpha: 0)],
+                      stops: const [0, 0.5, 0.62, 0.74],
+                    ),
                   ),
                 ),
               ),
-            ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: CssGradient(
+                      angle: 59.97,
+                      colors: [c.scrim.withValues(alpha: 0.95), c.scrim.withValues(alpha: 0.55), c.scrim.withValues(alpha: 0)],
+                      stops: const [0, 0.2551, 0.4464],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: CssGradient(angle: 133.94, colors: [c.theme.withValues(alpha: 0), c.theme], stops: const [0.5, 1]),
+                  ),
+                ),
+              ),
+            ],
             Positioned(
               left: 16,
               top: 16,
               child: _Glass(
-                fill: VC.white.withValues(alpha: 0.8),
+                fill: VTheme.pick(VC.white.withValues(alpha: 0.8), const Color(0xB80F0F11)), // dark: veil/canvas-72
                 padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -121,7 +167,7 @@ class LivePetsCard extends StatelessWidget {
                 children: [
                   Text(
                     'VERIFIED BREEDERS · 18+ ONLY',
-                    style: VFont.onest(11, FontWeight.w600, VC.text2, height: null, ls: 0.44),
+                    style: VFont.onest(11, FontWeight.w600, VTheme.pick(VC.text2, c.eyebrow), height: null, ls: 0.44),
                   ),
                   const SizedBox(height: 4),
                   SizedBox(
@@ -150,13 +196,13 @@ class LivePetsCard extends StatelessWidget {
                         onTap: () => openLivePets(context),
                         child: Container(
                           padding: const EdgeInsets.fromLTRB(16, 11, 14, 11),
-                          decoration: BoxDecoration(color: c.scrim, borderRadius: BorderRadius.circular(999)),
+                          decoration: BoxDecoration(color: VTheme.pick(c.scrim, VC.ink), borderRadius: BorderRadius.circular(999)),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text('View live pets', style: VFont.onest(14, FontWeight.w600, VC.white, height: null)),
                               const SizedBox(width: 6),
-                              const VSvg('$_kPetAssets/arrow_right.svg', size: 14),
+                              VSvg('$_kPetAssets/arrow_right.svg', size: 14, color: VTheme.pick(null, VC.white)),
                             ],
                           ),
                         ),
@@ -173,6 +219,21 @@ class LivePetsCard extends StatelessWidget {
                 ],
               ),
             ),
+            // Dark: the lit rim — rim/cyan 12 % → 30 % @55 → 95 % (top left → bottom right).
+            if (dark)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: GradientRimPainter(
+                      radius: 28,
+                      gradient: CssGradient(
+                        colors: [c.rim.withValues(alpha: 0.12), c.rim.withValues(alpha: 0.3), c.rim.withValues(alpha: 0.95)],
+                        stops: const [0, 0.55, 1],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -216,7 +277,7 @@ Future<bool?> showLivePetsSheet(BuildContext context) => Navigator.of(context).p
 
 class _LivePetsSheetRoute extends PopupRoute<bool> {
   @override
-  Color? get barrierColor => VC.ink.withValues(alpha: 0.45);
+  Color? get barrierColor => CatC.scrim;
   @override
   bool get barrierDismissible => true;
   @override
@@ -274,8 +335,15 @@ class _LivePetsSheetState extends State<LivePetsSheet> {
         transform: Matrix4.translationValues(0, _drag, 0),
         width: VFrame.width,
         padding: EdgeInsets.only(bottom: bottom > 34 ? bottom : 34),
-        decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-        child: Column(
+        decoration: BoxDecoration(
+          color: CatC.sheet,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          boxShadow: VTheme.pick(null, VShadow.darkElevation4),
+        ),
+        child: CustomPaint(
+          // Dark/Elevation 4: bright top hairline (transparent in light).
+          foregroundPainter: TopEdgePainter(color: VEdge.floating, radius: const BorderRadius.vertical(top: Radius.circular(28))),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -285,7 +353,7 @@ class _LivePetsSheetState extends State<LivePetsSheet> {
                 child: Container(
                   width: 36,
                   height: 5,
-                  decoration: BoxDecoration(color: _sheetMuted, borderRadius: BorderRadius.circular(3)),
+                  decoration: BoxDecoration(color: CatC.grabber, borderRadius: BorderRadius.circular(3)),
                 ),
               ),
             ),
@@ -303,7 +371,7 @@ class _LivePetsSheetState extends State<LivePetsSheet> {
                 ],
               ),
             ),
-            const SizedBox(height: 1, child: ColoredBox(color: _sheetDivider)),
+            SizedBox(height: 1, child: ColoredBox(color: CatC.divider)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               child: Column(
@@ -317,8 +385,14 @@ class _LivePetsSheetState extends State<LivePetsSheet> {
                           width: 44,
                           height: 44,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(color: _ruleTile, borderRadius: BorderRadius.circular(14)),
-                          child: VSvg('$_kPetAssets/${r.$1}.svg', size: 22),
+                          decoration: VTheme.dark
+                              ? BoxDecoration(
+                                  gradient: _ruleTileDark,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: _pets.colors.rim.withValues(alpha: 0.12)),
+                                )
+                              : BoxDecoration(color: _ruleTile, borderRadius: BorderRadius.circular(14)),
+                          child: VSvg('$_kPetAssets/${r.$1}.svg', size: 22, color: VTheme.pick(null, CatC.accent)),
                         ),
                         const SizedBox(width: 14),
                         Expanded(child: Text(r.$2, style: VFont.manrope(15, FontWeight.w500, kCatLabel, height: 21 / 15))),
@@ -341,7 +415,7 @@ class _LivePetsSheetState extends State<LivePetsSheet> {
                   Pressable(
                     scale: 0.97,
                     onTap: () {},
-                    child: Text('Read terms & animal-welfare policy', style: VFont.onest(14, FontWeight.w600, _policyLink, height: null)),
+                    child: Text('Read terms & animal-welfare policy', style: VFont.onest(14, FontWeight.w600, CatC.accent, height: null)),
                   ),
                 ],
               ),
@@ -357,7 +431,7 @@ class _LivePetsSheetState extends State<LivePetsSheet> {
                     child: Container(
                       height: 52,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: scrim, borderRadius: BorderRadius.circular(999)),
+                      decoration: BoxDecoration(color: VTheme.pick(scrim, VC.ink), borderRadius: BorderRadius.circular(999)),
                       child: Text('Yes, I agree', style: VFont.onest(16, FontWeight.w600, VC.white, height: null)),
                     ),
                   ),
@@ -369,9 +443,9 @@ class _LivePetsSheetState extends State<LivePetsSheet> {
                       height: 52,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: VC.white,
+                        color: CatC.secondaryFill,
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: _sheetMuted, width: 1.5),
+                        border: Border.all(color: CatC.sheetStroke, width: 1.5),
                       ),
                       child: Text('Cancel', style: VFont.onest(16, FontWeight.w600, kCatLabel, height: null)),
                     ),
@@ -380,6 +454,7 @@ class _LivePetsSheetState extends State<LivePetsSheet> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -451,16 +526,38 @@ class _SearchPageState extends State<SearchPage> {
             child: AnimatedOpacity(
               opacity: pet ? 1 : 0,
               duration: VMotion.theme,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [c.theme, c.theme.withValues(alpha: 0x8c / 255), c.theme.withValues(alpha: 0)],
-                    stops: const [0, 0.55, 1],
-                  ),
-                ),
-              ),
+              child: VTheme.dark
+                  // Dark (2744:463): pets sweep scrim → tint 50 % → theme at 109.5°, fading into
+                  // bg/primary 0 → 30 → 58 → 88 → 100 % (0 · 42 · 65 · 82 · 96 %).
+                  ? DecoratedBox(
+                      decoration: BoxDecoration(gradient: catGlow(c.scrim, c.tint, c.theme, mid: 0.5, angle: 109.53)),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              VC.white.withValues(alpha: 0),
+                              VC.white.withValues(alpha: 0.3),
+                              VC.white.withValues(alpha: 0.58),
+                              VC.white.withValues(alpha: 0.88),
+                              VC.white,
+                            ],
+                            stops: const [0, 0.42, 0.65, 0.82, 0.96],
+                          ),
+                        ),
+                      ),
+                    )
+                  : DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [c.theme, c.theme.withValues(alpha: 0x8c / 255), c.theme.withValues(alpha: 0)],
+                          stops: const [0, 0.55, 1],
+                        ),
+                      ),
+                    ),
             ),
           ),
           Positioned.fill(
@@ -514,24 +611,27 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   /// Search field (2471:241): white pill 52 tall, 16 side padding, gap 12, search shadow.
+  /// Dark (2744:465): header/search/bg, veil white-10 stroke, Dark/Elevation 2 + top hairline.
   Widget _field(BuildContext context) {
-    return Container(
+    final dark = VTheme.dark;
+    final field = Container(
       height: 52,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: VC.white,
+        color: CatC.field,
         borderRadius: BorderRadius.all(Radius.circular(999)),
-        boxShadow: [
-          BoxShadow(color: Color(0x0D000000), offset: Offset(0, 2), blurRadius: 6),
-          BoxShadow(color: Color(0x14000000), offset: Offset(0, 6), blurRadius: 20),
-        ],
+        boxShadow: VShadow.search,
       ),
+      // Inside stroke: drawn over the field so the layout keeps its 16 px padding.
+      foregroundDecoration: dark
+          ? BoxDecoration(border: Border.all(color: VEdge.photo), borderRadius: const BorderRadius.all(Radius.circular(999)))
+          : null,
       child: Row(
         children: [
           Pressable(
             scale: 0.9,
             onTap: () => Navigator.of(context).maybePop(),
-            child: const VSvg('$_kPetAssets/arrow_left.svg', size: 20),
+            child: VSvg('$_kPetAssets/arrow_left.svg', size: 20, color: VTheme.pick(null, kCatLabel)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -563,11 +663,13 @@ class _SearchPageState extends State<SearchPage> {
                 _q = '';
                 _focus.requestFocus();
               }),
-              child: const VSvg('$_kPetAssets/close.svg', size: 18),
+              child: VSvg('$_kPetAssets/close.svg', size: 18, color: VTheme.pick(null, CatC.iconSecondary)),
             ),
           ],
         ],
       ),
     );
+    if (!dark) return field;
+    return CustomPaint(foregroundPainter: TopEdgePainter(color: VEdge.search, radius: BorderRadius.circular(999)), child: field);
   }
 }
