@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../events/end_of_bid/eob_motion.dart';
 import '../events/end_of_bid/gold_fx.dart';
 import '../theme.dart';
+import 'dark_paint.dart';
 import 'bid_models.dart';
 
 /// "Events/Bid live overlay" (2122:3178, frame "Bid flow · 13b PDP · Bid is live (overlay)"):
@@ -88,10 +89,10 @@ class _BidLiveOverlayState extends State<BidLiveOverlay> with TickerProviderStat
     final title = VFont.titleLarge;
     final gold = title.copyWith(
       foreground: Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Gold.g400, Gold.g700],
+          colors: VTheme.pick([Gold.g400, Gold.g700], [DarkInk.softYellow, DarkInk.accentYellow]),
         ).createShader(const Rect.fromLTWH(0, 0, 322, 58)),
     );
     final price = inr(widget.amount);
@@ -103,12 +104,14 @@ class _BidLiveOverlayState extends State<BidLiveOverlay> with TickerProviderStat
       behavior: HitTestBehavior.opaque,
       onTap: _dismiss,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
+        value: VTheme.pick(SystemUiOverlayStyle.dark, SystemUiOverlayStyle.light),
         child: Opacity(
           opacity: 1 - out,
           child: Stack(
             children: [
-              Positioned.fill(child: FrostBackdrop(t: timeline(ms, 0, 200, Ease.outQuad))),
+              Positioned.fill(
+                child: FrostBackdrop(t: timeline(ms, 0, 200, Ease.outQuad), darkVeil: const Color(0xE01A1A1D)),
+              ),
               Align(
                 alignment: const Alignment(0, -0.16),
                 child: Transform.scale(
@@ -203,6 +206,9 @@ class _GlowPainter extends CustomPainter {
   _GlowPainter(this.t);
   final double t;
 
+  /// gold/200; dark: deep/yellow/800.
+  static Color get _glow => VTheme.pick(Gold.g200, DarkHue.yellow.deep800!);
+
   @override
   void paint(Canvas canvas, Size size) {
     if (t <= 0) return;
@@ -210,7 +216,7 @@ class _GlowPainter extends CustomPainter {
     paintOvalGlow(
       canvas,
       Rect.fromCenter(center: size.center(Offset.zero), width: size.width * k, height: size.height * k),
-      [Gold.g200.withValues(alpha: 0.8 * t), Gold.g200.withValues(alpha: 0)],
+      [_glow.withValues(alpha: 0.8 * t), _glow.withValues(alpha: 0)],
     );
   }
 
@@ -238,7 +244,11 @@ class TopBidderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lead = rank == 1;
-    const g900 = Gold.g900;
+    final g900 = Gold.g900;
+    final dark = VTheme.dark;
+    // Dark card ink (2711:17369): eyebrow + chip soft/yellow, title night/900.
+    final eyebrowInk = dark ? DarkHue.yellow.soft : g900;
+    final titleInk = dark ? DarkInk.night900 : g900;
     final flip = timeline(ms, 260, 560, Ease.out(Ease.back(1.3)));
     final angle = math.pi * (1 - flip);
     final title = timeline(ms, 580, 360, Ease.out(Ease.back(1.4)));
@@ -258,12 +268,20 @@ class TopBidderCard extends StatelessWidget {
         borderRadius: _r,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Gold.bg3, VC.white, Gold.g50, Gold.g200, Gold.g400],
-              stops: [0, 0.4, 0.58, 0.8, 1],
-            ),
+            gradient: dark
+                // start/yellow → deep/yellow/950 (45 %) → deep/yellow/800
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [DarkHue.yellow.start, DarkHue.yellow.deep950, DarkHue.yellow.deep800!],
+                    stops: const [0, 0.45, 1],
+                  )
+                : LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Gold.bg3, VC.white, Gold.g50, Gold.g200, Gold.g400],
+                    stops: const [0, 0.4, 0.58, 0.8, 1],
+                  ),
           ),
           child: CustomPaint(
             foregroundPainter: const _RimPainter(),
@@ -323,7 +341,7 @@ class TopBidderCard extends StatelessWidget {
                     child: Text(
                       lead ? 'YOU ARE NOW THE' : 'YOUR BID IS LIVE AT',
                       textAlign: TextAlign.center,
-                      style: VFont.onest(11, FontWeight.w600, g900.withValues(alpha: 0.75), height: 1.2, ls: 1.1),
+                      style: VFont.onest(11, FontWeight.w600, eyebrowInk.withValues(alpha: 0.75), height: 1.2, ls: 1.1),
                     ),
                   ),
                 ),
@@ -338,7 +356,7 @@ class TopBidderCard extends StatelessWidget {
                       child: Text(
                         lead ? 'top bidder' : amount,
                         textAlign: TextAlign.center,
-                        style: VFont.pjs(34, FontWeight.w700, g900, height: 1.2, ls: -0.68).copyWith(
+                        style: VFont.pjs(34, FontWeight.w700, titleInk, height: 1.2, ls: -0.68).copyWith(
                           shadows: const [Shadow(color: Color(0xB3FFF7DB), offset: Offset(0, 1))],
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
@@ -358,7 +376,8 @@ class TopBidderCard extends StatelessWidget {
                         height: 26,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
-                          color: VC.white.withValues(alpha: 0.35),
+                          // Dark: veil/black-50 under a white-35 % plate, deep/yellow/800 rim.
+                          color: dark ? const Color(0x80000000) : VC.white.withValues(alpha: 0.35),
                           borderRadius: BorderRadius.circular(13),
                           border: Border.all(color: Gold.g700.withValues(alpha: 0.35)),
                         ),
@@ -367,7 +386,7 @@ class TopBidderCard extends StatelessWidget {
                           children: [
                             Text(
                               lead ? amount : '#$rank of $total',
-                              style: VFont.manrope(12, FontWeight.w700, g900).copyWith(
+                              style: VFont.manrope(12, FontWeight.w700, eyebrowInk).copyWith(
                                 fontFeatures: const [FontFeature.tabularFigures()],
                               ),
                             ),
@@ -375,12 +394,12 @@ class TopBidderCard extends StatelessWidget {
                             Container(
                               width: 3,
                               height: 3,
-                              decoration: BoxDecoration(color: g900.withValues(alpha: 0.5), shape: BoxShape.circle),
+                              decoration: BoxDecoration(color: eyebrowInk.withValues(alpha: 0.5), shape: BoxShape.circle),
                             ),
                             const SizedBox(width: 6),
                             Text(
                               lead ? 'leading $total bids' : 'raise to lead',
-                              style: VFont.manrope(12, FontWeight.w500, g900.withValues(alpha: 0.85)),
+                              style: VFont.manrope(12, FontWeight.w500, eyebrowInk.withValues(alpha: 0.85)),
                             ),
                           ],
                         ),
@@ -410,11 +429,12 @@ class _RimPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Gold.bg3, Gold.rim, Gold.g400],
-          stops: [0, 0.45, 1],
+          // Dark: a flat deep/yellow/800 rim.
+          colors: VTheme.pick([Gold.bg3, Gold.rim, Gold.g400], [DarkHue.yellow.deep800!, DarkHue.yellow.deep800!, DarkHue.yellow.deep800!]),
+          stops: const [0, 0.45, 1],
         ).createShader(Offset.zero & size),
     );
     final inner = Rect.fromLTWH(7, 7, size.width - 14, size.height - 14);
@@ -425,8 +445,9 @@ class _RimPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [VC.white, Gold.rim, Gold.g700],
-          stops: [0, 0.5, 1],
+          // Dark: plain white inner rim.
+          colors: VTheme.pick([VC.white, Gold.rim, Gold.g700], const [VC.onColour, VC.onColour, VC.onColour]),
+          stops: const [0, 0.5, 1],
         ).createShader(inner),
     );
   }
@@ -452,7 +473,7 @@ class _CardPainter extends CustomPainter {
         ..save()
         ..translate(x + sweep, -80)
         ..rotate(32 * math.pi / 180)
-        ..drawRect(Rect.fromLTWH(0, 0, bw, 420), Paint()..color = VC.white.withValues(alpha: a))
+        ..drawRect(Rect.fromLTWH(0, 0, bw, 420), Paint()..color = VC.onColour.withValues(alpha: VTheme.pick(a, 0.12)))
         ..restore();
     }
 
@@ -557,7 +578,7 @@ class _CoinPainter extends CustomPainter {
         c,
         r,
         Paint()
-          ..shader = const LinearGradient(
+          ..shader = LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
             colors: [Gold.g50, Gold.g200, Gold.g400, Gold.g700],
@@ -580,7 +601,7 @@ class _CoinPainter extends CustomPainter {
         c,
         39,
         Paint()
-          ..shader = const LinearGradient(
+          ..shader = LinearGradient(
             begin: Alignment.bottomLeft,
             end: Alignment.topRight,
             colors: [Gold.g200, Gold.g400],

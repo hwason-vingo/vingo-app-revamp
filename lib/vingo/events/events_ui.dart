@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../bid/dark_paint.dart';
 import '../theme.dart';
 import '../widgets/primitives.dart';
 
@@ -31,6 +32,10 @@ class EventsBackdrop extends StatelessWidget {
 
   static const _header = 277.0, _top = 798.0, _blend = 260.0;
 
+  /// tint/yellow-50 in light; events/home/bg-bottom (deep/yellow/975 = night/50) in dark, so the
+  /// dark page is one flat canvas.
+  static Color get _blendTo => VTheme.pick(VC.yellow50, VC.white);
+
   @override
   Widget build(BuildContext context) {
     const topRun = _top - _header; // 521
@@ -49,7 +54,7 @@ class EventsBackdrop extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [VC.white, VC.white, VC.yellow50],
+                colors: [VC.white, VC.white, _blendTo],
                 stops: [0, (_top * .6 - _header) / topRun, 1],
               ),
             ),
@@ -62,7 +67,7 @@ class EventsBackdrop extends StatelessWidget {
           height: _blend,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [VC.yellow50, VC.white]),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_blendTo, VC.white]),
             ),
           ),
         ),
@@ -106,7 +111,7 @@ class ArrowButton extends StatelessWidget {
       height: 38,
       decoration: BoxDecoration(color: VC.ink, shape: BoxShape.circle),
       alignment: Alignment.center,
-      child: const VSvg('assets/vingo/common/ic_arrow_right_white.svg', size: 18),
+      child: VSvg('assets/vingo/common/ic_arrow_right_white.svg', size: 18, color: darkTint(DarkInk.night50)),
     ),
   );
 }
@@ -123,7 +128,7 @@ class SeeAll extends StatelessWidget {
       children: [
         Text('See all', style: VFont.bodySmallStrong),
         const SizedBox(width: 2),
-        const VSvg('assets/vingo/common/ic_chevron_right.svg', size: 16),
+        VSvg('assets/vingo/common/ic_chevron_right.svg', size: 16, color: darkTint(DarkInk.night900)),
       ],
     ),
   );
@@ -131,6 +136,8 @@ class SeeAll extends StatelessWidget {
 
 /// Ink chip with a hairline white border (drop-card status chip, share and bell circles):
 /// `bg-inverse`, 0.867 white border, shadow `0 3.467 10.4 #0000000F, 0 0.867 2.6 #0000001A`.
+/// Pinned to light: it sits on photos (events/drop-card/chip/*, events/ended-chip/* are grey/900 +
+/// white in both modes).
 class InkGlass extends StatelessWidget {
   const InkGlass({
     super.key,
@@ -147,7 +154,7 @@ class InkGlass extends StatelessWidget {
   final double border;
   final List<BoxShadow> shadows;
 
-  /// Fill; null = [VC.ink].
+  /// Fill; null = ink ([VC.onLightColour]).
   final Color? color;
 
   @override
@@ -157,9 +164,9 @@ class InkGlass extends StatelessWidget {
     padding: padding,
     alignment: size == null ? null : Alignment.center,
     decoration: BoxDecoration(
-      color: color ?? VC.ink,
+      color: color ?? VC.onLightColour,
       borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: VC.white, width: border),
+      border: Border.all(color: VC.onColour, width: border),
       boxShadow: shadows,
     ),
     child: child,
@@ -242,7 +249,7 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
                 children: [
                   VSvg(widget.icon, size: 15),
                   const SizedBox(width: 8),
-                  Text(widget.text, style: VFont.manrope(13, FontWeight.w700, VC.white)),
+                  Text(widget.text, style: VFont.manrope(13, FontWeight.w700, VC.onColour)),
                 ],
               ),
             ),

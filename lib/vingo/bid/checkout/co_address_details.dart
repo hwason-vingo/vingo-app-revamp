@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../theme.dart';
 import '../../widgets/primitives.dart';
+import '../dark_paint.dart';
 import 'checkout_data.dart';
 import 'checkout_flow.dart';
 import 'co_widgets.dart';
@@ -202,7 +203,7 @@ class _FieldState extends State<_Field> {
               color: VC.white,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: on ? VC.ink : CoC.border, width: on ? 1.5 : 1),
-              boxShadow: on ? const [BoxShadow(color: Color(0x4DFFDA2A), spreadRadius: 3)] : const [],
+              boxShadow: on ? [BoxShadow(color: VTheme.pick(const Color(0x4DFFDA2A), const Color(0x4DD8C042)), spreadRadius: 3)] : const [],
             ),
             child: CupertinoTextField(
               controller: widget.controller,
@@ -238,12 +239,15 @@ class _Chip extends StatelessWidget {
         duration: VMotion.fast,
         curve: VMotion.out,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+        // Dark: selected = accent/yellow → soft/yellow, label form/chip-selected-text (ink);
+        // unselected = form/chip-stroke night/400, label form/chip-text night/900.
         decoration: BoxDecoration(
           color: selected ? VC.yellow500 : VC.white,
+          gradient: selected && VTheme.dark ? DarkInk.cta() : null,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? VC.yellow500 : CoC.border),
+          border: Border.all(color: selected ? VTheme.pick(VC.yellow500, const Color(0x00000000)) : CoC.border),
         ),
-        child: Text(label, style: VFont.manrope(12, FontWeight.w700, VC.ink)),
+        child: Text(label, style: VFont.manrope(12, FontWeight.w700, selected ? VC.onLightColour : VC.ink)),
       ),
     );
   }

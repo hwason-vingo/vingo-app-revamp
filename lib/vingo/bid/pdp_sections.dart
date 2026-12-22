@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'bid_models.dart';
 import 'bid_tokens.dart';
+import 'dark_paint.dart';
 
 /// The static part of the PDP below the bids (Figma 04 Full scroll, 1553:30592 from "Guaranteed
 /// by Vingo" down to "Similar items"). Each child is one row of the 16-gap content column.
@@ -51,14 +52,22 @@ class _Guaranteed extends StatelessWidget {
     return Container(
       height: 230,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: BidC.cardBorder),
-        color: VC.white,
-      ),
+      decoration: VTheme.dark
+          // Dark: night/100 → bg/trust-subtle sweep (the colour-wash shader is off), border/default.
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: DarkInk.night400),
+              gradient: cssGradient(138.3, const [DarkInk.night100, Color(0xFF0F2E1C)], const [0.083333, 0.916667]),
+            )
+          : BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: BidC.cardBorder),
+              color: VC.white,
+            ),
       child: Stack(
         children: [
-          Positioned.fill(
+          if (!VTheme.dark)
+            Positioned.fill(
             child: Opacity(
               opacity: 0.45,
               child: DecoratedBox(
@@ -100,12 +109,12 @@ class _Guaranteed extends StatelessWidget {
                   height: 100,
                   child: Stack(
                     children: [
-                      const Positioned(
+                      Positioned(
                         left: 35.13,
                         right: 35.13,
                         top: 29.25,
                         height: 1.5,
-                        child: VSvg(BidAssets.qcConnector, width: 222.75, height: 1.5),
+                        child: VSvg(BidAssets.qcConnector, width: 222.75, height: 1.5, color: darkTint(DarkInk.night400)),
                       ),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -135,6 +144,11 @@ class _QcStep extends StatelessWidget {
   final String icon, label;
   final bool current;
 
+  static const _shadow = [
+    BoxShadow(color: Color(0x14171B24), offset: Offset(0, 8), blurRadius: 20),
+    BoxShadow(color: Color(0x0A171B24), offset: Offset(0, 2), blurRadius: 4),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final d = current ? 60.0 : 52.0;
@@ -145,18 +159,21 @@ class _QcStep extends StatelessWidget {
           width: d,
           height: d,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: current ? BidC.successSurface : VC.white,
-            border: Border.all(color: BidC.cardBorder, width: current ? 2 : 1),
-            boxShadow: current
-                ? const [
-                    BoxShadow(color: Color(0x14171B24), offset: Offset(0, 8), blurRadius: 20),
-                    BoxShadow(color: Color(0x0A171B24), offset: Offset(0, 2), blurRadius: 4),
-                  ]
-                : null,
-          ),
-          child: VSvg(icon, size: current ? 24 : 20),
+          decoration: VTheme.dark
+              ? (current
+                    ? DarkHue.green.discBox(shadows: _shadow)
+                    : BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: DarkInk.night200,
+                        border: Border.all(color: DarkInk.night400),
+                      ))
+              : BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: current ? BidC.successSurface : VC.white,
+                  border: Border.all(color: BidC.cardBorder, width: current ? 2 : 1),
+                  boxShadow: current ? _shadow : null,
+                ),
+          child: VSvg(icon, size: current ? 24 : 20, color: darkTint(current ? DarkInk.accentGreen : DarkInk.night900)),
         ),
         SizedBox(height: current ? 12 : 16),
         Text(
@@ -180,7 +197,9 @@ class _VerificationRail extends StatelessWidget {
       child: Container(
         height: 64,
         padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
-        decoration: BoxDecoration(color: BidC.verifyBg, borderRadius: BorderRadius.circular(10)),
+        decoration: VTheme.dark
+            ? DarkHue.purple.pillBox(radius: 10, degrees: 149.8)
+            : BoxDecoration(color: BidC.verifyBg, borderRadius: BorderRadius.circular(10)),
         child: Row(
           children: [
             ClipRRect(
@@ -204,13 +223,13 @@ class _VerificationRail extends StatelessWidget {
                     'Every Collectible, Authenticated',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: VFont.geist(13, FontWeight.w400, BidC.cardMuted, height: 1.3),
+                    style: VFont.geist(13, FontWeight.w400, VTheme.pick(BidC.cardMuted, DarkHue.purple.soft), height: 1.3),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            const VSvg(BidAssets.phCaretRight, size: 20),
+            VSvg(BidAssets.phCaretRight, size: 20, color: darkTint(DarkInk.night700)),
           ],
         ),
       ),
@@ -411,7 +430,7 @@ class _Seller extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: VC.white,
+        color: VTheme.pick(VC.white, DarkInk.night100),
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(color: Color(0x0F171B24), offset: Offset(0, 2), blurRadius: 4),
@@ -424,7 +443,18 @@ class _Seller extends StatelessWidget {
             width: 100,
             height: 100,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: VC.blue100, shape: BoxShape.circle),
+            decoration: VTheme.dark
+                ? BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: DarkHue.blue.edge),
+                    gradient: cssGradient(135, [
+                      DarkHue.blue.start,
+                      DarkHue.blue.deep950,
+                      DarkHue.blue.deep900,
+                      DarkHue.blue.deep900,
+                    ], const [0, .3, .65, 1]),
+                  )
+                : BoxDecoration(color: VC.blue100, shape: BoxShape.circle),
             child: Text('AM', style: VFont.pjs(24, FontWeight.w600, BidC.sellerAvatarText, height: 28 / 24, ls: -0.48)),
           ),
           const SizedBox(width: 12),
@@ -441,7 +471,7 @@ class _Seller extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const VSvg(BidAssets.phStar, size: 20),
+                    VSvg(BidAssets.phStar, size: 20, color: darkTint(DarkInk.accentYellow)),
                     const SizedBox(width: 4),
                     Text.rich(
                       TextSpan(
@@ -459,7 +489,7 @@ class _Seller extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const VSvg(BidAssets.phCalendar, size: 20),
+                    VSvg(BidAssets.phCalendar, size: 20, color: darkTint(DarkInk.night900)),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
@@ -486,14 +516,15 @@ class _Seller extends StatelessWidget {
 class _ChatWithSeller extends StatelessWidget {
   const _ChatWithSeller();
 
-  static const _ink = Color(0xFF171B24), _muted = Color(0xFF5A616F);
+  static Color get _ink => VTheme.pick(const Color(0xFF171B24), DarkInk.night900);
+  static Color get _muted => VTheme.pick(const Color(0xFF5A616F), DarkInk.night700);
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: ColoredBox(
-        color: VC.green100,
+        color: VTheme.pick(VC.green100, DarkHue.green.deep950),
         child: Stack(
           children: [
             Positioned(
@@ -501,10 +532,17 @@ class _ChatWithSeller extends StatelessWidget {
               top: 97 - 150,
               width: 300,
               height: 300,
-              child: const Opacity(
+              child: Opacity(
                 opacity: 0.8,
                 child: DecoratedBox(
-                  decoration: BoxDecoration(gradient: RadialGradient(colors: [Color(0x99FFFFFF), Color(0x00FFFFFF)])),
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      colors: VTheme.pick(
+                        const [Color(0x99FFFFFF), Color(0x00FFFFFF)],
+                        [DarkHue.green.deep900.withAlpha(0x99), DarkHue.green.deep900.withAlpha(0)],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -516,9 +554,9 @@ class _ChatWithSeller extends StatelessWidget {
                   Container(
                     width: 48,
                     height: 48,
-                    decoration: BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: VTheme.pick(VC.white, DarkInk.night200), shape: BoxShape.circle),
                     alignment: Alignment.center,
-                    child: const VSvg('assets/vingo/bid/help_whatsapp.svg', size: 24),
+                    child: VSvg('assets/vingo/bid/help_whatsapp.svg', size: 24, color: darkTint(DarkInk.night900)),
                   ),
                   const SizedBox(height: 16),
                   Text('Questions before you bid?', style: VFont.pjs(20, FontWeight.w600, _ink, height: 1.1, ls: -0.4)),
@@ -537,9 +575,12 @@ class _ChatWithSeller extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const VSvg('assets/vingo/bid/help_whatsapp_white.svg', size: 20),
+                          VSvg('assets/vingo/bid/help_whatsapp_white.svg', size: 20, color: darkTint(DarkInk.night50)),
                           const SizedBox(width: 8),
-                          Text('Chat on WhatsApp', style: VFont.manrope(16, FontWeight.w600, const Color(0xFFFAFBFC))),
+                          Text(
+                            'Chat on WhatsApp',
+                            style: VFont.manrope(16, FontWeight.w600, VTheme.pick(const Color(0xFFFAFBFC), DarkInk.night50)),
+                          ),
                         ],
                       ),
                     ),
@@ -610,16 +651,19 @@ class ConditionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: BidC.infoBorder),
-    ),
+    // Dark: blue pill recipe (2711:5444) with soft/blue label and accent/blue icon.
+    decoration: VTheme.dark
+        ? DarkHue.blue.pillBox(degrees: 134.24)
+        : BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: BidC.infoBorder),
+          ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const VSvg(BidAssets.condition, size: 16),
+        VSvg(BidAssets.condition, size: 16, color: darkTint(const Color(0xFF9DC1FF))),
         const SizedBox(width: 4),
-        Text(label, style: VFont.pjs(12, FontWeight.w500, BidC.blueAccent, height: 16 / 12)),
+        Text(label, style: VFont.pjs(12, FontWeight.w500, VTheme.pick(BidC.blueAccent, DarkHue.blue.soft), height: 16 / 12)),
       ],
     ),
   );
@@ -647,15 +691,22 @@ class _DeliveryDetails extends StatelessWidget {
           child: Container(
             height: 36,
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: BidC.addressBg, borderRadius: BorderRadius.circular(8)),
+            decoration: VTheme.dark
+                ? DarkHue.purple.pillBox(radius: 8, degrees: 161.08)
+                : BoxDecoration(color: BidC.addressBg, borderRadius: BorderRadius.circular(8)),
             child: Row(
               children: [
-                const VSvg(BidAssets.mapPin, size: 20),
+                VSvg(BidAssets.mapPin, size: 20, color: darkTint(DarkInk.night900)),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('Knarayanpura, 7th Street, 560077', style: _body, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    'Knarayanpura, 7th Street, 560077',
+                    style: VTheme.dark ? _body.copyWith(color: DarkHue.purple.soft) : _body,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                const RotatedBox(quarterTurns: 3, child: VSvg(BidAssets.caretDown, size: 16)),
+                RotatedBox(quarterTurns: 3, child: VSvg(BidAssets.caretDown, size: 16, color: darkTint(DarkInk.night900))),
               ],
             ),
           ),
@@ -670,7 +721,7 @@ class _DeliveryDetails extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const VSvg(BidAssets.motorcycle, size: 20),
+              VSvg(BidAssets.motorcycle, size: 20, color: darkTint(DarkInk.night900)),
               const SizedBox(width: 8),
               Text.rich(
                 TextSpan(
@@ -703,7 +754,7 @@ class _ReturnsPayments extends StatelessWidget {
   static Widget _row({required String icon, required String title, required Widget body, Widget? trailing}) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      VSvg(icon, size: 24),
+      VSvg(icon, size: 24, color: darkTint(DarkInk.night900)),
       const SizedBox(width: 12),
       Expanded(
         child: Column(
@@ -715,7 +766,11 @@ class _ReturnsPayments extends StatelessWidget {
     ],
   );
 
-  static Widget get _rule => SizedBox(height: 1, width: double.infinity, child: ColoredBox(color: BidC.cardBorder));
+  /// Dark-mode logo variant (dark ink → text/primary), same file otherwise.
+  static String _dk(String asset) => VTheme.dark ? asset.replaceFirst('.svg', '_dark.svg') : asset;
+
+  static Widget get _rule =>
+      SizedBox(height: 1, width: double.infinity, child: ColoredBox(color: VTheme.pick(BidC.cardBorder, DarkInk.night400)));
 
   @override
   Widget build(BuildContext context) => Column(
@@ -727,9 +782,9 @@ class _ReturnsPayments extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: VC.white,
+          color: VTheme.pick(VC.white, DarkInk.night100),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: BidC.cardBorder),
+          border: Border.all(color: VTheme.pick(BidC.cardBorder, DarkInk.night400)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -741,7 +796,7 @@ class _ReturnsPayments extends StatelessWidget {
                 icon: BidAssets.handCoins,
                 title: 'Your money is protected',
                 body: Text('If the item isn’t as described, return it within 3 days for a full refund.', style: _desc),
-                trailing: const VSvg(BidAssets.caretRight16, size: 16),
+                trailing: VSvg(BidAssets.caretRight16, size: 16, color: darkTint(DarkInk.night900)),
               ),
             ),
             const SizedBox(height: 16),
@@ -757,25 +812,25 @@ class _ReturnsPayments extends StatelessWidget {
                     children: [
                       Text('Payments powered by', style: _desc.copyWith(color: BidC.cardInk)),
                       const SizedBox(width: 8),
-                      const VSvg(BidAssets.razorpay, width: 74.11, height: 16),
+                      VSvg(_dk(BidAssets.razorpay), width: 74.11, height: 16),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  const SizedBox(
+                  SizedBox(
                     height: 20,
                     child: Row(
                       children: [
-                        VSvg(BidAssets.payCred, size: 14.11),
+                        VSvg(_dk(BidAssets.payCred), size: 14.11),
+                        const SizedBox(width: 9.33),
+                        VSvg(_dk(BidAssets.payGpay), width: 27.19, height: 10.83),
+                        const SizedBox(width: 9.33),
+                        VSvg(_dk(BidAssets.payVisa), size: 18.33),
                         SizedBox(width: 9.33),
-                        VSvg(BidAssets.payGpay, width: 27.19, height: 10.83),
-                        SizedBox(width: 9.33),
-                        VSvg(BidAssets.payVisa, size: 18.33),
-                        SizedBox(width: 9.33),
-                        VSvg(BidAssets.payMastercard, width: 17.15, height: 13.33),
-                        SizedBox(width: 9.33),
-                        VSvg(BidAssets.payPhonepe, size: 14.83),
-                        SizedBox(width: 9.33),
-                        VSvg(BidAssets.payPaytm, size: 20),
+                        const VSvg(BidAssets.payMastercard, width: 17.15, height: 13.33),
+                        const SizedBox(width: 9.33),
+                        const VSvg(BidAssets.payPhonepe, size: 14.83),
+                        const SizedBox(width: 9.33),
+                        VSvg(_dk(BidAssets.payPaytm), size: 20),
                       ],
                     ),
                   ),

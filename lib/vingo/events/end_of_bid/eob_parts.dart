@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import '../../bid/bid_models.dart';
+import '../../bid/dark_paint.dart';
 import '../../theme.dart';
 import '../../widgets/gloss.dart';
 import '../../widgets/primitives.dart';
@@ -57,7 +58,37 @@ class EobStyle {
 
   static const _rimStops = [0.0, 0.2, 0.46, 0.68, 1.0];
 
-  static EobStyle of(EobOutcome o) => switch (o) {
+  static EobStyle of(EobOutcome o) => VTheme.dark ? _dark(o) : _light(o);
+
+  /// "Dev handoff · Events dark mode" 06 · End of bid: eob/bg-*, metals, glow + ring tints.
+  static EobStyle _dark(EobOutcome o) => switch (o) {
+    EobOutcome.won => const EobStyle._(
+      bg: [Color(0xFF5D530E), Color(0xFF17180A), Color(0xFF0F0F11)],
+      glow: '$_ev/won_gold_glow_dark.svg',
+      rings: ['$_ev/won_ring1_dark.svg', '$_ev/won_ring2_dark.svg', '$_ev/won_ring3_dark.png'],
+      rim: [Color(0xFFECE3A3), Color(0xFFE0D48A), Color(0xFFD8C042), Color(0xFFECE3A3), Color(0xFF7E6F1A)],
+      rimStops: _rimStops,
+      heroShadow: Color(0x597E6F1A),
+    ),
+    EobOutcome.line => const EobStyle._(
+      bg: [Color(0xFF373737), Color(0xFF171717), Color(0xFF0F0F11)],
+      glow: '$_ev/line_glow_dark.svg',
+      rings: ['$_ev/line_ring1_dark.svg', '$_ev/line_ring2_dark.svg', '$_ev/line_ring3_dark.png'],
+      rim: [Color(0xFFFFFFFF), Color(0xFFD2D2D2), Color(0xFF4E4E4E), Color(0xFFE4E4E4), Color(0xFF373737)],
+      rimStops: [0, 0.3, 0.55, 0.75, 1],
+      heroShadow: Color(0x66000000),
+    ),
+    EobOutcome.lost => const EobStyle._(
+      bg: [Color(0xFF5F272A), Color(0xFF211111), Color(0xFF0F0F11)],
+      glow: '$_ev/lost_glow_dark.svg',
+      rings: ['$_ev/lost_ring1_dark.svg', '$_ev/lost_ring2_dark.svg', '$_ev/lost_ring3_dark.png'],
+      rim: [Color(0xFFFAD1D2), Color(0xFFF5BABC), Color(0xFF934447), Color(0xFFF8CBCC), Color(0xFF934447)],
+      rimStops: _rimStops,
+      heroShadow: Color(0x59934447),
+    ),
+  };
+
+  static EobStyle _light(EobOutcome o) => switch (o) {
     EobOutcome.won => const EobStyle._(
       bg: [Color(0xFFFFE280), Color(0xFFFFF4CC), Color(0xFFFFFDF5)],
       glow: '$_ev/won_gold_glow.svg',
@@ -113,7 +144,7 @@ class GradientText extends StatelessWidget {
       ShaderMask(
         blendMode: BlendMode.srcIn,
         shaderCallback: gradient.createShader,
-        child: Text(text, style: style.copyWith(color: VC.white)),
+        child: Text(text, style: style.copyWith(color: VC.onColour)),
       ),
     ],
   );
@@ -162,7 +193,8 @@ class EobHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = EobStyle.of(outcome);
-    final white75 = VC.white.withValues(alpha: 0.75);
+    // The hero is the drop card: pinned to light in dark mode.
+    final white75 = VC.onColour.withValues(alpha: 0.75);
     return SizedBox(
       width: w,
       height: h,
@@ -186,7 +218,7 @@ class EobHeroCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    ColoredBox(color: VC.ink, child: DropArt(image: item.image, blur: 5.7)),
+                    ColoredBox(color: VC.onLightColour, child: DropArt(image: item.image, blur: 5.7)),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: CssGradient(
@@ -245,7 +277,7 @@ class EobHeroCard extends StatelessWidget {
                     children: [
                       const VSvg('$_ev/eob_ic_clock.svg', size: 8.229),
                       const SizedBox(width: 3.8),
-                      Text('Ended ${item.ended}', style: VFont.manrope(7.596, FontWeight.w700, VC.white, height: 1.2)),
+                      Text('Ended ${item.ended}', style: VFont.manrope(7.596, FontWeight.w700, VC.onColour, height: 1.2)),
                     ],
                   ),
                 ),
@@ -275,14 +307,14 @@ class EobHeroCard extends StatelessWidget {
                   children: [
                     const VSvg('$_ev/eob_ic_sparkle.svg', size: 8.229),
                     const SizedBox(width: 3.3),
-                    Text(item.event, style: VFont.manrope(7.596, FontWeight.w700, VC.white.withValues(alpha: 0.8), height: 1.2)),
+                    Text(item.event, style: VFont.manrope(7.596, FontWeight.w700, VC.onColour.withValues(alpha: 0.8), height: 1.2)),
                   ],
                 ),
                 const SizedBox(height: 3.8),
                 Text(
                   item.title,
                   maxLines: 2,
-                  style: VFont.pjs(15.192, FontWeight.w600, VC.white, height: 1.2, ls: -0.3),
+                  style: VFont.pjs(15.192, FontWeight.w600, VC.onColour, height: 1.2, ls: -0.3),
                 ),
                 const SizedBox(height: 3.8),
                 Row(
@@ -292,7 +324,7 @@ class EobHeroCard extends StatelessWidget {
                         TextSpan(
                           text: 'by ',
                           children: [
-                            TextSpan(text: item.seller, style: VFont.manrope(9.946, FontWeight.w700, VC.white, height: 1.3)),
+                            TextSpan(text: item.seller, style: VFont.manrope(9.946, FontWeight.w700, VC.onColour, height: 1.3)),
                           ],
                         ),
                         maxLines: 1,
@@ -327,19 +359,30 @@ class EobPill extends StatelessWidget {
 
   static const height = 32.916;
 
-  static const goldFill = LinearGradient(
+  static LinearGradient get goldFill => VTheme.dark ? _goldFillDark : _goldFill;
+  static const _goldFill = LinearGradient(
     colors: [Color(0xFFFFF4C8), Color(0xFFF8D467), Color(0xFFD99E21), Color(0xFFFCE08C), Color(0xFFC68D1B)],
     stops: [0, 0.22, 0.5, 0.74, 1],
   );
 
+  /// events/eob/won-pill (dark): soft → rim → accent → soft → accent yellow.
+  static const _goldFillDark = LinearGradient(
+    colors: [Color(0xFFECE3A3), Color(0xFFE0D48A), Color(0xFFD8C042), Color(0xFFECE3A3), Color(0xFFD8C042)],
+    stops: [0, 0.22, 0.5, 0.74, 1],
+  );
+
   static String iconOf(EobOutcome o) => switch (o) {
-    EobOutcome.won => '$_ev/eob_ic_trophy.svg',
+    EobOutcome.won => VTheme.pick('$_ev/eob_ic_trophy.svg', '$_ev/eob_ic_trophy_dark.svg'),
     EobOutcome.line => '$_ev/eob_ic_clock_ink.svg',
     EobOutcome.lost => '$_ev/eob_ic_gavel.svg',
   };
 
   static TextStyle textOf(EobOutcome o) =>
-      VFont.onest(10.128, FontWeight.w600, o == EobOutcome.won ? const Color(0xFF402A00) : VC.ink);
+      VFont.onest(
+        10.128,
+        FontWeight.w600,
+        o == EobOutcome.won ? VTheme.pick(const Color(0xFF402A00), const Color(0xFF17180A)) : VC.onLightColour,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -352,10 +395,11 @@ class EobPill extends StatelessWidget {
         color: switch (outcome) {
           EobOutcome.won => null,
           EobOutcome.line => VC.yellow500,
-          EobOutcome.lost => VC.white,
+          EobOutcome.lost => VC.onColour,
         },
-        gradient: won ? goldFill : null,
-        border: won ? Border.all(color: const Color(0xCCFFF7DB)) : null,
+        // Dark: the line pill is the yellow CTA sweep; the won pill gets the dark gold metal.
+        gradient: won ? goldFill : (VTheme.dark && outcome == EobOutcome.line ? DarkInk.cta() : null),
+        border: won ? Border.all(color: VTheme.pick(const Color(0xCCFFF7DB), const Color(0xCCECE3A3))) : null,
       ),
       child: child ??
           Row(
@@ -382,19 +426,28 @@ class EobEyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final won = outcome == EobOutcome.won;
+    final dark = VTheme.dark;
     final (Color? bg, Color rim, Color fg) = switch (outcome) {
-      EobOutcome.won => (null, const Color(0x99A06A08), const Color(0xFF5E4100)),
-      EobOutcome.line => (const Color(0xFFFFF4C2), const Color(0x73FFDA2A), const Color(0xFF8A6A00)),
-      EobOutcome.lost => (const Color(0xFFFFE3DE), const Color(0x73FF4C36), const Color(0xFFE0381F)),
+      EobOutcome.won => dark
+          ? (null, const Color(0xFF7E6F1A), const Color(0xFF17180A))
+          : (null, const Color(0x99A06A08), const Color(0xFF5E4100)),
+      EobOutcome.line => dark
+          ? (const Color(0xFF2A240C), const Color(0xFFE0D48A), const Color(0xFFECE3A3))
+          : (const Color(0xFFFFF4C2), const Color(0x73FFDA2A), const Color(0xFF8A6A00)),
+      EobOutcome.lost => dark
+          ? (const Color(0xFF371B1A), const Color(0xFFDCAEAE), const Color(0xFFFAD1D2))
+          : (const Color(0xFFFFE3DE), const Color(0x73FF4C36), const Color(0xFFE0381F)),
     };
     final pill = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
         color: bg,
         gradient: won
-            ? const LinearGradient(
-                colors: [Color(0xFFFFF4C8), Color(0xFFF8D467), Color(0xFFC58A12), Color(0xFFFCE08C), Color(0xFFA06A08)],
-                stops: [0, 0.2, 0.46, 0.68, 1],
+            ? LinearGradient(
+                colors: dark
+                    ? const [Color(0xFFECE3A3), Color(0xFFE0D48A), Color(0xFFD8C042), Color(0xFFECE3A3), Color(0xFF7E6F1A)]
+                    : const [Color(0xFFFFF4C8), Color(0xFFF8D467), Color(0xFFC58A12), Color(0xFFFCE08C), Color(0xFFA06A08)],
+                stops: const [0, 0.2, 0.46, 0.68, 1],
               )
             : null,
         borderRadius: BorderRadius.circular(999),
@@ -408,14 +461,14 @@ class EobEyebrow extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        const VSvg('$_ev/won_laurel_l.svg', width: 15.439, height: 22.019),
+        VSvg(VTheme.pick('$_ev/won_laurel_l.svg', '$_ev/won_laurel_l_dark.svg'), width: 15.439, height: 22.019),
         const SizedBox(width: 9.84),
         CustomPaint(
           foregroundPainter: const InsetShadowPainter([InsetShadow(Color(0xB3FFFFFF), Offset(0, 1), 1)], 999),
           child: pill,
         ),
         const SizedBox(width: 9.84),
-        const VSvg('$_ev/won_laurel_r.svg', width: 15.439, height: 22.019),
+        VSvg(VTheme.pick('$_ev/won_laurel_r.svg', '$_ev/won_laurel_r_dark.svg'), width: 15.439, height: 22.019),
       ],
     );
   }
@@ -431,12 +484,20 @@ class EobInfoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(14, 9, 16, 9),
-    decoration: BoxDecoration(
-      color: VC.white.withValues(alpha: 0.75),
-      borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: VC.white),
-      boxShadow: const [BoxShadow(color: Color(0x0D000000), offset: Offset(0, 2), blurRadius: 8)],
-    ),
+    // Dark: info-chip bg night/200, stroke night/400, Dark/Elevation 1.
+    decoration: VTheme.dark
+        ? BoxDecoration(
+            color: DarkInk.night200,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: DarkInk.night400),
+            boxShadow: DarkInk.elevation1,
+          )
+        : BoxDecoration(
+            color: VC.white.withValues(alpha: 0.75),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: VC.white),
+            boxShadow: const [BoxShadow(color: Color(0x0D000000), offset: Offset(0, 2), blurRadius: 8)],
+          ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -464,17 +525,20 @@ class EobCta extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     scale: 0.98,
+    // Dark: accent/yellow → soft/yellow + Dark/Elevation 3 (white 32 % gloss kept), label cta/primary/fg.
     child: Gloss(
       color: VC.yellow500,
+      gradient: VTheme.dark ? cssGradient(140.9, const [DarkInk.accentYellow, DarkInk.softYellow], const [0.083333, 0.916667]) : null,
+      insetShadows: VTheme.dark ? Gloss.darkLip : null,
       radius: 28,
       height: 56,
-      shadows: VShadow.navBar,
+      shadows: VTheme.pick(VShadow.navBar, DarkInk.elevation3),
       child: Center(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[VSvg(icon!, size: 18), const SizedBox(width: 8)],
-            Text(label, style: VFont.onest(16, FontWeight.w600, VC.ink)),
+            if (icon != null) ...[VSvg(icon!, size: 18, color: darkTint(VC.onLightColour)), const SizedBox(width: 8)],
+            Text(label, style: VFont.onest(16, FontWeight.w600, VC.onLightColour)),
           ],
         ),
       ),
@@ -535,7 +599,7 @@ class EobSimilarRail extends StatelessWidget {
               Expanded(child: Text('Still want one?', style: VFont.pjs(16, FontWeight.w700, VC.ink, height: 1.25))),
               Pressable(
                 onTap: onSeeAll,
-                child: Text('See all', style: VFont.manrope(13, FontWeight.w700, VC.ink.withValues(alpha: 0.6))),
+                child: Text('See all', style: VFont.manrope(13, FontWeight.w700, VC.ink.withValues(alpha: VTheme.pick(0.6, 1.0)))),
               ),
             ],
           ),
@@ -574,12 +638,20 @@ class _RailCard extends StatelessWidget {
       width: 200,
       height: 80,
       padding: const EdgeInsets.all(9),
-      decoration: BoxDecoration(
-        color: const Color(0xC7FFFFFF),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xF2FFFFFF)),
-        boxShadow: const [BoxShadow(color: Color(0x148C261A), offset: Offset(0, 6), blurRadius: 20)],
-      ),
+      // Dark: similar-card bg night/100, stroke night/300, Dark/Elevation 1.
+      decoration: VTheme.dark
+          ? BoxDecoration(
+              color: DarkInk.night100,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: DarkInk.night300),
+              boxShadow: DarkInk.elevation1,
+            )
+          : BoxDecoration(
+              color: const Color(0xC7FFFFFF),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xF2FFFFFF)),
+              boxShadow: const [BoxShadow(color: Color(0x148C261A), offset: Offset(0, 6), blurRadius: 20)],
+            ),
       child: Row(
         children: [
           ClipRRect(

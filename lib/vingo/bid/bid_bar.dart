@@ -12,6 +12,7 @@ import '../widgets/slab.dart';
 import 'auction.dart';
 import 'bid_models.dart';
 import 'bid_tokens.dart';
+import 'dark_paint.dart';
 import 'leaderboard.dart' show standingColor;
 
 /// PDP bottom area (Figma "Fade" + "Nav" + "Clock", and the three "Nav state" components
@@ -209,7 +210,8 @@ class _BidBottomBarState extends State<BidBottomBar> with TickerProviderStateMix
                     final bump = math.sin(math.pi * t.clamp(0.0, 1.0));
                     final glow = standingColor(_face.standing);
                     // Rim takes the colour of whichever face is turned toward you.
-                    final rim = _rimOf(_pillColor(math.cos(angle) >= 0 ? old.standing : _face.standing));
+                    final turned = math.cos(angle) >= 0 ? old.standing : _face.standing;
+                    final rim = VTheme.dark ? _hueOf(turned).deep700 : _rimOf(_pillColor(turned));
                     return LayoutBuilder(
                       builder: (context, c) => Stack(
                         clipBehavior: Clip.none,
@@ -258,16 +260,22 @@ class _BidBottomBarState extends State<BidBottomBar> with TickerProviderStateMix
               children: [
                 Pressable(
                   onTap: widget.onCustom,
+                  // Dark: bg/tertiary, white-10 edge, Dark/Elevation 3 Floating, no sheen.
                   child: Gloss(
-                    color: VC.white,
+                    color: VTheme.pick(VC.white, DarkInk.night200),
                     radius: 30,
                     height: 60,
-                    shadows: const [BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8)],
+                    sheen: VTheme.pick(0.32, 0),
+                    rim: VTheme.dark ? DarkInk.veilWhite10 : null,
+                    insetShadows: VTheme.dark ? Gloss.darkLip : null,
+                    shadows: VTheme.pick(const [
+                      BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8),
+                    ], DarkInk.elevation3),
                     padding: const EdgeInsets.only(left: 14, right: 16),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const VSvg(BidAssets.sliders, size: 20),
+                        VSvg(VTheme.pick(BidAssets.sliders, 'assets/vingo/bid/ic_sliders_dark.svg'), size: 20),
                         const SizedBox(width: 8),
                         Text('Custom', style: BidText.button),
                       ],
@@ -300,6 +308,45 @@ Color _rimOf(Color c) {
 
 Color _pillColor(BidStanding s) => s == BidStanding.none ? VC.white : standingColor(s);
 
+/// Dark: the status pill and timer use the hue recipe — grey before bidding, green winning,
+/// yellow outbid, red behind (2711:5624 / 2711:5645).
+DarkHue _hueOf(BidStanding s) => switch (s) {
+  BidStanding.winning => DarkHue.green,
+  BidStanding.outbid => DarkHue.yellow,
+  BidStanding.behind => DarkHue.red,
+  BidStanding.none => DarkHue.grey,
+};
+
+/// Lerps the dark hue sweeps so colour changes keep their light-mode timing.
+class _GradientTween extends Tween<LinearGradient?> {
+  _GradientTween({super.end});
+  @override
+  LinearGradient? lerp(double t) => LinearGradient.lerp(begin, end, t);
+}
+
+/// Dark pill/timer drop shadows + rim, shared by [_StatusPill] and [ClockBubble].
+Widget _darkHueGloss({
+  required DarkHue hue,
+  required LinearGradient gradient,
+  required double radius,
+  double? width,
+  required double height,
+  EdgeInsetsGeometry? padding,
+  required Widget child,
+}) => Gloss(
+  color: hue.deep900,
+  gradient: gradient,
+  rim: hue.edge,
+  sheen: 0,
+  insetShadows: Gloss.darkLip,
+  shadows: DarkInk.pillDrop,
+  radius: radius,
+  width: width,
+  height: height,
+  padding: padding,
+  child: child,
+);
+
 /// What the status pill shows; snapshotted so the old face can flip away after the auction moved on.
 class _PillData {
   const _PillData(this.standing, this.text, this.rank);
@@ -328,8 +375,24 @@ class _StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = data.standing;
-    final text = data.text;
     final target = s == BidStanding.none ? VC.white : standingColor(s);
+    if (VTheme.dark) {
+      final hue = _hueOf(s);
+      return TweenAnimationBuilder<LinearGradient?>(
+        tween: _GradientTween(end: hue.pill(162)),
+        duration: const Duration(milliseconds: 520),
+        curve: Curves.easeInOut,
+        builder: (_, g, child) => _darkHueGloss(
+          hue: hue,
+          gradient: g ?? hue.pill(162),
+          radius: 18,
+          height: 36,
+          padding: const EdgeInsets.only(left: 4, right: 14),
+          child: child!,
+        ),
+        child: _row(s, hue.soft),
+      );
+    }
     return TweenAnimationBuilder<Color?>(
       tween: ColorTween(end: target),
       duration: const Duration(milliseconds: 520),
@@ -344,54 +407,59 @@ class _StatusPill extends StatelessWidget {
         padding: const EdgeInsets.only(left: 4, right: 14),
         child: child,
       ),
-      child: Row(
-        children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 320),
-            child: s == BidStanding.none
-                ? const Icon3d(BidAssets.i3dGavel, key: ValueKey('gavel'), size: 28)
-                : Container(
-                    key: const ValueKey('rank'),
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(color: VC.white, shape: BoxShape.circle),
-                    alignment: Alignment.center,
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: (fromRank ?? data.rank!).toDouble(), end: data.rank!.toDouble()),
-                      duration: const Duration(milliseconds: 650),
-                      curve: _ease,
-                      builder: (_, v, _) => Text('#${v.round()}', style: VFont.manrope(11, FontWeight.w700, VC.ink)),
-                    ),
-                  ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: ClipRect(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 380),
-                switchInCurve: _ease,
-                switchOutCurve: const Cubic(0.4, 0, 1, 1),
-                layoutBuilder: (current, previous) =>
-                    Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
-                transitionBuilder: (child, anim) => FadeTransition(
-                  opacity: anim,
-                  child: SlideTransition(
-                    position: Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(anim),
-                    child: child,
+      child: _row(s, null),
+    );
+  }
+
+  Widget _row(BidStanding s, Color? ink) {
+    final text = data.text;
+    return Row(
+      children: [
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 320),
+          child: s == BidStanding.none
+              ? const Icon3d(BidAssets.i3dGavel, key: ValueKey('gavel'), size: 28)
+              : Container(
+                  key: const ValueKey('rank'),
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                  alignment: Alignment.center,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: (fromRank ?? data.rank!).toDouble(), end: data.rank!.toDouble()),
+                    duration: const Duration(milliseconds: 650),
+                    curve: _ease,
+                    builder: (_, v, _) => Text('#${v.round()}', style: VFont.manrope(11, FontWeight.w700, VC.ink)),
                   ),
                 ),
-                child: Text(
-                  text,
-                  key: ValueKey(text),
-                  style: BidText.bodySmallStrong,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: ClipRect(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 380),
+              switchInCurve: _ease,
+              switchOutCurve: const Cubic(0.4, 0, 1, 1),
+              layoutBuilder: (current, previous) =>
+                  Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position: Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(anim),
+                  child: child,
                 ),
+              ),
+              child: Text(
+                text,
+                key: ValueKey(text),
+                style: ink == null ? BidText.bodySmallStrong : BidText.bodySmallStrong.copyWith(color: ink),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -436,6 +504,21 @@ class _ClockBubbleState extends State<ClockBubble> {
     final frac = hrs
         ? left.inMilliseconds / const Duration(hours: 2).inMilliseconds
         : left.inMilliseconds / const Duration(hours: 1).inMilliseconds;
+    if (VTheme.dark) {
+      final hue = _clockHue(widget.color);
+      return TweenAnimationBuilder<LinearGradient?>(
+        tween: _GradientTween(end: hue.disc()),
+        duration: const Duration(milliseconds: 420),
+        builder: (_, g, _) => _darkHueGloss(
+          hue: hue,
+          gradient: g ?? hue.disc(),
+          radius: 30,
+          width: 60,
+          height: 60,
+          child: _face(frac, big, hrs, hue.soft),
+        ),
+      );
+    }
     return TweenAnimationBuilder<Color?>(
       tween: ColorTween(end: widget.color),
       duration: const Duration(milliseconds: 420),
@@ -445,35 +528,40 @@ class _ClockBubbleState extends State<ClockBubble> {
         width: 60,
         height: 60,
         sheen: 0.38,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: frac.clamp(0.0, 1.0)),
-                duration: const Duration(milliseconds: 600),
-                curve: const Cubic(0.22, 1, 0.36, 1),
-                builder: (_, f, _) => CustomPaint(painter: _RingPainter(f)),
-              ),
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Transform.translate(
-                  offset: const Offset(0, 1),
-                  child: Text(big, style: VFont.manrope(14, FontWeight.w700, VC.ink)),
-                ),
-                Opacity(
-                  opacity: 0.7,
-                  child: Text(hrs ? 'HRS' : 'MIN', style: VFont.manrope(9, FontWeight.w700, VC.ink)),
-                ),
-              ],
-            ),
-          ],
-        ),
+        child: _face(frac, big, hrs, VC.ink),
       ),
     );
   }
+
+  static DarkHue _clockHue(Color c) {
+    if (c == VC.yellow500) return DarkHue.yellow;
+    if (c == BidC.red500) return DarkHue.red;
+    return DarkHue.green;
+  }
+
+  Widget _face(double frac, String big, bool hrs, Color ink) => Stack(
+    alignment: Alignment.center,
+    children: [
+      Positioned.fill(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: frac.clamp(0.0, 1.0)),
+          duration: const Duration(milliseconds: 600),
+          curve: const Cubic(0.22, 1, 0.36, 1),
+          builder: (_, f, _) => CustomPaint(painter: _RingPainter(f)),
+        ),
+      ),
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Transform.translate(
+            offset: const Offset(0, 1),
+            child: Text(big, style: VFont.manrope(14, FontWeight.w700, ink)),
+          ),
+          Opacity(opacity: 0.7, child: Text(hrs ? 'HRS' : 'MIN', style: VFont.manrope(9, FontWeight.w700, ink))),
+        ],
+      ),
+    ],
+  );
 }
 
 class _RingPainter extends CustomPainter {

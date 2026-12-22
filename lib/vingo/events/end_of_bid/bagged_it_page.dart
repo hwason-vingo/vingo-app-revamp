@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../bid/bid_models.dart';
+import '../../bid/dark_paint.dart';
 import '../../theme.dart';
 import '../../widgets/primitives.dart';
 import '../events_ui.dart' show showEventsToast;
@@ -245,7 +246,7 @@ class _BaggedItPageState extends State<BaggedItPage> with SingleTickerProviderSt
                             ..translateByDouble(0, _shieldTy.at(t), 0, 1)
                             ..scaleByDouble(_shieldS.at(t), _shieldS.at(t), 1, 1)
                             ..rotateX(_shieldRx.at(t) * math.pi / 180),
-                          child: const VSvg('$_ev/eob_ic_shield_check.svg', size: 16),
+                          child: VSvg('$_ev/eob_ic_shield_check.svg', size: 16, color: darkTint(DarkInk.accentYellow)),
                         ),
                       ],
                     ),
@@ -294,10 +295,14 @@ class _CardBack extends StatelessWidget {
     height: EobHeroCard.h,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(26),
-      gradient: const CssGradient(
+      gradient: CssGradient(
         135,
-        colors: [Color(0xFFFDF3C6), Color(0xFFF2D778), Color(0xFFD0A040), Color(0xFFF5DF92), Color(0xFFBE9138)],
-        stops: [0, 0.22, 0.5, 0.75, 1],
+        // Dark: metals · gold.
+        colors: VTheme.pick(
+          const [Color(0xFFFDF3C6), Color(0xFFF2D778), Color(0xFFD0A040), Color(0xFFF5DF92), Color(0xFFBE9138)],
+          const [Color(0xFFECE3A3), Color(0xFFE0D48A), Color(0xFFD8C042), Color(0xFFECE3A3), Color(0xFF7E6F1A)],
+        ),
+        stops: const [0, 0.22, 0.5, 0.75, 1],
       ),
       boxShadow: const [BoxShadow(color: Color(0x47966914), offset: Offset(0, 12), blurRadius: 28)],
     ),
@@ -322,7 +327,7 @@ class _RaysPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0xFFE9C25A);
+    final paint = Paint()..color = VTheme.pick(const Color(0xFFE9C25A), DarkInk.accentYellow);
     for (final (i, d) in _deg.indexed) {
       final at = 380.0 + i * 62;
       if (t < at || t >= at + 200) continue;
@@ -381,16 +386,16 @@ class _SparklesPainter extends CustomPainter {
     if (t < 1135) return;
     for (final (i, p) in _gold.indexed) {
       final f = _fly(p, i)!;
-      canvas.drawCircle(f.at, f.size / 2, Paint()..color = const Color(0xFFE2BC5C));
+      canvas.drawCircle(f.at, f.size / 2, Paint()..color = _goldDot);
     }
     for (final (i, p) in _white.indexed) {
       final f = _fly(p, i + 2)!;
-      canvas.drawCircle(f.at, f.size / 2, Paint()..color = VC.white);
+      canvas.drawCircle(f.at, f.size / 2, Paint()..color = VC.onColour);
     }
     for (final (i, p) in _stars.indexed) {
       final f = _fly(p, i + 1)!;
       final o = i.isOdd ? 1 - 0.65 * twinkle : 0.35 + 0.65 * twinkle;
-      canvas.drawPath(_star(f.at, f.size), Paint()..color = const Color(0xFFC2933A).withValues(alpha: o));
+      canvas.drawPath(_star(f.at, f.size), Paint()..color = VTheme.pick(const Color(0xFFC2933A), DarkInk.softYellow).withValues(alpha: o));
     }
   }
 
@@ -421,7 +426,7 @@ class _ChipsPainter extends CustomPainter {
         ..rotate((i * 40 + 160 * k) * math.pi / 180);
       canvas.drawRRect(
         RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: s, height: s * (i.isOdd ? 1 : 0.6)), Radius.circular(s * .25)),
-        Paint()..color = (i % 3 == 0 ? VC.white : const Color(0xFFE2BC5C)).withValues(alpha: op),
+        Paint()..color = (i % 3 == 0 ? VC.onColour : _goldDot).withValues(alpha: op),
       );
       canvas.restore();
     }
@@ -430,3 +435,6 @@ class _ChipsPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ChipsPainter old) => old.t != t;
 }
+
+/// Gold dust (#E2BC5C); dark: rim/yellow.
+Color get _goldDot => VTheme.pick(const Color(0xFFE2BC5C), const Color(0xFFE0D48A));

@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'bid_tokens.dart';
+import 'dark_paint.dart';
 
 const kReactionEmojis = ['🔥', '😍', '😮', '👏', '💸'];
 
@@ -40,7 +41,7 @@ class ReactionButton extends StatelessWidget {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: VC.white,
+            color: VTheme.pick(VC.white, DarkInk.night200), // reaction/bg
             shape: BoxShape.circle,
             border: Border.all(color: BidC.border),
             boxShadow: BidShadow.floating,
@@ -58,7 +59,10 @@ class ReactionButton extends StatelessWidget {
               ),
               Opacity(
                 opacity: (open * 2 - 1).clamp(0.0, 1.0),
-                child: Transform.rotate(angle: -math.pi / 4 * open, child: const VSvg(BidAssets.plus, size: 18)),
+                child: Transform.rotate(
+                  angle: -math.pi / 4 * open,
+                  child: VSvg(BidAssets.plus, size: 18, color: darkTint(DarkInk.night900)),
+                ),
               ),
             ],
           ),
@@ -149,7 +153,7 @@ class ReactionPickerState extends State<ReactionPicker> with SingleTickerProvide
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: VC.white,
+                      color: VTheme.pick(VC.white, DarkInk.night200), // reaction/bg
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(color: BidC.border),
                       boxShadow: BidShadow.floating,

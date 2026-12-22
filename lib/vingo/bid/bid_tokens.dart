@@ -6,6 +6,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import 'dark_paint.dart';
 
 abstract final class BidC {
   /// vg/color/border-default (#D1D1D1) — chips, dividers, ruler ticks.
@@ -132,7 +133,7 @@ class Icon3d extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipOval(
-    child: Image.asset(asset, width: size, height: size, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+    child: Image.asset(icon3dFor(asset), width: size, height: size, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
   );
 }
 

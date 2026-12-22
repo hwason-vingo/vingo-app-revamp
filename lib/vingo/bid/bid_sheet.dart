@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'bid_tokens.dart';
+import 'dark_paint.dart';
 
 /// Bottom sheet used by the bid flow (Figma 07 Custom bid, 08 How bidding works): white, 32 top
 /// radii, Elevation/3 shadow, 40 × 5 grabber, over a 45 % ink scrim.
@@ -158,9 +159,9 @@ class _SheetHostState<T> extends State<_SheetHost<T>> with SingleTickerProviderS
             child: Container(
               key: _sheetKey,
               decoration: BoxDecoration(
-                color: VC.white,
+                color: VTheme.pick(VC.white, DarkInk.night100), // sheet/bg
                 borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-                boxShadow: BidShadow.floating,
+                boxShadow: VTheme.pick(BidShadow.floating, DarkInk.elevation4),
               ),
               padding: EdgeInsets.fromLTRB(20, 30, 20, math.max(bottom, 0) + 12 + _overscan),
               child: Stack(
@@ -176,7 +177,10 @@ class _SheetHostState<T> extends State<_SheetHost<T>> with SingleTickerProviderS
                         width: 40,
                         height: 5,
                         child: DecoratedBox(
-                          decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.all(Radius.circular(3))),
+                          decoration: BoxDecoration(
+                            color: VTheme.pick(VC.ink, DarkInk.night500), // sheet/grabber
+                            borderRadius: const BorderRadius.all(Radius.circular(3)),
+                          ),
                         ),
                       ),
                     ),
@@ -217,9 +221,12 @@ class SheetHeader extends StatelessWidget {
           child: Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: VC.bg2, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: VTheme.pick(VC.bg2, DarkInk.night300), shape: BoxShape.circle), // sheet/close-bg
             alignment: Alignment.center,
-            child: Transform.rotate(angle: -math.pi / 4, child: const VSvg(BidAssets.plus, size: 18)),
+            child: Transform.rotate(
+              angle: -math.pi / 4,
+              child: VSvg(BidAssets.plus, size: 18, color: darkTint(DarkInk.night900)),
+            ),
           ),
         ),
       ],
@@ -242,9 +249,12 @@ class SheetButton extends StatelessWidget {
       child: Container(
         height: height,
         width: double.infinity,
-        decoration: BoxDecoration(color: VC.yellow500, borderRadius: BorderRadius.circular(999)),
+        // cta/primary: yellow; dark: accent/yellow → soft/yellow + Dark/Elevation 3, label cta/primary/fg.
+        decoration: VTheme.dark
+            ? BoxDecoration(gradient: DarkInk.cta(170), borderRadius: BorderRadius.circular(999), boxShadow: DarkInk.elevation3)
+            : BoxDecoration(color: VC.yellow500, borderRadius: BorderRadius.circular(999)),
         alignment: Alignment.center,
-        child: Text(label, style: BidText.button),
+        child: Text(label, style: BidText.button.copyWith(color: VC.onLightColour)),
       ),
     );
   }
