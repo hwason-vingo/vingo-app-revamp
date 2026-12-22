@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../../theme.dart';
 import '../../widgets/primitives.dart';
 import '../bid_models.dart';
+import '../dark_paint.dart';
 import 'checkout_data.dart';
 import 'checkout_flow.dart';
 import 'co_widgets.dart';
@@ -77,8 +78,11 @@ class _BidLivePageState extends State<BidLivePage> with TickerProviderStateMixin
                         scale: _badge.value.clamp(0.0, 2.0),
                         child: Transform.rotate(angle: (1 - _badge.value) * -0.35, child: child),
                       ),
+                      // Dark: accent/yellow ring (eob ring/won) around the transparent 3D check.
                       child: Container(
-                        decoration: const BoxDecoration(color: VC.yellow500, shape: BoxShape.circle),
+                        decoration: VTheme.dark
+                            ? BoxDecoration(shape: BoxShape.circle, border: Border.all(color: DarkInk.accentYellow, width: 5))
+                            : const BoxDecoration(color: VC.yellow500, shape: BoxShape.circle),
                         alignment: Alignment.center,
                         child: const Co3D(CoAsset.check3d, size: 72),
                       ),

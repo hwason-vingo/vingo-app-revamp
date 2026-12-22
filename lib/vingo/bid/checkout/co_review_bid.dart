@@ -4,6 +4,7 @@ import '../../theme.dart';
 import '../../widgets/gloss.dart';
 import '../../widgets/primitives.dart';
 import '../bid_models.dart';
+import '../dark_paint.dart';
 import 'checkout_data.dart';
 import 'checkout_flow.dart';
 import 'co_widgets.dart';
@@ -243,7 +244,7 @@ class _ChevronsState extends State<_Chevrons> with SingleTickerProviderStateMixi
                   left: 10.0 * i,
                   child: Opacity(
                     opacity: (base[i] + 0.15 * _wave(_c.value, i)).clamp(0.0, 1.0),
-                    child: const VSvg(CoAsset.chevron, size: 16),
+                    child: VSvg(CoAsset.chevron, size: 16, color: darkTint(VC.onLightColour)),
                   ),
                 ),
             ],

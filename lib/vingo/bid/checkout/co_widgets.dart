@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../theme.dart';
 import '../../widgets/primitives.dart';
+import '../dark_paint.dart';
 import 'checkout_data.dart';
 
 /// Figma y (frames 10–13 assume a 62 pt status bar) → screen y on this device.
@@ -38,11 +39,15 @@ class CoRoundButton extends StatelessWidget {
     this.size = 40,
     this.floating = false,
     this.child,
+    this.darkFill = DarkInk.night200,
   });
   final VoidCallback onTap;
   final double size;
   final bool floating;
   final Widget? child;
+
+  /// Fill in dark mode (header back: night/200; sheet close: night/300).
+  final Color darkFill;
 
   @override
   Widget build(BuildContext context) {
@@ -54,11 +59,11 @@ class CoRoundButton extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: floating ? VC.white : VC.bg2,
+          color: VTheme.dark ? (floating ? DarkInk.night200 : darkFill) : (floating ? VC.white : VC.bg2),
           shape: BoxShape.circle,
           boxShadow: floating ? coFloating : null,
         ),
-        child: child ?? const VSvg(CoAsset.arrowLeft, size: 18),
+        child: child ?? VSvg(CoAsset.arrowLeft, size: 18, color: darkTint(DarkInk.night900)),
       ),
     );
   }
@@ -72,7 +77,8 @@ class Co3D extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipOval(
-    child: Image.asset(asset, width: size, height: size, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+    // Dark: the transparent "Events 3D" exports (the light tiles have white baked in).
+    child: Image.asset(icon3dFor(asset), width: size, height: size, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
   );
 }
 
@@ -94,12 +100,16 @@ class CoButton extends StatelessWidget {
         child: Container(
           height: 56,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: outline ? VC.white : VC.yellow500,
-            borderRadius: BorderRadius.circular(999),
-            border: outline ? Border.all(color: VC.ink, width: 1.5) : null,
-          ),
-          child: Text(label, style: VFont.onest(16, FontWeight.w600, VC.ink)),
+          // Dark: primary = accent/yellow → soft/yellow + Dark/Elevation 3 (label cta/primary/fg);
+          // outline = cta/outline stroke night/600, label night/900.
+          decoration: VTheme.dark && !outline
+              ? BoxDecoration(gradient: DarkInk.cta(170), borderRadius: BorderRadius.circular(999), boxShadow: DarkInk.elevation3)
+              : BoxDecoration(
+                  color: outline ? VC.white : VC.yellow500,
+                  borderRadius: BorderRadius.circular(999),
+                  border: outline ? Border.all(color: VTheme.pick(VC.ink, DarkInk.night600), width: 1.5) : null,
+                ),
+          child: Text(label, style: VFont.onest(16, FontWeight.w600, outline ? VC.ink : VC.onLightColour)),
         ),
       ),
     );
@@ -375,7 +385,7 @@ class CoMapPin extends StatelessWidget {
                     height: r * 2,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: VC.yellow500,
+                      color: VTheme.pick(VC.yellow500, DarkInk.accentYellow),
                       shape: BoxShape.circle,
                       border: Border.all(color: VC.white, width: 3),
                       boxShadow: coFloating,

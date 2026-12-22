@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../theme.dart';
 import '../../widgets/primitives.dart';
+import '../dark_paint.dart';
 import 'checkout_data.dart';
 import 'checkout_flow.dart';
 import 'co_widgets.dart';
@@ -31,8 +32,12 @@ class SelectAddressSheet extends StatelessWidget {
               const SizedBox(width: 12),
               CoRoundButton(
                 size: 36,
+                darkFill: DarkInk.night300, // sheet/close-bg
                 onTap: () => Navigator.of(context).pop(),
-                child: Transform.rotate(angle: -math.pi / 4, child: const VSvg(CoAsset.plus, size: 18)),
+                child: Transform.rotate(
+                  angle: -math.pi / 4,
+                  child: VSvg(CoAsset.plus, size: 18, color: darkTint(DarkInk.night900)),
+                ),
               ),
             ],
           ),
@@ -49,7 +54,7 @@ class SelectAddressSheet extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  VSvg(CoAsset.pin, size: 16, color: CoC.icon3),
+                  VSvg(CoAsset.pin, size: 16, color: VTheme.pick(CoC.icon3, DarkInk.night700)),
                   const SizedBox(width: 10),
                   Text(CoCopy.search, style: VFont.manrope(13, FontWeight.w500, CoC.text3)),
                 ],
@@ -68,7 +73,7 @@ class SelectAddressSheet extends StatelessWidget {
           const CoDivider(),
           const SizedBox(height: 16),
           CoInfoRow(
-            icon: const SizedBox(width: 20, height: 20, child: VSvg(CoAsset.plus, size: 20)),
+            icon: SizedBox(width: 20, height: 20, child: VSvg(CoAsset.plus, size: 20, color: darkTint(DarkInk.night900))),
             title: CoCopy.addNew,
             chevron: true,
             onTap: () => pick(const CoPickNew()),

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../theme.dart';
 import '../../widgets/primitives.dart';
+import '../dark_paint.dart';
 import 'checkout_data.dart';
 import 'checkout_flow.dart';
 import 'co_widgets.dart';
@@ -149,9 +150,10 @@ class _MapPinPageState extends State<MapPinPage> with TickerProviderStateMixin {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
-                        color: VC.white,
+                        color: _chrome,
                         borderRadius: BorderRadius.circular(14),
-                        boxShadow: coFloating,
+                        border: _edge,
+                        boxShadow: _float,
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -181,13 +183,14 @@ class _MapPinPageState extends State<MapPinPage> with TickerProviderStateMixin {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   clipBehavior: Clip.hardEdge,
                   decoration: BoxDecoration(
-                    color: VC.white,
+                    color: _chrome,
                     borderRadius: BorderRadius.circular(999),
-                    boxShadow: coFloating,
+                    border: _edge,
+                    boxShadow: _float,
                   ),
                   child: Row(
                     children: [
-                      VSvg(CoAsset.pin, size: 16, color: CoC.icon3),
+                      VSvg(CoAsset.pin, size: 16, color: VTheme.pick(CoC.icon3, DarkInk.night900)),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -215,14 +218,15 @@ class _MapPinPageState extends State<MapPinPage> with TickerProviderStateMixin {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(12, 9, 14, 9),
                   decoration: BoxDecoration(
-                    color: VC.white,
+                    color: _chrome,
                     borderRadius: BorderRadius.circular(999),
-                    boxShadow: coFloating,
+                    border: _edge,
+                    boxShadow: _float,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const VSvg(CoAsset.pin, size: 14),
+                      VSvg(CoAsset.pin, size: 14, color: darkTint(DarkInk.night900)),
                       const SizedBox(width: 6),
                       Text(CoCopy.useCurrentPill, style: VFont.manrope(12, FontWeight.w700, VC.ink)),
                     ],
@@ -240,9 +244,9 @@ class _MapPinPageState extends State<MapPinPage> with TickerProviderStateMixin {
             child: Container(
               padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
               decoration: BoxDecoration(
-                color: VC.white,
+                color: VTheme.pick(VC.white, DarkInk.night100), // sheet/bg
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                boxShadow: coFloating,
+                boxShadow: VTheme.pick(coFloating, DarkInk.elevation4),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,3 +296,9 @@ class _MapPinPageState extends State<MapPinPage> with TickerProviderStateMixin {
     );
   }
 }
+
+// Map chrome (search pill, tip, "Use current location"): white floating in light; dark sheet
+// fill night/100 with a night/400 edge and Dark/Elevation 3.
+Color get _chrome => VTheme.pick(VC.white, DarkInk.night100);
+BoxBorder? get _edge => VTheme.dark ? Border.all(color: DarkInk.night400) : null;
+List<BoxShadow> get _float => VTheme.pick(coFloating, DarkInk.elevation3);

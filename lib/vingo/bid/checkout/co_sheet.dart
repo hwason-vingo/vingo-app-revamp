@@ -1,6 +1,8 @@
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../theme.dart';
+import '../dark_paint.dart';
 import 'checkout_data.dart';
 
 /// Shows [child] as a bottom sheet over the current page: slides up on a spring over a dimmed
@@ -123,9 +125,9 @@ class _SheetHostState extends State<_SheetHost> with SingleTickerProviderStateMi
                   child: Container(
                     key: _sheetKey,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFFFFF),
+                      color: _bg, // sheet/bg
                       borderRadius: BorderRadius.vertical(top: Radius.circular(widget.radius)),
-                      boxShadow: coFloating,
+                      boxShadow: VTheme.pick(coFloating, DarkInk.elevation4),
                     ),
                     child: Stack(
                       clipBehavior: Clip.none,
@@ -141,7 +143,7 @@ class _SheetHostState extends State<_SheetHost> with SingleTickerProviderStateMi
                                 width: 40,
                                 height: 5,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF1A1A1A), // vg/color/border-strong
+                                  color: VTheme.pick(const Color(0xFF1A1A1A), DarkInk.night500), // border-strong → sheet/grabber
                                   borderRadius: BorderRadius.circular(3),
                                 ),
                               ),
@@ -154,7 +156,7 @@ class _SheetHostState extends State<_SheetHost> with SingleTickerProviderStateMi
                           right: 0,
                           bottom: -60,
                           height: 60,
-                          child: const ColoredBox(color: Color(0xFFFFFFFF)),
+                          child: ColoredBox(color: _bg),
                         ),
                         widget.child,
                       ],
@@ -169,3 +171,5 @@ class _SheetHostState extends State<_SheetHost> with SingleTickerProviderStateMi
     );
   }
 }
+
+Color get _bg => VTheme.pick(const Color(0xFFFFFFFF), DarkInk.night100);
