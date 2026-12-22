@@ -4,6 +4,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../bid/dark_paint.dart' show DarkInk, cssGradient;
 import '../theme.dart';
 import 'primitives.dart';
 
@@ -30,10 +31,22 @@ class Gloss extends StatelessWidget {
     this.height,
     this.padding,
     this.flat = false,
+    this.gradient,
+    this.rim,
+    this.insetShadows,
   });
 
   /// Plain fill: no sheen and no inset shadows.
   final bool flat;
+
+  /// Fill drawn instead of [color] when set (the dark-mode pill sweeps).
+  final Gradient? gradient;
+
+  /// 1 px edge drawn over the fill (dark-mode rim).
+  final Color? rim;
+
+  /// Replaces [insets] when set (dark mode uses a single 0 1 0 white-10 lip).
+  final List<InsetShadow>? insetShadows;
   final Color color;
   final double radius;
   final double sheen;
@@ -41,6 +54,9 @@ class Gloss extends StatelessWidget {
   final List<BoxShadow> shadows;
   final double? width, height;
   final EdgeInsetsGeometry? padding;
+
+  /// Dark elevation styles' only inner shadow: `inset 0 1 0 #FFFFFF1A`.
+  static const darkLip = [InsetShadow(Color(0x1AFFFFFF), Offset(0, 1), 0)];
 
   static const insets = [
     InsetShadow(Color(0x29000000), Offset(0, -4), 8),
@@ -57,8 +73,10 @@ class Gloss extends StatelessWidget {
       child: ClipRRect(
         borderRadius: r,
         child: CustomPaint(
-          painter: _GlossPainter(color, flat ? 0 : sheen, radius),
-          foregroundPainter: flat ? null : InsetShadowPainter(insets, radius),
+          painter: _GlossPainter(color, flat ? 0 : sheen, radius, gradient),
+          foregroundPainter: flat && insetShadows == null && rim == null
+              ? null
+              : InsetShadowPainter(insetShadows ?? (flat ? const [] : insets), radius, rim: rim),
           child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
         ),
       ),
@@ -67,14 +85,18 @@ class Gloss extends StatelessWidget {
 }
 
 class _GlossPainter extends CustomPainter {
-  _GlossPainter(this.color, this.sheen, this.radius);
+  _GlossPainter(this.color, this.sheen, this.radius, this.gradient);
   final Color color;
   final double sheen, radius;
+  final Gradient? gradient;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rr = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
-    canvas.drawRRect(rr, Paint()..color = color);
+    final fill = Paint()..color = color;
+    if (gradient != null) fill.shader = gradient!.createShader(Offset.zero & size);
+    canvas.drawRRect(rr, fill);
+    if (sheen <= 0) return;
     canvas.drawRRect(
       rr,
       Paint()
@@ -92,14 +114,17 @@ class _GlossPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GlossPainter old) =>
-      old.color != color || old.sheen != sheen || old.radius != radius;
+      old.color != color || old.sheen != sheen || old.radius != radius || old.gradient != gradient;
 }
 
 /// Paints CSS-style inset shadows inside a rounded rect of [radius].
 class InsetShadowPainter extends CustomPainter {
-  const InsetShadowPainter(this.shadows, this.radius);
+  const InsetShadowPainter(this.shadows, this.radius, {this.rim});
   final List<InsetShadow> shadows;
   final double radius;
+
+  /// Optional 1 px edge stroked inside the shape after the shadows.
+  final Color? rim;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -114,18 +139,24 @@ class InsetShadowPainter extends CustomPainter {
         ..fillType = PathFillType.evenOdd
         ..addRect(rect.inflate(s.blur * 3 + 20))
         ..addRRect(hole);
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = s.color
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s.blur / 2),
-      );
+      final paint = Paint()..color = s.color;
+      if (s.blur > 0) paint.maskFilter = MaskFilter.blur(BlurStyle.normal, s.blur / 2);
+      canvas.drawPath(path, paint);
     }
     canvas.restore();
+    if (rim != null) {
+      canvas.drawRRect(
+        rr.deflate(0.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = rim!,
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(InsetShadowPainter old) => old.radius != radius || old.shadows != shadows;
+  bool shouldRepaint(InsetShadowPainter old) => old.radius != radius || old.shadows != shadows || old.rim != rim;
 }
 
 /// "Slide to bid ₹856" / "Slide to place bid": a 60-tall glossy yellow pill with a 52
@@ -143,7 +174,19 @@ class SlideToConfirm extends StatefulWidget {
     this.doneLabel,
     this.glossy = true,
     this.labelInset = 10,
+    this.gradient,
+    this.shadows = const [],
+    this.insetShadows,
   });
+
+  /// Track fill drawn instead of [color] when set (dark mode: accent/yellow → soft/yellow).
+  final Gradient? gradient;
+
+  /// Drop shadows under the track (dark mode: Dark/Elevation 3 Floating).
+  final List<BoxShadow> shadows;
+
+  /// Replaces the glossy inset shadows when set (dark mode: the 0 1 0 white-10 lip).
+  final List<InsetShadow>? insetShadows;
 
   final String label;
   final String? doneLabel;
@@ -167,6 +210,8 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
   double _max = 1;
   bool _busy = false;
   bool _done = false;
+
+  bool get _darkCta => VTheme.dark && widget.gradient == null && widget.color == VC.yellow500;
 
   static const _knob = 52.0;
   static const _pad = 4.0;
@@ -244,6 +289,10 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
               : null,
           child: Gloss(
             color: widget.color,
+            // Dark: the yellow slide is accent/yellow → soft/yellow (140.9°) on Dark/Elevation 3.
+            gradient: widget.gradient ?? (_darkCta ? cssGradient(140.9, const [DarkInk.accentYellow, DarkInk.softYellow], const [0.083333, 0.916667]) : null),
+            shadows: _darkCta && widget.shadows.isEmpty ? DarkInk.elevation3 : widget.shadows,
+            insetShadows: widget.insetShadows ?? (_darkCta ? Gloss.darkLip : null),
             radius: widget.height / 2,
             height: widget.height,
             flat: !widget.glossy,
