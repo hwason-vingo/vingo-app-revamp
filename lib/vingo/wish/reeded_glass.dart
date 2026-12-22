@@ -12,6 +12,11 @@ import '../theme.dart';
 /// blur 17; Core: 54 px stroke, blur 7) offset (+7, −6), a white→clear "Glass" gradient and a
 /// 1 px white @70 % "Edge"; then a vertical "Fade" back to the #F3F2F8 canvas.
 ///
+/// Dark (no dark Wish frame in Figma; Dark mode design system principles): the canvas is night/50
+/// (#0F0F11) and the ribbon keeps its bright hues; the glass highlights drop to a faint white
+/// (≈ veil/white-12) with a soft shadow on each flute's far side, and the flute edges become
+/// veil/white-10 hairlines, so the reeds read as glass on black instead of white stripes.
+///
 /// Motion (prototype): one 10 s loop. Every animated term is sin/cos of an integer multiple of
 /// the loop phase, so the last frame meets the first with no seam. The ribbon drifts and
 /// undulates by ≤ 16 px, breathes ±6 % in width, and its hues slide a little along the stroke.
@@ -48,6 +53,10 @@ class _ReededPainter extends CustomPainter {
   static const _wideStops = [0.0, 0.3, 0.48, 0.62, 0.85, 1.0];
   static const _coreColors = [Color(0xFFEFA3C8), Color(0xFF9C8CF0), Color(0xFF6EC0F2), Color(0xFF6A62EE), Color(0xFFB27CDB), Color(0xFFEBA9CF)];
   static const _coreStops = [0.0, 0.35, 0.5, 0.62, 0.85, 1.0];
+
+  /// Per-flute glass gradient (left → right): highlight, clear, faint shade.
+  static const _glassLight = [Color(0x8CFFFFFF), Color(0x14FFFFFF), Color(0x00FFFFFF), Color(0x0F5B4FC0)];
+  static const _glassDark = [Color(0x1FFFFFFF), Color(0x08FFFFFF), Color(0x00FFFFFF), Color(0x40000000)];
 
   /// Ribbon centre line in Figma frame coordinates (already offset +7, −6 as in every flute).
   Path _ribbon(double p, double sx, double sy) {
@@ -97,12 +106,12 @@ class _ReededPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           Offset.zero,
           Offset(fw, 0),
-          const [Color(0x8CFFFFFF), Color(0x14FFFFFF), Color(0x00FFFFFF), Color(0x0F5B4FC0)],
+          VTheme.pick(_glassLight, _glassDark),
           const [0, .35, .8, 1],
           TileMode.repeated,
         ),
     );
-    final edge = Paint()..color = const Color(0xB3FFFFFF);
+    final edge = Paint()..color = VTheme.pick(const Color(0xB3FFFFFF), const Color(0x1AFFFFFF));
     for (var x = 0.0; x < size.width; x += fw) {
       canvas.drawRect(Rect.fromLTWH(x, 0, 1, size.height), edge);
     }
