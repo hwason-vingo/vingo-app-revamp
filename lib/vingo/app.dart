@@ -30,6 +30,7 @@ class VingoFinalApp extends StatelessWidget {
     final params = kIsWeb ? Uri.base.queryParameters : const <String, String>{};
     final slow = double.tryParse(params['slow'] ?? '');
     if (slow != null && slow > 0) timeDilation = slow;
+    if (params.containsKey('signedin')) HomeHeader.signedIn.value = true;
     return MaterialApp(
       title: 'Vingo',
       debugShowCheckedModeBanner: false,

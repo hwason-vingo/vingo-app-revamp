@@ -76,6 +76,10 @@ abstract final class _G {
 ///   stretch, the tab bar auto-scrolls, and the picked glyph plays its micro-cue.
 /// * search placeholder rolls through trending terms every 2.8 s.
 class HomeHeader extends StatefulWidget {
+  /// Signed-in state of the top bar: false = "Sign in" pill, true = bell + wishlist buttons.
+  /// Web deep link: `?signedin=1`.
+  static final signedIn = ValueNotifier<bool>(false);
+
   const HomeHeader({
     super.key,
     required this.topInset,
@@ -444,17 +448,77 @@ class _TopBar extends StatelessWidget {
               ),
             ],
           ),
-          Pressable(
-            onTap: () {},
-            child: Container(
-              height: 36,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.circular(999)),
-              child: Text('Sign in', style: VFont.pjs(14, FontWeight.w600, VC.white)),
-            ),
+          // Signed out: ink "Sign in" pill. Signed in: bell + wishlist (Home/Header icon button 2681:3945).
+          ValueListenableBuilder<bool>(
+            valueListenable: HomeHeader.signedIn,
+            builder: (_, signedIn, _) => signedIn
+                ? const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HeaderIconButton('assets/vingo/header/bell.svg', dot: true),
+                      SizedBox(width: 8),
+                      _HeaderIconButton('assets/vingo/header/heart_filled.svg'),
+                    ],
+                  )
+                : Pressable(
+                    onTap: () => HomeHeader.signedIn.value = true,
+                    child: Container(
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.circular(999)),
+                      child: Text('Sign in', style: VFont.pjs(14, FontWeight.w600, VC.white)),
+                    ),
+                  ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Home/Header icon button (Figma 2681:3945): 40 px white glass circle (88 % white, 1 px white rim,
+/// card shadow) with a 20 px ink icon; the bell carries an optional 9 px unread dot (#FF4C36).
+class _HeaderIconButton extends StatelessWidget {
+  const _HeaderIconButton(this.icon, {this.dot = false});
+  final String icon;
+  final bool dot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      scale: 0.92,
+      onTap: () {},
+      child: Container(
+        width: 40,
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: const Color(0xE0FFFFFF),
+          shape: BoxShape.circle,
+          border: Border.all(color: VC.white),
+          boxShadow: VShadow.search,
+        ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            VSvg(icon, size: 20),
+            if (dot)
+              Positioned(
+                right: -1,
+                top: -2,
+                child: Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFF4C36),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: VC.white, width: 1.5),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
