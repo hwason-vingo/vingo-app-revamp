@@ -41,7 +41,7 @@ class BottomNav extends StatefulWidget {
 
   static const pillHeight = 60.0, bottomGap = 20.0;
   static const _pillH = pillHeight, _itemW = 70.0, _itemH = 52.0, _margin = 20.0, _gap = bottomGap;
-  static const selectedColor = Color(0x33A9D1F9);
+  static Color get selectedColor => VTheme.pick(const Color(0x33A9D1F9), const Color(0x33CBACF8)); // nav/item/selected/bg
 
   /// Events mode (Figma "Header & bottom nav · Events mode" 1763:1924): while the Home tab shows
   /// the Events hub (not Make a wish), the selected chip tint turns #FFE97F @20% with a yellow/700 icon (label stays slate/700).
@@ -185,13 +185,13 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
               right: 0,
               bottom: 0,
               height: bottom + pillH * 0.55,
-              child: const IgnorePointer(
+              child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
-                      colors: [Color(0xE6FFFFFF), Color(0x99FFFFFF), Color(0x00FFFFFF)],
+                      colors: [VC.white.withAlpha(0xE6), VC.white.withAlpha(0x99), VC.white.withAlpha(0x00)],
                       stops: [0, 0.45, 1],
                     ),
                   ),
@@ -251,7 +251,7 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
   @override
   Widget build(BuildContext context) {
     final gold = widget.selected && widget.gold;
-    const fg = VC.slate700;
+    final fg = VC.slate700;
     return Pressable(
       scale: 0.92,
       onTap: widget.onTap,

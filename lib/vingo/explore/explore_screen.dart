@@ -149,12 +149,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     animation: _track,
                     builder: (_, _) => DecoratedBox(
                       decoration: BoxDecoration(color: _canvas()),
-                      child: const DecoratedBox(
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color(0x00FFFFFF), Color(0x59FFFFFF), Color(0xCCFFFFFF), VC.white],
+                            colors: [VC.white.withAlpha(0x00), VC.white.withAlpha(0x59), VC.white.withAlpha(0xCC), VC.white],
                             stops: [0, 0.4, 0.7, 1],
                           ),
                         ),

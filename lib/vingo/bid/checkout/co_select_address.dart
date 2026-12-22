@@ -49,7 +49,7 @@ class SelectAddressSheet extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const VSvg(CoAsset.pin, size: 16, color: CoC.icon3),
+                  VSvg(CoAsset.pin, size: 16, color: CoC.icon3),
                   const SizedBox(width: 10),
                   Text(CoCopy.search, style: VFont.manrope(13, FontWeight.w500, CoC.text3)),
                 ],

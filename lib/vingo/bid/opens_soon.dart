@@ -46,7 +46,7 @@ class OpensSoonSection extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(color: VC.bg2, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: VC.bg2, shape: BoxShape.circle),
               alignment: Alignment.center,
               child: const Icon3d(BidAssets.i3dGavel, size: 30),
             ),
@@ -185,7 +185,7 @@ class _OpensSoonBarState extends State<OpensSoonBar> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          const Positioned(
+          Positioned(
             left: 0,
             right: 0,
             bottom: 0,
@@ -196,7 +196,7 @@ class _OpensSoonBarState extends State<OpensSoonBar> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x00FFFFFF), Color(0x59FFFFFF), Color(0xB3FFFFFF), Color(0xEBFFFFFF), VC.white, VC.white],
+                    colors: [VC.white.withAlpha(0x00), VC.white.withAlpha(0x59), VC.white.withAlpha(0xB3), VC.white.withAlpha(0xEB), VC.white, VC.white],
                     stops: [0, 0.15, 0.30, 0.42, 0.55, 1],
                   ),
                 ),
@@ -278,7 +278,7 @@ class _OpensSoonBarState extends State<OpensSoonBar> {
                         Container(
                           width: 52,
                           height: 52,
-                          decoration: const BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: VC.white, shape: BoxShape.circle),
                           alignment: Alignment.center,
                           child: const VSvg('$_b/os_clock20.svg', size: 20),
                         ),

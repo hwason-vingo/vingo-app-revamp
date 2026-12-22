@@ -123,7 +123,7 @@ class _PreviousDropTileState extends State<PreviousDropTile> {
                           Container(
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: VC.white, shape: BoxShape.circle),
                           ),
                           const SizedBox(width: 5),
                           Text(drop.condition, style: VFont.pjs(11, FontWeight.w700, VC.white, height: 1)),

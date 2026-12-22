@@ -4,18 +4,21 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import '../../theme.dart';
+
 // ── Handoff colours that theme.dart doesn't carry yet ─────────────────────
 // (vg/color/border-default, text-tertiary, icon-tertiary, scrim). Recommended for VC; kept local
 // so this area doesn't edit the shared theme.
 abstract final class CoC {
-  static const border = Color(0xFFD1D1D1); // vg/color/border-default
-  static const text3 = Color(0xFF8C8C8C); // vg/color/text-tertiary
-  static const icon3 = Color(0xFFBABABA); // muted icon stroke (search pin, row chevrons)
-  static const scrim = Color(0x731A1A1A); // bg/inverse @ 45 %
+  static Color get border => VTheme.pick(const Color(0xFFD1D1D1), const Color(0xFF3A3A41)); // vg/color/border-default (form/field-stroke)
+  static Color get text3 => VTheme.pick(const Color(0xFF8C8C8C), const Color(0xFF8E8E98)); // vg/color/text-tertiary
+  static Color get icon3 => VTheme.pick(const Color(0xFFBABABA), const Color(0xFF5C5C66)); // muted icon stroke (search pin, row chevrons) → icon/tertiary
+  static Color get scrim => VTheme.pick(const Color(0x731A1A1A), const Color(0x73000000)); // bg/inverse @ 45 % (sheet/scrim → black)
 }
 
-/// Elevation/3 Floating (sheets, floating map controls, pin head).
-const coFloating = [
+/// Elevation/3 Floating (sheets, floating map controls, pin head). Dark: Dark/Elevation 3 Floating.
+List<BoxShadow> get coFloating => VTheme.pick(_coFloating, VShadow.darkElevation3);
+const _coFloating = [
   BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 12),
   BoxShadow(color: Color(0x29000000), offset: Offset(0, 12), blurRadius: 40),
 ];

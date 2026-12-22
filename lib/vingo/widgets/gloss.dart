@@ -82,8 +82,8 @@ class _GlossPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            VC.white.withValues(alpha: sheen),
-            VC.white.withValues(alpha: 0),
+            VC.onColour.withValues(alpha: sheen),
+            VC.onColour.withValues(alpha: 0),
           ],
           stops: const [0, 0.6],
         ).createShader(Offset.zero & size),
@@ -131,6 +131,7 @@ class InsetShadowPainter extends CustomPainter {
 /// "Slide to bid ₹856" / "Slide to place bid": a 60-tall glossy yellow pill with a 52
 /// white knob (arrow-right 20). Drag the knob past 82 % of the track to confirm; letting go
 /// earlier springs it back (RN-equivalent spring). The label fades as the knob travels.
+/// Same colours in light and dark (bid-bar/slide/* are "unchanged"): white knob, ink label.
 class SlideToConfirm extends StatefulWidget {
   const SlideToConfirm({
     super.key,
@@ -261,7 +262,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
                       width: left + _knob / 2,
                       child: Opacity(
                         opacity: (p * 1.6).clamp(0.0, 1.0) * 0.35,
-                        child: const DecoratedBox(decoration: BoxDecoration(color: VC.white)),
+                        child: DecoratedBox(decoration: BoxDecoration(color: VC.onColour)),
                       ),
                     ),
                     Positioned(
@@ -280,7 +281,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
                               maxLines: 1,
                               overflow: TextOverflow.clip,
                               softWrap: false,
-                              style: VFont.onest(16, FontWeight.w600, VC.ink),
+                              style: VFont.onest(16, FontWeight.w600, VC.onLightColour),
                             ),
                           ),
                         ),
@@ -293,7 +294,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
                         width: _knob,
                         height: _knob,
                         decoration: BoxDecoration(
-                          color: VC.white,
+                          color: VC.onColour,
                           borderRadius: BorderRadius.circular(_knob / 2),
                           boxShadow: p > 0.01
                               ? const [
@@ -356,7 +357,7 @@ class _ArcPainter extends CustomPainter {
       math.pi * 1.4,
       false,
       Paint()
-        ..color = VC.ink
+        ..color = VC.onLightColour
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
         ..strokeCap = StrokeCap.round,

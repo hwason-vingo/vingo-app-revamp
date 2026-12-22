@@ -187,8 +187,8 @@ class _BannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // One palette for every banner: scrim/for-you + eyebrow/for-you.
-    const scrim = HC.forYouScrim;
-    const eyebrow = HC.forYouEyebrow;
+    final scrim = HC.forYouScrim;
+    final eyebrow = HC.forYouEyebrow;
     return Pressable(
       scale: 0.98,
       onTap: () {},

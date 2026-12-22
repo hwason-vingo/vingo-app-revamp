@@ -8,63 +8,64 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 
 abstract final class HC {
-  // Greys (vg/grey/*)
-  static const grey875 = Color(0xFF222222); // section/title, card/title, card/price, banner/fallback
-  static const grey550 = Color(0xFF6A6A6A); // section/subtitle, card/meta, sold/item/name
-  static const grey450 = Color(0xFF9A9A9A); // card/was
-  static const grey250 = Color(0xFFB0B0B0); // card/separator
-  static const grey150 = Color(0xFFD1D1D1); // dots/inactive
-  static const grey75 = Color(0xFFEBEBEB); // section/action/bg
-  static const grey950 = Color(0xFF161616); // sell-banner/button/fg, sell-cat/title, tile label
+  // Greys (vg/grey/*) — dark values from the Home semantic tokens (§05 Home, 2633:2013).
+  static Color get grey875 => VTheme.pick(const Color(0xFF222222), const Color(0xFFF5F5F7)); // section/title, card/title, card/price, banner/fallback
+  static Color get grey550 => VTheme.pick(const Color(0xFF6A6A6A), const Color(0xFFB4B4BD)); // section/subtitle, card/meta, sold/item/name
+  static Color get grey450 => VTheme.pick(const Color(0xFF9A9A9A), const Color(0xFF8E8E98)); // card/was
+  static Color get grey250 => VTheme.pick(const Color(0xFFB0B0B0), const Color(0xFF5C5C66)); // card/separator
+  static Color get grey150 => VTheme.pick(const Color(0xFFD1D1D1), const Color(0xFF3A3A41)); // dots/inactive
+  static Color get grey75 => VTheme.pick(const Color(0xFFEBEBEB), const Color(0xFF242428)); // section/action/bg
+  static Color get grey950 => VTheme.pick(const Color(0xFF161616), const Color(0xFFF5F5F7)); // sell-banner/button/fg, sell-cat/title, tile label
 
-  static const brand = Color(0xFF5A2EF5); // sell-cat/link, condition/sealed
+  static Color get brand => VTheme.pick(const Color(0xFF5A2EF5), const Color(0xFFC0B2EF)); // sell-cat/link, condition/sealed
 
   // Banner
   // For You palette (Category theme/ tint/ scrim/ eyebrow/for-you): light purple, a step lighter than Music.
-  static const forYouTheme = Color(0xFFCDBBF7);
-  static const forYouTint = Color(0xFFEEE8FC);
-  static const forYouScrim = Color(0xFF1E1046);
-  static const forYouEyebrow = Color(0xFFDACDFB);
+  static Color get forYouTheme => VTheme.pick(const Color(0xFFCDBBF7), const Color(0xFF6143A3));
+  static Color get forYouTint => VTheme.pick(const Color(0xFFEEE8FC), const Color(0xFF3D2C63));
+  static Color get forYouScrim => VTheme.pick(const Color(0xFF1E1046), const Color(0xFF181121));
+  static Color get forYouEyebrow => VTheme.pick(const Color(0xFFDACDFB), const Color(0xFFE5D8FB));
 
   // Product card
-  static const wishlistBg = Color(0xE0FFFFFF); // alpha/white-88
-  static const heartOn = Color(0xFFFF4C36);
+  static Color get wishlistBg => VTheme.pick(const Color(0xE0FFFFFF), const Color(0xB80F0F11)); // alpha/white-88 → card/wishlist/bg
+  static Color get heartOn => VTheme.pick(const Color(0xFFFF4C36), const Color(0xFFF19B9A)); // card/wishlist/icon-active
 
   // Sell banner
-  static const sellStart = forYouScrim; // sell-banner/bg/start → scrim/for-you
-  static const sellEnd = Color(0xFF3B267A);
-  static const sellSubtitle = Color(0xFFB9B4CC);
+  static Color get sellStart => forYouScrim; // sell-banner/bg/start → scrim/for-you
+  static Color get sellEnd => VTheme.pick(const Color(0xFF3B267A), const Color(0xFF6143A3));
+  static const sellSubtitle = Color(0xFFB9B4CC); // unchanged
 
   // Glass condition chip (Home/Condition chip 981:1959, product card chip): ink 32 % + blur + 28 % white rim
   static const glassFill = Color(0x521A1A1A);
   static const glassRim = Color(0x47FFFFFF);
 
   // Product card "% off" pill (930:983 Savings row)
-  static const offPillBg = Color(0xFFE3F5EA);
+  static Color get offPillBg => VTheme.pick(const Color(0xFFE3F5EA), const Color(0xFF0F2E1C)); // card/save/bg
 
   // Semantic colours used by the rail card (04b) and catch-up cards (14) — vg/color/*
-  static const textTertiary = Color(0xFF8C8C8C); // text/tertiary
-  static const textTrust = Color(0xFF00681C); // text/trust (Trending tab, Paid chip)
-  static const blue500 = Color(0xFF31A7FE); // brand/blue/500 (Verified tag)
-  static const warningSubtle = Color(0xFFFFF4BF); // bg/warning-subtle
-  static const textWarning = Color(0xFF997400); // text/warning
-  static const errorSubtle = Color(0xFFFFC9C3); // bg/error-subtle
-  static const textError = Color(0xFF990000); // text/error
-  static const trustSubtle = Color(0xFFB5F0D9); // bg/trust-subtle
-  static const navBlue = Color(0xFF9FD3FE); // Home/Nav item · Blue selected chip (catch-up bar accents)
+  static Color get textTertiary => VTheme.pick(const Color(0xFF8C8C8C), const Color(0xFF8E8E98)); // text/tertiary
+  static Color get textTrust => VTheme.pick(const Color(0xFF00681C), const Color(0xFFA6F2C3)); // text/trust (Trending tab, Paid chip)
+  static const blue500 = Color(0xFF31A7FE); // brand/blue/500 (Verified tag), surface/block/blue unchanged
+  static Color get warningSubtle => VTheme.pick(const Color(0xFFFFF4BF), const Color(0xFF2A240C)); // bg/warning-subtle
+  static Color get textWarning => VTheme.pick(const Color(0xFF997400), const Color(0xFFECE3A3)); // text/warning
+  static Color get errorSubtle => VTheme.pick(const Color(0xFFFFC9C3), const Color(0xFF371B1A)); // bg/error-subtle
+  static Color get textError => VTheme.pick(const Color(0xFF990000), const Color(0xFFFAD1D2)); // text/error
+  static Color get trustSubtle => VTheme.pick(const Color(0xFFB5F0D9), const Color(0xFF0F2E1C)); // bg/trust-subtle
+  static Color get navBlue => VTheme.pick(const Color(0xFF9FD3FE), const Color(0x33CBACF8)); // Home/Nav item · Blue selected chip → nav/item/selected/bg
 }
 
 /// Item condition grades. On photos the chip is glass (white label) with a dot in [dot]
 /// (Dec 18 handoff); [color] is the grade's text colour (compact recent rows).
 enum Condition {
-  likeNew('Like new', Color(0xFF0E7A3A), Color(0xFF0ACE82)),
-  good('Good', Color(0xFF1D4ED8), Color(0xFF31A7FE)),
-  fair('Fair', Color(0xFFB45F06), Color(0xFFFFDA2A)),
-  sealed('Sealed', Color(0xFF5A2EF5), Color(0xFFCBACF8));
+  likeNew('Like new', Color(0xFF0E7A3A), Color(0xFF0ACE82), Color(0xFFA6F2C3)), // condition/like-new/fg
+  good('Good', Color(0xFF1D4ED8), Color(0xFF31A7FE), Color(0xFFD1E4FC)), // condition/good/fg
+  fair('Fair', Color(0xFFB45F06), Color(0xFFFFDA2A), Color(0xFFECE3A3)), // condition/fair/fg
+  sealed('Sealed', Color(0xFF5A2EF5), Color(0xFFCBACF8), Color(0xFFE5D8FB)); // no dark token yet: soft/purple
 
-  const Condition(this.label, this.color, this.dot);
+  const Condition(this.label, this._color, this.dot, this._darkColor);
   final String label;
-  final Color color, dot;
+  final Color _color, dot, _darkColor;
+  Color get color => VTheme.pick(_color, _darkColor);
 }
 
 /// Asset paths (assets/vingo/home, exported from Figma).

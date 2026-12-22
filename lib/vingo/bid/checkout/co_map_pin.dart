@@ -187,7 +187,7 @@ class _MapPinPageState extends State<MapPinPage> with TickerProviderStateMixin {
                   ),
                   child: Row(
                     children: [
-                      const VSvg(CoAsset.pin, size: 16, color: CoC.icon3),
+                      VSvg(CoAsset.pin, size: 16, color: CoC.icon3),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -239,7 +239,7 @@ class _MapPinPageState extends State<MapPinPage> with TickerProviderStateMixin {
             height: sheetH,
             child: Container(
               padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: VC.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 boxShadow: coFloating,

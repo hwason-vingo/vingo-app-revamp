@@ -188,7 +188,7 @@ class _CornerTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: VC.white,
         borderRadius: BorderRadius.only(topLeft: Radius.circular(16), bottomRight: Radius.circular(12)),
       ),
@@ -295,7 +295,7 @@ class RailSection extends StatelessWidget {
                     children: [
                       Text(linkLabel, style: VFont.pjs(13, FontWeight.w700, VC.text2)),
                       const SizedBox(width: 4),
-                      const VSvg(HA.arrow14, size: 14, color: VC.text2),
+                      VSvg(HA.arrow14, size: 14, color: VC.text2),
                     ],
                   ),
                 ),

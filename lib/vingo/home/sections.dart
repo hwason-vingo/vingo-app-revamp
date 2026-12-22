@@ -70,7 +70,7 @@ class SectionHeader extends StatelessWidget {
               width: 34,
               height: 34,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(color: HC.grey75, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: HC.grey75, shape: BoxShape.circle),
               child: const VSvg(HA.arrow18, size: 18),
             ),
           ),
@@ -332,7 +332,7 @@ class SellBannerSection extends StatelessWidget {
           height: 132,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient: const LinearGradient(colors: [HC.sellStart, HC.sellEnd]),
+            gradient: LinearGradient(colors: [HC.sellStart, HC.sellEnd]),
           ),
           clipBehavior: Clip.antiAlias,
           child: LayoutBuilder(
@@ -691,7 +691,7 @@ class SellCategoriesSection extends StatelessWidget {
                 children: [
                   Text(HomeCopy.sellCatLink, style: VFont.pjs(13, FontWeight.w700, HC.brand)),
                   const SizedBox(width: 4),
-                  const VSvg(HA.arrow14, size: 14, color: HC.brand),
+                  VSvg(HA.arrow14, size: 14, color: HC.brand),
                 ],
               ),
             ),

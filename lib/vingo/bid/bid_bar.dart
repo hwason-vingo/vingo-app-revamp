@@ -128,7 +128,7 @@ class _BidBottomBarState extends State<BidBottomBar> with TickerProviderStateMix
         clipBehavior: Clip.none,
         children: [
           // White fade behind the bar (Figma gradient, 225 tall to the screen edge).
-          const Positioned(
+          Positioned(
             left: 0,
             right: 0,
             bottom: 0,
@@ -140,10 +140,10 @@ class _BidBottomBarState extends State<BidBottomBar> with TickerProviderStateMix
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Color(0x00FFFFFF),
-                      Color(0x59FFFFFF),
-                      Color(0xB3FFFFFF),
-                      Color(0xEBFFFFFF),
+                      VC.white.withAlpha(0x00),
+                      VC.white.withAlpha(0x59),
+                      VC.white.withAlpha(0xB3),
+                      VC.white.withAlpha(0xEB),
                       VC.white,
                       VC.white,
                     ],
@@ -354,7 +354,7 @@ class _StatusPill extends StatelessWidget {
                     key: const ValueKey('rank'),
                     width: 28,
                     height: 28,
-                    decoration: const BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: VC.white, shape: BoxShape.circle),
                     alignment: Alignment.center,
                     child: TweenAnimationBuilder<double>(
                       tween: Tween(begin: (fromRank ?? data.rank!).toDouble(), end: data.rank!.toDouble()),

@@ -98,7 +98,7 @@ class _PreviousDropPageState extends State<PreviousDropPage> with SingleTickerPr
               bottom: 0,
               child: Column(
                 children: [
-                  const IgnorePointer(
+                  IgnorePointer(
                     child: SizedBox(
                       height: 32,
                       child: DecoratedBox(
@@ -106,7 +106,7 @@ class _PreviousDropPageState extends State<PreviousDropPage> with SingleTickerPr
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color(0x00FFFFFF), VC.white],
+                            colors: [VC.white.withAlpha(0x00), VC.white],
                           ),
                         ),
                       ),
@@ -231,7 +231,7 @@ class _Content extends StatelessWidget {
   final VoidCallback onFollow;
 
   static const _gap = SizedBox(height: 18);
-  static const _divider = SizedBox(
+  static Widget get _divider => SizedBox(
     width: double.infinity,
     height: 1,
     child: ColoredBox(color: EvC.border),

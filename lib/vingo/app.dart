@@ -40,7 +40,7 @@ class VingoFinalApp extends StatelessWidget {
         scaffoldBackgroundColor: VC.white,
         canvasColor: VC.white,
         fontFamily: 'PlusJakartaSans',
-        colorScheme: const ColorScheme.light(primary: VC.ink, secondary: VC.yellow500, surface: VC.white),
+        colorScheme: ColorScheme.light(primary: VC.ink, secondary: VC.yellow500, surface: VC.white),
         splashFactory: NoSplash.splashFactory,
         highlightColor: Colors.transparent,
         // iOS-style pushes with edge-swipe back on every platform (the app is designed for iPhone).

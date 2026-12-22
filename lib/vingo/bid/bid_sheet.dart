@@ -139,7 +139,7 @@ class _SheetHostState<T> extends State<_SheetHost<T>> with SingleTickerProviderS
                     onTap: _close,
                     child: Opacity(
                       opacity: v.clamp(0.0, 1.0),
-                      child: const ColoredBox(color: BidC.sheetScrim),
+                      child: ColoredBox(color: BidC.sheetScrim),
                     ),
                   ),
                 ),
@@ -157,7 +157,7 @@ class _SheetHostState<T> extends State<_SheetHost<T>> with SingleTickerProviderS
             onVerticalDragEnd: _dragEnd,
             child: Container(
               key: _sheetKey,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: VC.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
                 boxShadow: BidShadow.floating,
@@ -167,7 +167,7 @@ class _SheetHostState<T> extends State<_SheetHost<T>> with SingleTickerProviderS
                 clipBehavior: Clip.none,
                 children: [
                   // Grabber 40 × 5 at y 8 (the content starts at y 30).
-                  const Positioned(
+                  Positioned(
                     top: -22,
                     left: 0,
                     right: 0,
@@ -217,7 +217,7 @@ class SheetHeader extends StatelessWidget {
           child: Container(
             width: 36,
             height: 36,
-            decoration: const BoxDecoration(color: VC.bg2, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: VC.bg2, shape: BoxShape.circle),
             alignment: Alignment.center,
             child: Transform.rotate(angle: -math.pi / 4, child: const VSvg(BidAssets.plus, size: 18)),
           ),

@@ -109,7 +109,7 @@ class CoButton extends StatelessWidget {
 class CoDivider extends StatelessWidget {
   const CoDivider({super.key});
   @override
-  Widget build(BuildContext context) => const SizedBox(height: 1, width: double.infinity, child: ColoredBox(color: CoC.border));
+  Widget build(BuildContext context) => SizedBox(height: 1, width: double.infinity, child: ColoredBox(color: CoC.border));
 }
 
 /// Icon + two-line text (+ optional grey chevron) row used across the frames.
@@ -147,7 +147,7 @@ class CoInfoRow extends StatelessWidget {
             ],
           ),
         ),
-        if (chevron) const VSvg(CoAsset.chevron, size: 16, color: CoC.icon3),
+        if (chevron) VSvg(CoAsset.chevron, size: 16, color: CoC.icon3),
       ],
     );
     if (onTap == null) return row;
@@ -171,7 +171,7 @@ class CoBottomBar extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const IgnorePointer(
+        IgnorePointer(
           child: SizedBox(
             height: 32,
             width: double.infinity,
@@ -180,7 +180,7 @@ class CoBottomBar extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x00FFFFFF), Color(0xFFFFFFFF)],
+                  colors: [VC.white.withAlpha(0x00), VC.white],
                 ),
               ),
             ),
@@ -380,7 +380,7 @@ class CoMapPin extends StatelessWidget {
                       border: Border.all(color: VC.white, width: 3),
                       boxShadow: coFloating,
                     ),
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 12,
                       height: 12,
                       child: DecoratedBox(decoration: BoxDecoration(color: VC.ink, shape: BoxShape.circle)),

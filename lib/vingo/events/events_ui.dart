@@ -11,10 +11,12 @@ import '../widgets/primitives.dart';
 
 /// Area tokens that the shared theme does not name.
 abstract final class EvC {
-  static const border = Color(0xFFD1D1D1); // vg/color/border-default (dividers, chart baseline)
+  static Color get border => VTheme.pick(const Color(0xFFD1D1D1), const Color(0xFF3A3A41)); // vg/color/border-default (dividers, chart baseline)
 
-  /// "Glass/Chip" effect (back button, share, "Ended" chip on the previous-drop page).
-  static const glassChip = [
+  /// "Glass/Chip" effect (back button, share, "Ended" chip on the previous-drop page). Dark: the
+  /// drop-shadow part of Dark/Elevation 2 (header buttons).
+  static List<BoxShadow> get glassChip => VTheme.pick(_glassChip, VShadow.darkElevation2);
+  static const _glassChip = [
     BoxShadow(color: Color(0x0F000000), offset: Offset(0, 4), blurRadius: 12),
     BoxShadow(color: Color(0x1A000000), offset: Offset(0, 1), blurRadius: 3),
   ];
@@ -37,7 +39,7 @@ class EventsBackdrop extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        const Positioned(
+        Positioned(
           left: 0,
           right: 0,
           top: 0,
@@ -53,7 +55,7 @@ class EventsBackdrop extends StatelessWidget {
             ),
           ),
         ),
-        const Positioned(
+        Positioned(
           left: 0,
           right: 0,
           top: topRun,
@@ -102,7 +104,7 @@ class ArrowButton extends StatelessWidget {
     child: Container(
       width: 38,
       height: 38,
-      decoration: const BoxDecoration(color: VC.ink, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: VC.ink, shape: BoxShape.circle),
       alignment: Alignment.center,
       child: const VSvg('assets/vingo/common/ic_arrow_right_white.svg', size: 18),
     ),
@@ -137,14 +139,16 @@ class InkGlass extends StatelessWidget {
     this.padding,
     this.border = 0.867,
     this.shadows = VShadow.chip,
-    this.color = VC.ink,
+    this.color,
   });
   final Widget child;
   final double? size;
   final EdgeInsetsGeometry? padding;
   final double border;
   final List<BoxShadow> shadows;
-  final Color color;
+
+  /// Fill; null = [VC.ink].
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -153,7 +157,7 @@ class InkGlass extends StatelessWidget {
     padding: padding,
     alignment: size == null ? null : Alignment.center,
     decoration: BoxDecoration(
-      color: color,
+      color: color ?? VC.ink,
       borderRadius: BorderRadius.circular(999),
       border: Border.all(color: VC.white, width: border),
       boxShadow: shadows,

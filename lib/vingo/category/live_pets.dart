@@ -65,7 +65,7 @@ class LivePetsCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         child: Stack(
           children: [
-            const Positioned.fill(child: ColoredBox(color: VC.white)),
+            Positioned.fill(child: ColoredBox(color: VC.white)),
             // Photo: 166.67 % × 128.21 % of the card at (−50 %, −25.64 %).
             Positioned.fill(
               child: LayoutBuilder(
@@ -105,7 +105,7 @@ class LivePetsCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const VSvg('$_kPetAssets/paw.svg', size: 14, color: VC.ink),
+                    VSvg('$_kPetAssets/paw.svg', size: 14, color: VC.ink),
                     const SizedBox(width: 6),
                     Text('Live pets', style: VFont.onest(12, FontWeight.w600, VC.ink, height: null)),
                   ],
@@ -274,7 +274,7 @@ class _LivePetsSheetState extends State<LivePetsSheet> {
         transform: Matrix4.translationValues(0, _drag, 0),
         width: VFrame.width,
         padding: EdgeInsets.only(bottom: bottom > 34 ? bottom : 34),
-        decoration: const BoxDecoration(color: VC.white, borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+        decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -518,7 +518,7 @@ class _SearchPageState extends State<SearchPage> {
     return Container(
       height: 52,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: VC.white,
         borderRadius: BorderRadius.all(Radius.circular(999)),
         boxShadow: [

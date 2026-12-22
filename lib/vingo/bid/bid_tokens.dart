@@ -9,38 +9,38 @@ import '../theme.dart';
 
 abstract final class BidC {
   /// vg/color/border-default (#D1D1D1) — chips, dividers, ruler ticks.
-  static const border = Color(0xFFD1D1D1);
+  static Color get border => VTheme.pick(const Color(0xFFD1D1D1), const Color(0xFF3A3A41));
 
   /// vg/color/text-tertiary as used in these frames (#8C8C8C).
-  static const text3 = Color(0xFF8C8C8C);
+  static Color get text3 => VTheme.pick(const Color(0xFF8C8C8C), const Color(0xFF8E8E98));
 
-  /// vg/brand/red-500 in the bid frames (#FF4C36; theme.dart's VC.red500 is #FF5A47).
+  /// vg/brand/red-500 in the bid frames (#FF4C36) — bg/live, unchanged in dark.
   static const red500 = Color(0xFFFF4C36);
 
-  /// vg/brand/red-100 ("Live" pill).
-  static const red100 = Color(0xFFFFC9C3);
+  /// vg/brand/red-100 ("Live" pill) — bg/live-subtle.
+  static Color get red100 => VTheme.pick(const Color(0xFFFFC9C3), const Color(0xFF371B1A));
 
-  /// Sheet scrim: vg/color/bg-inverse at 45 %.
-  static const sheetScrim = Color(0x731A1A1A);
+  /// Sheet scrim: vg/color/bg-inverse at 45 % (sheet/scrim #1A1A1A → #000000, same opacity).
+  static Color get sheetScrim => VTheme.pick(const Color(0x731A1A1A), const Color(0x73000000));
 
   /// Reactions scrim: white at 62 % (#FFFFFF9E); full-screen burst: white at 72 %.
   static const reactScrim = 0.62;
   static const burstScrim = 0.72;
 
   /// PDP trust cards (Guaranteed by Vingo, Verification rail, Meet the seller) — 2080:2516 / 2080:2541.
-  static const cardInk = Color(0xFF171B24); // text/primary
-  static const cardMuted = Color(0xFF5A616F); // text/secondary
-  static const cardBorder = Color(0xFFE9ECF0); // border/default
-  static const successSurface = Color(0xFFECFDF3); // feedback/success-surface
-  static const verifyBg = Color(0xFFECE4FB); // verify-rail/bg
-  static const verifyTitle = Color(0xFF693CB6); // verify-rail/title
-  static const sellerAvatarText = Color(0xFF0A6BB5); // brand/blue/on-surface
-  static const videoControl = Color(0x66000000); // functional-video/control-bg
-  static const infoBorder = Color(0xFF84CAFF); // functional/info-200 (condition chip)
-  static const blueAccent = Color(0xFF31A7FE); // brand/blue/accent
-  static const addressBg = Color(0x66E5D6FC); // delivery address row
-  static const deliveryFrom = Color(0x66B5F0D9); // free-delivery row gradient start
-  static const deliveryTo = Color(0x66FAFBFC); // free-delivery row gradient end
+  static Color get cardInk => VTheme.pick(const Color(0xFF171B24), const Color(0xFFF5F5F7)); // text/primary
+  static Color get cardMuted => VTheme.pick(const Color(0xFF5A616F), const Color(0xFFB4B4BD)); // text/secondary
+  static Color get cardBorder => VTheme.pick(const Color(0xFFE9ECF0), const Color(0xFF2E2E33)); // border/default → border/subtle
+  static Color get successSurface => VTheme.pick(const Color(0xFFECFDF3), const Color(0xFF0F2E1C)); // feedback/success-surface → bg/trust-subtle
+  static Color get verifyBg => VTheme.pick(const Color(0xFFECE4FB), const Color(0xFF271C3A)); // verify-rail/bg
+  static Color get verifyTitle => VTheme.pick(const Color(0xFF693CB6), const Color(0xFFE5D8FB)); // verify-rail/title
+  static Color get sellerAvatarText => VTheme.pick(const Color(0xFF0A6BB5), const Color(0xFFD1E4FC)); // brand/blue/on-surface → soft/blue
+  static const videoControl = Color(0x66000000); // functional-video/control-bg (unchanged)
+  static const infoBorder = Color(0xFF84CAFF); // functional/info-200 (condition chip) — no dark token yet
+  static const blueAccent = Color(0xFF31A7FE); // brand/blue/accent (unchanged)
+  static Color get addressBg => VTheme.pick(const Color(0x66E5D6FC), const Color(0x66271C3A)); // delivery address row (surface/tint/purple @ 40 %)
+  static Color get deliveryFrom => VTheme.pick(const Color(0x66B5F0D9), const Color(0x660F2E1C)); // free-delivery row gradient start (tint/green @ 40 %)
+  static Color get deliveryTo => VTheme.pick(const Color(0x66FAFBFC), const Color(0x661A1A1D)); // free-delivery row gradient end (bg/secondary @ 40 %)
 }
 
 /// Figma text styles used by the PDP (names follow the handoff).
@@ -58,8 +58,9 @@ abstract final class BidText {
 }
 
 abstract final class BidShadow {
-  /// Elevation/3 Floating.
-  static const floating = [
+  /// Elevation/3 Floating (dark: Dark/Elevation 3 Floating).
+  static List<BoxShadow> get floating => VTheme.pick(_floating, VShadow.darkElevation3);
+  static const _floating = [
     BoxShadow(color: Color(0x29000000), offset: Offset(0, 12), blurRadius: 40),
     BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 12),
   ];
@@ -139,7 +140,7 @@ class Icon3d extends StatelessWidget {
 class BidDivider extends StatelessWidget {
   const BidDivider({super.key});
   @override
-  Widget build(BuildContext context) => const SizedBox(
+  Widget build(BuildContext context) => SizedBox(
     height: 1,
     width: double.infinity,
     child: ColoredBox(color: BidC.border),

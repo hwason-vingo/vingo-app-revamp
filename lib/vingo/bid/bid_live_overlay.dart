@@ -257,7 +257,7 @@ class TopBidderCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: _r,
         child: DecoratedBox(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -422,7 +422,7 @@ class _RimPainter extends CustomPainter {
       RRect.fromRectAndRadius(inner.deflate(0.5), const Radius.circular(21.5)),
       Paint()
         ..style = PaintingStyle.stroke
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [VC.white, Gold.rim, Gold.g700],

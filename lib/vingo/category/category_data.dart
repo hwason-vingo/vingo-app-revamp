@@ -4,15 +4,24 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import '../theme.dart';
 import '../widgets/cue.dart';
 
 const kCatAssets = 'assets/vingo/category';
 
 /// `theme/<c>` header canvas · `tint/<c>` filter-card fill · `scrim/<c>` banner scrim + sell tile ·
-/// `eyebrow/<c>` banner eyebrow.
+/// `eyebrow/<c>` banner eyebrow. [dark] holds the "Dark mode" values of the same four variables
+/// (Dark mode design system §05 Category, 2633:4964); the getters pick the set for the current mode.
 class CatColors {
-  const CatColors(this.theme, this.tint, this.scrim, this.eyebrow);
-  final Color theme, tint, scrim, eyebrow;
+  const CatColors(this._theme, this._tint, this._scrim, this._eyebrow, {this.dark});
+  final Color _theme, _tint, _scrim, _eyebrow;
+  final CatColors? dark;
+
+  CatColors get _set => VTheme.dark ? (dark ?? this) : this;
+  Color get theme => _set._theme;
+  Color get tint => _set._tint;
+  Color get scrim => _set._scrim;
+  Color get eyebrow => _set._eyebrow;
 }
 
 /// The recommended filter layouts from the read-me (§06): A grid · B compact row + budget chips ·
@@ -232,7 +241,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Electronics',
     explore: 'Electronics',
     title: 'Electronics',
-    colors: const CatColors(Color(0xFFC1E5FF), Color(0xFFDCEEFB), Color(0xFF0A2540), Color(0xFFC1E5FF)),
+    colors: const CatColors(Color(0xFFC1E5FF), Color(0xFFDCEEFB), Color(0xFF0A2540), Color(0xFFC1E5FF), dark: CatColors(Color(0xFF256781), Color(0xFF1A3F4F), Color(0xFF0C1B1E), Color(0xFFA6F3F4))),
     search: 'iPhone 15',
     layout: CatLayout.a,
     icon: 'electronics',
@@ -266,7 +275,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Collectibles',
     explore: 'Collectibles & Art',
     title: 'Collectibles & Art',
-    colors: const CatColors(Color(0xFFFFB874), Color(0xFFFDE8CC), Color(0xFF3A1A04), Color(0xFFFFC891)),
+    colors: const CatColors(Color(0xFFFFB874), Color(0xFFFDE8CC), Color(0xFF3A1A04), Color(0xFFFFC891), dark: CatColors(Color(0xFF843838), Color(0xFF602625), Color(0xFF1E1010), Color(0xFFF8CBCC))),
     search: 'Hot Wheels',
     layout: CatLayout.d,
     icon: 'collectibles',
@@ -297,7 +306,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Watches',
     explore: 'Watches & Jewellery',
     title: 'Watches & Jewellery',
-    colors: const CatColors(Color(0xFFE3CFA0), Color(0xFFF0E4D0), Color(0xFF2B1F06), Color(0xFFF1DDA8)),
+    colors: const CatColors(Color(0xFFE3CFA0), Color(0xFFF0E4D0), Color(0xFF2B1F06), Color(0xFFF1DDA8), dark: CatColors(Color(0xFF7E6F1A), Color(0xFF5D530E), Color(0xFF17180A), Color(0xFFECE3A3))),
     search: 'Seiko automatic',
     layout: CatLayout.c,
     icon: 'watches',
@@ -323,7 +332,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Gaming',
     explore: 'Gaming',
     title: 'Gaming Gear',
-    colors: const CatColors(Color(0xFFA3B8FF), Color(0xFFE0E7FC), Color(0xFF0B1A4A), Color(0xFFB9C8FF)),
+    colors: const CatColors(Color(0xFFA3B8FF), Color(0xFFE0E7FC), Color(0xFF0B1A4A), Color(0xFFB9C8FF), dark: CatColors(Color(0xFF3D458E), Color(0xFF2C3168), Color(0xFF10121F), Color(0xFFD5D7FC))),
     search: 'PS5 controller',
     layout: CatLayout.c,
     icon: 'gaming',
@@ -352,7 +361,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Photography',
     explore: 'Photography',
     title: 'Photography & Drones',
-    colors: const CatColors(Color(0xFFEDE58A), Color(0xFFF4EEC4), Color(0xFF2E2A05), Color(0xFFEDE58A)),
+    colors: const CatColors(Color(0xFFEDE58A), Color(0xFFF4EEC4), Color(0xFF2E2A05), Color(0xFFEDE58A), dark: CatColors(Color(0xFF7E6F1A), Color(0xFF5D530E), Color(0xFF17180A), Color(0xFFECE3A3))),
     search: 'Sony a7 III',
     layout: CatLayout.b,
     icon: 'photography',
@@ -373,7 +382,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Music',
     explore: 'Music',
     title: 'Musical Instruments',
-    colors: const CatColors(Color(0xFFC4AEF5), Color(0xFFE9E4FB), Color(0xFF1C1040), Color(0xFFD3C3FA)),
+    colors: const CatColors(Color(0xFFC4AEF5), Color(0xFFE9E4FB), Color(0xFF1C1040), Color(0xFFD3C3FA), dark: CatColors(Color(0xFF6143A3), Color(0xFF3D2C63), Color(0xFF181121), Color(0xFFE5D8FB))),
     search: 'Yamaha guitar',
     layout: CatLayout.c,
     icon: 'music',
@@ -399,7 +408,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Baby',
     explore: 'Baby',
     title: 'Baby Essentials',
-    colors: const CatColors(Color(0xFFFFC3D7), Color(0xFFFCE2EA), Color(0xFF3D0F22), Color(0xFFFFC3D7)),
+    colors: const CatColors(Color(0xFFFFC3D7), Color(0xFFFCE2EA), Color(0xFF3D0F22), Color(0xFFFFC3D7), dark: CatColors(Color(0xFF9D445A), Color(0xFF602332), Color(0xFF1E0F14), Color(0xFFFAD1DD))),
     search: 'baby stroller',
     layout: CatLayout.a,
     icon: 'kids_baby',
@@ -430,7 +439,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Pets',
     explore: 'Pets',
     title: 'Pets & Pet Supplies',
-    colors: const CatColors(Color(0xFF9FE0D6), Color(0xFFD9F2EE), Color(0xFF06302B), Color(0xFF9FE0D6)),
+    colors: const CatColors(Color(0xFF9FE0D6), Color(0xFFD9F2EE), Color(0xFF06302B), Color(0xFF9FE0D6), dark: CatColors(Color(0xFF256781), Color(0xFF1A3F4F), Color(0xFF0C1B1E), Color(0xFFA6F3F4))),
     search: 'dog crate',
     layout: CatLayout.b,
     icon: 'pets',
@@ -455,7 +464,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Sports',
     explore: 'Sports',
     title: 'Sports & Cycling',
-    colors: const CatColors(Color(0xFF9EE3B5), Color(0xFFDDF5E5), Color(0xFF06301A), Color(0xFF9EE3B5)),
+    colors: const CatColors(Color(0xFF9EE3B5), Color(0xFFDDF5E5), Color(0xFF06301A), Color(0xFF9EE3B5), dark: CatColors(Color(0xFF1A6836), Color(0xFF164C28), Color(0xFF0A1B11), Color(0xFFA6F2C3))),
     search: 'Btwin cycle',
     layout: CatLayout.a,
     icon: 'sports',
@@ -486,7 +495,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Appliances',
     explore: 'Appliances',
     title: 'Home Appliances',
-    colors: const CatColors(Color(0xFFB9CCE0), Color(0xFFE3EAF2), Color(0xFF102033), Color(0xFFC4D6EA)),
+    colors: const CatColors(Color(0xFFB9CCE0), Color(0xFFE3EAF2), Color(0xFF102033), Color(0xFFC4D6EA), dark: CatColors(Color(0xFF345288), Color(0xFF243C5E), Color(0xFF10151B), Color(0xFFD1E4FC))),
     search: 'LG washing machine',
     layout: CatLayout.a,
     icon: 'appliances',
@@ -514,7 +523,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Car & Bike',
     explore: 'Car & Bike',
     title: 'Car & Bike Accessories',
-    colors: const CatColors(Color(0xFFC7C9D1), Color(0xFFECEDF0), Color(0xFF1A1C22), Color(0xFFD3D5DC)),
+    colors: const CatColors(Color(0xFFC7C9D1), Color(0xFFECEDF0), Color(0xFF1A1C22), Color(0xFFD3D5DC), dark: CatColors(Color(0xFF4E4E4E), Color(0xFF373737), Color(0xFF141414), Color(0xFFE4E4E4))),
     search: 'car seat covers',
     layout: CatLayout.b,
     icon: 'car_bike',
@@ -539,7 +548,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Home & Garden',
     explore: 'Home & Garden',
     title: 'Home & Garden',
-    colors: const CatColors(Color(0xFFC5E59A), Color(0xFFE7F0D2), Color(0xFF16300A), Color(0xFFC5E59A)),
+    colors: const CatColors(Color(0xFFC5E59A), Color(0xFFE7F0D2), Color(0xFF16300A), Color(0xFFC5E59A), dark: CatColors(Color(0xFF1A6836), Color(0xFF164C28), Color(0xFF0A1B11), Color(0xFFA6F2C3))),
     search: 'air fryer',
     layout: CatLayout.a,
     icon: 'gardening',
@@ -571,7 +580,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Tools',
     explore: 'Tools & DIY',
     title: 'Tools & DIY',
-    colors: const CatColors(Color(0xFFFFCF66), Color(0xFFFFF0CC), Color(0xFF3A2A00), Color(0xFFFFD780)),
+    colors: const CatColors(Color(0xFFFFCF66), Color(0xFFFFF0CC), Color(0xFF3A2A00), Color(0xFFFFD780), dark: CatColors(Color(0xFF7E6F1A), Color(0xFF5D530E), Color(0xFF17180A), Color(0xFFECE3A3))),
     search: 'Bosch drill',
     layout: CatLayout.d,
     icon: 'tools',
@@ -598,7 +607,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Books',
     explore: 'Books & Hobbies',
     title: 'Books & Hobbies',
-    colors: const CatColors(Color(0xFF9ED9EC), Color(0xFFDFF2F8), Color(0xFF062C38), Color(0xFFA8E0F0)),
+    colors: const CatColors(Color(0xFF9ED9EC), Color(0xFFDFF2F8), Color(0xFF062C38), Color(0xFFA8E0F0), dark: CatColors(Color(0xFF345288), Color(0xFF243C5E), Color(0xFF10151B), Color(0xFFD1E4FC))),
     search: 'Harry Potter set',
     layout: CatLayout.c,
     icon: 'books',
@@ -624,7 +633,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Furniture',
     explore: 'Furniture',
     title: 'Furniture',
-    colors: const CatColors(Color(0xFFCFAF8E), Color(0xFFEFE3D6), Color(0xFF2E1E0C), Color(0xFFE2C7A8)),
+    colors: const CatColors(Color(0xFFCFAF8E), Color(0xFFEFE3D6), Color(0xFF2E1E0C), Color(0xFFE2C7A8), dark: CatColors(Color(0xFF934447), Color(0xFF5F272A), Color(0xFF211111), Color(0xFFFAD1D2))),
     search: 'study table',
     layout: CatLayout.c,
     icon: 'furniture',
@@ -650,7 +659,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Fashion',
     explore: 'Clothing',
     title: 'Clothing, Shoes & Accessories',
-    colors: const CatColors(Color(0xFFE4B5F0), Color(0xFFF6E6FA), Color(0xFF2F0B3A), Color(0xFFEBC4F5)),
+    colors: const CatColors(Color(0xFFE4B5F0), Color(0xFFF6E6FA), Color(0xFF2F0B3A), Color(0xFFEBC4F5), dark: CatColors(Color(0xFF6143A3), Color(0xFF3D2C63), Color(0xFF181121), Color(0xFFE5D8FB))),
     search: 'Nike Dunk',
     layout: CatLayout.d,
     icon: 'fashion',
@@ -678,7 +687,7 @@ final kCategoryDefs = <CategoryDef>[
     name: 'Beauty',
     explore: 'Beauty',
     title: 'Beauty & Health',
-    colors: const CatColors(Color(0xFFEBA58C), Color(0xFFFDE4D6), Color(0xFF3A1408), Color(0xFFF4BCA6)),
+    colors: const CatColors(Color(0xFFEBA58C), Color(0xFFFDE4D6), Color(0xFF3A1408), Color(0xFFF4BCA6), dark: CatColors(Color(0xFF9D445A), Color(0xFF602332), Color(0xFF1E0F14), Color(0xFFFAD1DD))),
     search: 'Dyson Airwrap',
     layout: CatLayout.b,
     icon: 'beauty',
@@ -710,7 +719,7 @@ CategoryDef? categoryNamed(String name) {
 }
 
 /// More Finds theme (More Finds · spec 2488:212): header #E2E2E8 · tint #F2F2F5 · scrim #1F1F26.
-const kMoreFindsColors = CatColors(Color(0xFFE2E2E8), Color(0xFFF2F2F5), Color(0xFF1F1F26), Color(0xFF1F1F26));
+const kMoreFindsColors = CatColors(Color(0xFFE2E2E8), Color(0xFFF2F2F5), Color(0xFF1F1F26), Color(0xFF1F1F26), dark: CatColors(Color(0xFF4E4E4E), Color(0xFF373737), Color(0xFF141414), Color(0xFFE4E4E4)));
 
 /// Category · More Finds · full screen (2486:19628): the eight listings of the mock, newest first.
 const kMoreFindsFeatured = [

@@ -212,7 +212,7 @@ class _CatchUpCardState extends State<CatchUpCard> with SingleTickerProviderStat
               ],
             ),
             const SizedBox(height: 16),
-            const SizedBox(height: 1, child: ColoredBox(color: VC.line)),
+            SizedBox(height: 1, child: ColoredBox(color: VC.line)),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -252,7 +252,7 @@ class _CatchUpCardState extends State<CatchUpCard> with SingleTickerProviderStat
                     children: [
                       Text(c.cta, style: VFont.pjs(13, FontWeight.w700, VC.white)),
                       const SizedBox(width: 6),
-                      const VSvg(HA.arrow14, size: 14, color: VC.white),
+                      VSvg(HA.arrow14, size: 14, color: VC.white),
                     ],
                   ),
                 ),
@@ -355,7 +355,7 @@ class _CatchUpBarState extends State<CatchUpBar> with TickerProviderStateMixin {
             width: 41,
             height: 41,
             padding: const EdgeInsets.all(2),
-            decoration: const BoxDecoration(color: HC.navBlue, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: HC.navBlue, shape: BoxShape.circle),
             child: ClipOval(child: ColoredBox(color: VC.bg2, child: Image.asset(c.photo, fit: BoxFit.cover))),
           ),
           const SizedBox(width: 10),
@@ -387,7 +387,7 @@ class _CatchUpBarState extends State<CatchUpBar> with TickerProviderStateMixin {
             width: 42,
             height: 42,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(color: HC.navBlue, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: HC.navBlue, shape: BoxShape.circle),
             child: AnimatedBuilder(
               animation: _nudge,
               builder: (_, child) => Transform.translate(offset: Offset(_nudgeX(_nudge.value), 0), child: child),

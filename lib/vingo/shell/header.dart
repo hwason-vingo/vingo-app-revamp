@@ -22,8 +22,9 @@ final kCategories = ['For You', for (final c in kCategoryDefs) c.name, 'More Fin
 
 /// Header canvas colour per tab: `header/theme/for-you` and `Category/theme/<category>`.
 /// More Finds: `Category/theme/more-finds` #E2E2E8 (pearl grey, More Finds · spec 2488:212).
-final kCategoryTheme = <String, Color>{
-  'For You': const Color(0xFFCDBBF7), // theme/for-you: light purple
+/// A getter, so it reads the light or dark palette each time ([VTheme]).
+Map<String, Color> get kCategoryTheme => {
+  'For You': VTheme.pick(const Color(0xFFCDBBF7), const Color(0xFF6143A3)), // theme/for-you: light purple
   for (final c in kCategoryDefs) c.name: c.colors.theme,
   'More Finds': kMoreFindsColors.theme,
 };
@@ -348,7 +349,7 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
               opacity: Curves.easeIn.transform(((t - 0.35) / 0.65).clamp(0.0, 1.0)),
               child: Transform.scale(
                 scaleX: Curves.easeOutBack.transform(((t - 0.35) / 0.65).clamp(0.0, 1.0)),
-                child: const DecoratedBox(
+                child: DecoratedBox(
                   decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.all(Radius.circular(2))),
                 ),
               ),
@@ -368,13 +369,13 @@ class _Canvas extends StatelessWidget {
   final Color color;
   final double events, topRun;
 
-  static const _fade = LinearGradient(
+  static LinearGradient get _fade => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0x00FFFFFF), Color(0x4DFFFFFF), Color(0x8CFFFFFF), Color(0xDBFFFFFF), Color(0xFFFFFFFF)],
+    colors: [VC.white.withAlpha(0x00), VC.white.withAlpha(0x4D), VC.white.withAlpha(0x8C), VC.white.withAlpha(0xDB), VC.white],
     stops: [0, .45, .7, .88, 1],
   );
-  static const _eventsGradient = LinearGradient(
+  static LinearGradient get _eventsGradient => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [VC.yellow200, VC.yellow100, VC.yellow50, VC.white],
@@ -404,9 +405,9 @@ class _Canvas extends StatelessWidget {
                 if (events > 0)
                   Opacity(
                     opacity: events,
-                    child: const DecoratedBox(decoration: BoxDecoration(gradient: _eventsGradient)),
+                    child: DecoratedBox(decoration: BoxDecoration(gradient: _eventsGradient)),
                   ),
-                const DecoratedBox(decoration: BoxDecoration(gradient: _fade)),
+                DecoratedBox(decoration: BoxDecoration(gradient: _fade)),
               ],
             ),
           ),

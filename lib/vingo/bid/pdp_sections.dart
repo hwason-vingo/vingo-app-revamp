@@ -379,7 +379,7 @@ class _ProductDetailsState extends State<_ProductDetails> {
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      border: i < _facts[_tab].length - 1 ? const Border(bottom: BorderSide(color: BidC.border)) : null,
+                      border: i < _facts[_tab].length - 1 ? Border(bottom: BorderSide(color: BidC.border)) : null,
                     ),
                     child: Row(
                       children: [
@@ -424,7 +424,7 @@ class _Seller extends StatelessWidget {
             width: 100,
             height: 100,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(color: VC.blue100, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: VC.blue100, shape: BoxShape.circle),
             child: Text('AM', style: VFont.pjs(24, FontWeight.w600, BidC.sellerAvatarText, height: 28 / 24, ls: -0.48)),
           ),
           const SizedBox(width: 12),
@@ -516,7 +516,7 @@ class _ChatWithSeller extends StatelessWidget {
                   Container(
                     width: 48,
                     height: 48,
-                    decoration: const BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: VC.white, shape: BoxShape.circle),
                     alignment: Alignment.center,
                     child: const VSvg('assets/vingo/bid/help_whatsapp.svg', size: 24),
                   ),
@@ -664,7 +664,7 @@ class _DeliveryDetails extends StatelessWidget {
         Container(
           height: 36,
           padding: const EdgeInsets.all(8),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             borderRadius: BorderRadius.horizontal(left: Radius.circular(8)),
             gradient: LinearGradient(colors: [BidC.deliveryFrom, BidC.deliveryTo]),
           ),
@@ -715,7 +715,7 @@ class _ReturnsPayments extends StatelessWidget {
     ],
   );
 
-  static const _rule = SizedBox(height: 1, width: double.infinity, child: ColoredBox(color: BidC.cardBorder));
+  static Widget get _rule => SizedBox(height: 1, width: double.infinity, child: ColoredBox(color: BidC.cardBorder));
 
   @override
   Widget build(BuildContext context) => Column(

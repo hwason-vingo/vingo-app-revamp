@@ -125,7 +125,7 @@ class _WonPayOverlayState extends State<WonPayOverlay> with TickerProviderStateM
                 onVerticalDragUpdate: _drag,
                 onVerticalDragEnd: _release,
                 child: DecoratedBox(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: VC.white,
                     borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
                     // Elevation/4 Sheet
@@ -334,7 +334,7 @@ class _StagePainter extends CustomPainter {
     canvas.drawRect(
       wash,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [Color(0x99F8D467), Gold.g50, VC.white],

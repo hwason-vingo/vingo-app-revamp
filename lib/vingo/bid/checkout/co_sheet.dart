@@ -95,7 +95,7 @@ class _SheetHostState extends State<_SheetHost> with SingleTickerProviderStateMi
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: _close,
-                child: Opacity(opacity: scrim, child: const ColoredBox(color: CoC.scrim)),
+                child: Opacity(opacity: scrim, child: ColoredBox(color: CoC.scrim)),
               ),
             ),
             Positioned(

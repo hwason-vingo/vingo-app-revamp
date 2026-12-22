@@ -681,7 +681,7 @@ class _RoundButton extends StatelessWidget {
     child: Container(
       width: 40,
       height: 40,
-      decoration: const BoxDecoration(color: VC.bg2, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: VC.bg2, shape: BoxShape.circle),
       alignment: Alignment.center,
       child: child,
     ),

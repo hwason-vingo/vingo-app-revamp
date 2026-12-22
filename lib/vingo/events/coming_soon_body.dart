@@ -188,7 +188,7 @@ class _RemindPill extends StatelessWidget {
             kind: CueKind.wobble,
             active: on,
             duration: const Duration(milliseconds: 720),
-            child: const VSvg('assets/vingo/common/ic_bell_white.svg', size: 15.6, color: VC.ink),
+            child: VSvg('assets/vingo/common/ic_bell_white.svg', size: 15.6, color: VC.ink),
           ),
           const SizedBox(width: 5.2),
           Text(on ? 'Reminded' : 'Remind me', style: VFont.onest(13.867, FontWeight.w600, VC.ink)),

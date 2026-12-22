@@ -229,7 +229,7 @@ class _HeaderState extends State<_Header> {
                       width: 38,
                       height: 38,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: VC.white, shape: BoxShape.circle),
                       child: const RotatedBox(quarterTurns: 2, child: VSvg('assets/vingo/category/ic_arrow_18.svg', size: 18)),
                     ),
                   ),

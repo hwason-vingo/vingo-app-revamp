@@ -291,7 +291,8 @@ HomeContent homeContentFor(String category) => switch (category) {
 
 // ── Browse categories (Figma 932:1032) ───────────────────────────────────
 
-const kCategoryShortcuts = [
+/// A getter, so the circles read the light or dark palette (VTheme).
+List<CategoryShortcut> get kCategoryShortcuts => [
   CategoryShortcut('Phones', HA.phones3d, HC.forYouTint),
   CategoryShortcut('Watches', HA.watches3d, HC.forYouTint),
   CategoryShortcut('Gaming', HA.gaming3d, HC.forYouTint),
@@ -346,7 +347,8 @@ const kSold = [
 
 // ── Sell categories (Figma 994:2361) ─────────────────────────────────────
 
-const kSellCategories = [
+/// A getter, so the tiles read the light or dark palette (VTheme).
+List<SellCategory> get kSellCategories => [
   SellCategory('Phone', HA.phones3d, HC.forYouTint),
   SellCategory('Watch', HA.watches3d, HC.forYouTint),
   SellCategory('Laptop', HA.laptops3d, HC.forYouTint),
