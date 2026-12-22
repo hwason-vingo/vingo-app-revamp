@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import '../widgets/edge.dart';
 import '../widgets/primitives.dart';
+import 'shell_style.dart';
 
 enum NavTab { home, explore, sell, bids, profile }
 
@@ -45,8 +47,10 @@ class BottomNav extends StatefulWidget {
 
   /// Events mode (Figma "Header & bottom nav · Events mode" 1763:1924): while the Home tab shows
   /// the Events hub (not Make a wish), the selected chip tint turns #FFE97F @20% with a yellow/700 icon (label stays slate/700).
+  /// Dark mode · Events (2711:11005): the chip turns #FFDA2A @20 %, icon and label stay #F5F5F7.
   static final eventsMode = ValueNotifier<bool>(false);
-  static const eventsSelectedBg = Color(0x33FFE97F), eventsSelectedFg = Color(0xFF997400);
+  static Color get eventsSelectedBg => ShellC.eventsSelectedBg;
+  static Color get eventsSelectedFg => ShellC.eventsSelectedFg;
 
   @override
   State<BottomNav> createState() => _BottomNavState();
@@ -107,10 +111,16 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
     const pillH = BottomNav._pillH, itemW = BottomNav._itemW, itemH = BottomNav._itemH;
     final bottom = BottomNav._gap + widget.bottomInset;
     final total = bottom + pillH + BottomNav._gap;
+    // Dark (2695:9289): night/200 pill, veil/white-10 border, Dark/Elevation 3 Floating + its top hairline.
     final pill = Container(
       height: pillH,
       padding: const EdgeInsets.all((pillH - itemH) / 2),
-      decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999), boxShadow: VShadow.navBar),
+      decoration: BoxDecoration(
+        color: ShellC.navBg,
+        border: ShellC.navBorder,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: VShadow.navBar,
+      ),
       child: LayoutBuilder(
         builder: (context, c) {
           final step = (c.maxWidth - itemW) / (_items.length - 1);
@@ -136,7 +146,7 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                           decoration: BoxDecoration(
                             color: c,
                             borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: VC.white, width: 0.5),
+                            border: Border.all(color: ShellC.navChipRim, width: 0.5),
                             boxShadow: const [
                               BoxShadow(color: Color(0x0A1A1A1A), blurRadius: 1),
                               BoxShadow(color: Color(0x141A1A1A), offset: Offset(0, 2), blurRadius: 6),
@@ -198,7 +208,12 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            Positioned(left: BottomNav._margin, right: BottomNav._margin, bottom: bottom, child: pill),
+            Positioned(
+              left: BottomNav._margin,
+              right: BottomNav._margin,
+              bottom: bottom,
+              child: TopEdge(color: VEdge.floating, child: pill),
+            ),
           ],
         ),
       ),
@@ -274,7 +289,8 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
                 'assets/vingo/nav/${widget.icon}_${widget.selected ? 'fill' : 'light'}.svg',
                 key: ValueKey((widget.selected, gold)),
                 size: 22,
-                color: gold ? BottomNav.eventsSelectedFg : null,
+                // Dark: every icon is #F5F5F7 (nav/item/fg), the selected one filled.
+                color: gold ? BottomNav.eventsSelectedFg : ShellC.icon,
               ),
             ),
           ),
