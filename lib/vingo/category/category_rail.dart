@@ -44,7 +44,7 @@ class CategoryRail extends StatelessWidget {
                   children: [
                     Text('View more', style: VFont.geist(15, FontWeight.w600, kCatMeta, height: 22 / 15)),
                     const SizedBox(width: 4),
-                    const VSvg('$kCatAssets/ic_view_more.svg', size: 16),
+                    VSvg('$kCatAssets/ic_view_more.svg', size: 16, color: VTheme.pick(null, kCatMeta)),
                   ],
                 ),
               ),

@@ -3,10 +3,11 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'category_data.dart';
+import 'category_style.dart';
 
-/// Category/Filter card label and meta colours (read-me "Text styles").
-const kCatLabel = Color(0xFF171B24);
-const kCatMeta = Color(0xFF5A616F);
+/// Category/Filter card label and meta colours (read-me "Text styles"; dark: filter-card/label · meta).
+Color get kCatLabel => CatC.label;
+Color get kCatMeta => CatC.meta;
 
 /// Filter-card sizes: label size (Onest SemiBold, 1.2) and inner padding.
 /// L 17 / 14 · M 15 / 12 · S 14 / 12 · XS 13 / 10 · 2XS 12 / 9.
@@ -23,11 +24,14 @@ enum FilterSize {
 
 /// Category/Filter card: tint fill, clipped, the sub-category art placed by its percentage rect,
 /// label (+ optional meta, 2 px under it) top-left. Taps open the sub-category results.
+///
+/// Dark: the category glow (scrim → tint 60 % → theme, to bottom right) inside a 1 px `tint` stroke,
+/// and the transparent cut-out art in the same rect.
 class FilterCard extends StatelessWidget {
   const FilterCard({
     super.key,
     required this.sub,
-    required this.tint,
+    required this.colors,
     required this.size,
     this.width,
     required this.height,
@@ -37,7 +41,7 @@ class FilterCard extends StatelessWidget {
   });
 
   final CatSub sub;
-  final Color tint;
+  final CatColors colors;
   final FilterSize size;
 
   /// Null = take the width the parent gives (flex grids).
@@ -61,10 +65,17 @@ class FilterCard extends StatelessWidget {
           builder: (context, box) {
             final w = box.maxWidth, h = height;
             final artW = w * sub.w, artH = h * sub.h;
+            final dark = VTheme.dark;
             return ClipRRect(
               borderRadius: BorderRadius.circular(radius),
-              child: ColoredBox(
-                color: tint,
+              child: DecoratedBox(
+                decoration: dark
+                    ? BoxDecoration(
+                        gradient: catGlow(colors.scrim, colors.tint, colors.theme),
+                        border: Border.all(color: colors.tint),
+                        borderRadius: BorderRadius.circular(radius),
+                      )
+                    : BoxDecoration(color: colors.tint),
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -74,7 +85,7 @@ class FilterCard extends StatelessWidget {
                       width: artW,
                       height: artH,
                       child: Image.asset(
-                        sub.asset,
+                        sub.artAsset,
                         fit: BoxFit.fill,
                         cacheWidth: (artW * dpr).round(),
                         filterQuality: FilterQuality.medium,

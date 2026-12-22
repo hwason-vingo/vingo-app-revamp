@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'category_data.dart';
+import 'category_style.dart';
 
 /// Category/Banner carousel: 324 × 270 cards (r24, gap 12, 16 side inset) that snap one at a
 /// time, the category scrim rising from the bottom, eyebrow / title / body / white CTA pill;
@@ -89,9 +90,12 @@ class _BannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = banner.plum ? const Color(0xFF1E1046) : colors.scrim;
-    final eyebrow = banner.plum ? const Color(0xFFDACDFB) : colors.eyebrow;
+    // Dark: every card (Bid smarter too) takes the category scrim and eyebrow.
+    final plum = banner.plum && !VTheme.dark;
+    final s = plum ? const Color(0xFF1E1046) : colors.scrim;
+    final eyebrow = plum ? const Color(0xFFDACDFB) : colors.eyebrow;
     final dpr = MediaQuery.devicePixelRatioOf(context);
+    final glow = VTheme.dark && banner.isArt;
     return Pressable(
       scale: 0.98,
       onTap: () {},
@@ -103,9 +107,13 @@ class _BannerCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              const ColoredBox(color: Color(0xFF222222)),
+              // Dark art banner: the category glow (scrim → tint 55 % → theme) under the cut-out.
+              if (glow)
+                DecoratedBox(decoration: BoxDecoration(gradient: catGlow(colors.scrim, colors.tint, colors.theme, mid: 0.55)))
+              else
+                ColoredBox(color: CatC.bannerFallback),
               Image.asset(
-                banner.asset,
+                banner.image,
                 fit: BoxFit.cover,
                 cacheWidth: (CategoryBanner.cardW * 1.25 * dpr).round(),
                 filterQuality: FilterQuality.medium,
@@ -135,21 +143,21 @@ class _BannerCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 300),
-                      child: Text(banner.title, style: VFont.pjs(24, FontWeight.w600, VC.white, height: 28 / 24, ls: -0.048)),
+                      child: Text(banner.title, style: VFont.pjs(24, FontWeight.w600, VC.onColour, height: 28 / 24, ls: -0.048)),
                     ),
                     if (banner.body != null) ...[
                       const SizedBox(height: 6),
-                      Text(banner.body!, style: VFont.manrope(13, FontWeight.w500, VC.white.withValues(alpha: 0.85), height: 18 / 13)),
+                      Text(banner.body!, style: VFont.manrope(13, FontWeight.w500, VC.onColour.withValues(alpha: 0.85), height: 18 / 13)),
                     ],
                     const SizedBox(height: 6 + 8),
                     Container(
                       height: 38,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999)),
+                      decoration: BoxDecoration(color: VC.onColour, borderRadius: BorderRadius.circular(999)),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(banner.cta, style: VFont.onest(14, FontWeight.w600, VC.ink, height: 1.2)),
+                          Text(banner.cta, style: VFont.onest(14, FontWeight.w600, VC.onLightColour, height: 1.2)),
                           const SizedBox(width: 6),
                           const VSvg('$kCatAssets/ic_banner_arrow.svg', size: 14),
                         ],
@@ -158,6 +166,16 @@ class _BannerCard extends StatelessWidget {
                   ],
                 ),
               ),
+              // Dark: photos are never dimmed and get a veil white-10 hairline edge.
+              if (VTheme.dark)
+                IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: VEdge.photo),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -187,7 +205,7 @@ class _Dots extends StatelessWidget {
                 width: lerpDouble(6, 18, k),
                 height: 6,
                 decoration: BoxDecoration(
-                  color: Color.lerp(const Color(0xFFD1D1D1), VC.ink, k),
+                  color: Color.lerp(CatC.dotIdle, CatC.dotOn, k),
                   borderRadius: BorderRadius.circular(3),
                 ),
               );
