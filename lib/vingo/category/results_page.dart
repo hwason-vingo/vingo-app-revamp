@@ -522,3 +522,27 @@ class CatChip extends StatelessWidget {
     );
   }
 }
+
+/// Filters pill (count badge) — used by the failure-state demo pages.
+class CatFiltersButton extends StatelessWidget {
+  const CatFiltersButton({super.key, required this.count});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = count > 0;
+    return Pressable(
+      scale: 0.95,
+      onTap: () {},
+      child: AnimatedContainer(
+        duration: VMotion.fast,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(color: on ? kCatLabel : CatC.chip, borderRadius: BorderRadius.circular(999)),
+        child: Text(
+          on ? 'Filters · $count' : 'Filters',
+          style: VFont.geist(13, FontWeight.w600, on ? VC.white : kCatLabel, height: 17 / 13),
+        ),
+      ),
+    );
+  }
+}
