@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../bid/bid_models.dart' show inr;
+import '../bid/dark_paint.dart';
 import '../theme.dart';
 import '../widgets/cue.dart';
 import '../widgets/primitives.dart';
@@ -199,7 +200,7 @@ class _Hero extends StatelessWidget {
                 children: [
                   const VSvg('$_ev/ic_check_white.svg', size: 13),
                   const SizedBox(width: 6),
-                  Text(drop.ended, style: VFont.manrope(12, FontWeight.w700, VC.white)),
+                  Text(drop.ended, style: VFont.manrope(12, FontWeight.w700, VC.onColour)),
                 ],
               ),
             ),
@@ -247,7 +248,7 @@ class _Content extends StatelessWidget {
         children: [
           Row(
             children: [
-              const VSvg('$_ev/ic_sparkle_grey.svg', size: 14),
+              VSvg('$_ev/ic_sparkle_grey.svg', size: 14, color: darkTint(DarkInk.night700)),
               const SizedBox(width: 6),
               Text(drop.round, style: text2),
             ],
@@ -345,7 +346,7 @@ class _Winner extends StatelessWidget {
                 height: 20,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: VC.yellow500,
+                  color: VTheme.pick(VC.yellow500, DarkInk.accentYellow), // rank-tile/crown-bg
                   shape: BoxShape.circle,
                   border: Border.all(color: VC.white, width: 2),
                 ),
@@ -412,7 +413,7 @@ class _Seller extends StatelessWidget {
               children: [
                 Text('Dropped by rahul.diecast', style: VFont.bodySmallStrong),
                 const SizedBox(width: 4),
-                const VSvg('$_ev/ic_verified.svg', size: 14),
+                VSvg('$_ev/ic_verified.svg', size: 14, color: darkTint(DarkInk.night900)),
               ],
             ),
             Text('4.9 ★ · 112 sold', style: VFont.caption),
@@ -451,7 +452,10 @@ class _RemindCta extends StatelessWidget {
     scale: 0.97,
     child: Container(
       height: 56,
-      decoration: BoxDecoration(color: VC.yellow500, borderRadius: BorderRadius.circular(999)),
+      // cta/primary: yellow; dark: accent/yellow → soft/yellow + Dark/Elevation 3.
+      decoration: VTheme.dark
+          ? BoxDecoration(gradient: DarkInk.cta(), borderRadius: BorderRadius.circular(999), boxShadow: DarkInk.elevation3)
+          : BoxDecoration(color: VC.yellow500, borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -469,7 +473,7 @@ class _RemindCta extends StatelessWidget {
             child: Text(
               on ? 'Reminder set · next $event' : 'Remind me · next $event',
               key: ValueKey(on),
-              style: VFont.onest(16, FontWeight.w600, VC.ink),
+              style: VFont.onest(16, FontWeight.w600, VC.onLightColour),
             ),
           ),
         ],

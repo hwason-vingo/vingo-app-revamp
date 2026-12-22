@@ -96,7 +96,7 @@ class _Featured extends StatelessWidget {
     const r = DropCard.radius;
     return Container(
       height: 232,
-      decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.circular(r), boxShadow: VShadow.card()),
+      decoration: BoxDecoration(color: VC.onLightColour, borderRadius: BorderRadius.circular(r), boxShadow: VShadow.card()),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(r),
         child: Stack(
@@ -118,7 +118,7 @@ class _Featured extends StatelessWidget {
                           children: [
                             const VSvg('assets/vingo/common/ic_sparkle_white.svg', size: 11.267),
                             const SizedBox(width: 4.333),
-                            Text(drop.event, style: VFont.manrope(10.4, FontWeight.w700, VC.white.withValues(alpha: .8))),
+                            Text(drop.event, style: VFont.manrope(10.4, FontWeight.w700, VC.onColour.withValues(alpha: .8))),
                           ],
                         ),
                         const SizedBox(height: 5.2),
@@ -126,12 +126,12 @@ class _Featured extends StatelessWidget {
                           drop.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: VFont.pjs(20.8, FontWeight.w600, VC.white, height: 1.2, ls: -0.416),
+                          style: VFont.pjs(20.8, FontWeight.w600, VC.onColour, height: 1.2, ls: -0.416),
                         ),
                         const SizedBox(height: 5.2),
                         Text(
                           '${count(drop.waiting)} waiting',
-                          style: VFont.manrope(13.618, FontWeight.w500, VC.white.withValues(alpha: .75)),
+                          style: VFont.manrope(13.618, FontWeight.w500, VC.onColour.withValues(alpha: .75)),
                         ),
                       ],
                     ),
@@ -160,7 +160,7 @@ class _DateChip extends StatelessWidget {
       children: [
         const VSvg('assets/vingo/common/ic_clock_white.svg', size: 11.267),
         const SizedBox(width: 5.2),
-        Text(text, style: VFont.manrope(10.4, FontWeight.w700, VC.white)),
+        Text(text, style: VFont.manrope(10.4, FontWeight.w700, VC.onColour)),
       ],
     ),
   );
@@ -180,7 +180,7 @@ class _RemindPill extends StatelessWidget {
       curve: Curves.easeOut,
       height: 45.067,
       padding: const EdgeInsets.symmetric(horizontal: 18),
-      decoration: BoxDecoration(color: on ? VC.yellow500 : VC.white, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: on ? VC.yellow500 : VC.onColour, borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -188,10 +188,10 @@ class _RemindPill extends StatelessWidget {
             kind: CueKind.wobble,
             active: on,
             duration: const Duration(milliseconds: 720),
-            child: VSvg('assets/vingo/common/ic_bell_white.svg', size: 15.6, color: VC.ink),
+            child: VSvg('assets/vingo/common/ic_bell_white.svg', size: 15.6, color: VC.onLightColour),
           ),
           const SizedBox(width: 5.2),
-          Text(on ? 'Reminded' : 'Remind me', style: VFont.onest(13.867, FontWeight.w600, VC.ink)),
+          Text(on ? 'Reminded' : 'Remind me', style: VFont.onest(13.867, FontWeight.w600, VC.onLightColour)),
         ],
       ),
     ),

@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
+import '../bid/dark_paint.dart';
 import '../theme.dart';
 import '../bid/bid_models.dart' show inr;
 import '../widgets/primitives.dart';
@@ -59,6 +60,21 @@ class _PreviousDropTileState extends State<PreviousDropTile> {
     'Sealed': Color(0xFF5A2EF5),
   };
 
+  /// Dark: the hue's pill sweep (angle as drawn on the 175 tile) + rim, soft text.
+  static const _conditionDark = {
+    'Like new': (DarkHue.green, 136.81),
+    'Good': (DarkHue.blue, 130.16),
+    'Fair': (DarkHue.yellow, 124.67),
+    'Sealed': (DarkHue.purple, 133.25),
+  };
+
+  // Home/Product card info colours (card/title, card/was, card/save/fg, card/separator, card/meta).
+  static Color get _title => VTheme.pick(const Color(0xFF222222), DarkInk.night900);
+  static Color get _was => VTheme.pick(const Color(0xFF9A9A9A), DarkInk.night600);
+  static Color get _save => VTheme.pick(const Color(0xFF008A05), DarkInk.accentGreen);
+  static Color get _sep => VTheme.pick(const Color(0xFFB0B0B0), DarkInk.night500);
+  static Color get _meta => VTheme.pick(const Color(0xFF6A6A6A), DarkInk.night700);
+
   @override
   Widget build(BuildContext context) {
     final drop = widget.drop;
@@ -92,7 +108,7 @@ class _PreviousDropTileState extends State<PreviousDropTile> {
                             width: 32,
                             height: 32,
                             alignment: Alignment.center,
-                            color: const Color(0xE0FFFFFF),
+                            color: VTheme.pick(const Color(0xE0FFFFFF), const Color(0xB80F0F11)), // card/wishlist/bg
                             child: AnimatedSwitcher(
                               duration: VMotion.fast,
                               transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
@@ -100,6 +116,7 @@ class _PreviousDropTileState extends State<PreviousDropTile> {
                                 'assets/vingo/events/${_wish ? 'ic_tile_heart_filled' : 'ic_tile_heart'}.svg',
                                 key: ValueKey(_wish),
                                 size: 18,
+                                color: darkTint(_wish ? DarkInk.accentRed : DarkInk.night900),
                               ),
                             ),
                           ),
@@ -113,20 +130,33 @@ class _PreviousDropTileState extends State<PreviousDropTile> {
                     child: Container(
                       height: 22,
                       padding: const EdgeInsets.only(left: 8, right: 9),
-                      decoration: BoxDecoration(
-                        color: _conditionBg[drop.condition] ?? _conditionBg['Like new'],
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+                      decoration: VTheme.dark
+                          ? (() {
+                              final (hue, deg) = _conditionDark[drop.condition] ?? _conditionDark['Like new']!;
+                              return hue.pillBox(degrees: deg);
+                            })()
+                          : BoxDecoration(
+                              color: _conditionBg[drop.condition] ?? _conditionBg['Like new'],
+                              borderRadius: BorderRadius.circular(999),
+                            ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
                             width: 6,
                             height: 6,
-                            decoration: BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                            decoration: const BoxDecoration(color: VC.onColour, shape: BoxShape.circle),
                           ),
                           const SizedBox(width: 5),
-                          Text(drop.condition, style: VFont.pjs(11, FontWeight.w700, VC.white, height: 1)),
+                          Text(
+                            drop.condition,
+                            style: VFont.pjs(
+                              11,
+                              FontWeight.w700,
+                              VTheme.dark ? (_conditionDark[drop.condition] ?? _conditionDark['Like new']!).$1.soft : VC.onColour,
+                              height: 1,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -140,21 +170,21 @@ class _PreviousDropTileState extends State<PreviousDropTile> {
             drop.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: VFont.pjs(14, FontWeight.w600, const Color(0xFF222222), height: 18 / 14),
+            style: VFont.pjs(14, FontWeight.w600, _title, height: 18 / 14),
           ),
           const SizedBox(height: 4),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(inr(drop.price), style: VFont.pjs(17, FontWeight.w800, const Color(0xFF222222))),
+              Text(inr(drop.price), style: VFont.pjs(17, FontWeight.w800, _title)),
               if (drop.was > 0) ...[
                 const SizedBox(width: 6),
                 Text(
                   inr(drop.was),
-                  style: VFont.pjs(12, FontWeight.w500, const Color(0xFF9A9A9A)).copyWith(
+                  style: VFont.pjs(12, FontWeight.w500, _was).copyWith(
                     decoration: TextDecoration.lineThrough,
-                    decorationColor: const Color(0xFF9A9A9A),
+                    decorationColor: _was,
                   ),
                 ),
               ],
@@ -164,9 +194,9 @@ class _PreviousDropTileState extends State<PreviousDropTile> {
           Row(
             children: [
               if (drop.was > drop.price) ...[
-                Text('Saved ${inr(drop.was - drop.price)}', style: VFont.pjs(12, FontWeight.w700, const Color(0xFF008A05))),
+                Text('Saved ${inr(drop.was - drop.price)}', style: VFont.pjs(12, FontWeight.w700, _save)),
                 const SizedBox(width: 6),
-                Text('·', style: VFont.pjs(12, FontWeight.w500, const Color(0xFFB0B0B0))),
+                Text('·', style: VFont.pjs(12, FontWeight.w500, _sep)),
                 const SizedBox(width: 6),
               ],
               Expanded(
@@ -174,7 +204,7 @@ class _PreviousDropTileState extends State<PreviousDropTile> {
                   'Sold · ${drop.bids} bids',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: VFont.pjs(12, FontWeight.w500, const Color(0xFF6A6A6A)),
+                  style: VFont.pjs(12, FontWeight.w500, _meta),
                 ),
               ),
             ],

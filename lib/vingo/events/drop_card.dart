@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter, FontFeature;
 
 import 'package:flutter/widgets.dart';
 
+import '../bid/dark_paint.dart';
 import '../theme.dart';
 import '../widgets/cue.dart';
 import '../widgets/primitives.dart';
@@ -38,7 +39,8 @@ class DropCard extends StatelessWidget {
     return Container(
       width: w,
       height: h,
-      decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.circular(radius), boxShadow: VShadow.card()),
+      // Pinned to light in dark mode (events/drop-card/bg = grey/900 in both).
+      decoration: BoxDecoration(color: VC.onLightColour, borderRadius: BorderRadius.circular(radius), boxShadow: VShadow.card()),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
         child: Stack(
@@ -203,7 +205,7 @@ class _StatusChip extends StatelessWidget {
             child: Center(child: live ? const _LiveDot() : const VSvg('assets/vingo/common/ic_clock_white.svg', size: 11.267)),
           ),
           const SizedBox(width: 5.2),
-          Text(label, style: VFont.manrope(10.4, FontWeight.w700, VC.white)),
+          Text(label, style: VFont.manrope(10.4, FontWeight.w700, VC.onColour)),
         ],
       ),
     );
@@ -241,14 +243,15 @@ class _LiveDotState extends State<_LiveDot> with SingleTickerProviderStateMixin 
             child: Container(
               width: 7.948 * (1 + 0.9 * t),
               height: 7.948 * (1 + 0.9 * t),
-              decoration: const BoxDecoration(color: Color(0xFFFF4C36), shape: BoxShape.circle),
+              // events/drop-card/live-dot: brand red → accent/red in dark.
+              decoration: BoxDecoration(color: VTheme.pick(const Color(0xFFFF4C36), DarkInk.accentRed), shape: BoxShape.circle),
             ),
           ),
           child!,
         ],
       );
     },
-    child: const VSvg('assets/vingo/common/live_dot.svg', size: 7.948),
+    child: VSvg('assets/vingo/common/live_dot.svg', size: 7.948, color: darkTint(DarkInk.accentRed)),
   );
 }
 
@@ -262,7 +265,7 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final live = isLive(drop, clock);
-    final meta = VFont.manrope(13.618, FontWeight.w500, VC.white.withValues(alpha: .75));
+    final meta = VFont.manrope(13.618, FontWeight.w500, VC.onColour.withValues(alpha: .75));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -271,7 +274,7 @@ class _Content extends StatelessWidget {
           children: [
             const VSvg('assets/vingo/common/ic_sparkle_white.svg', size: 11.267),
             const SizedBox(width: 4.333),
-            Text(drop.event, style: VFont.manrope(10.4, FontWeight.w700, VC.white.withValues(alpha: .8))),
+            Text(drop.event, style: VFont.manrope(10.4, FontWeight.w700, VC.onColour.withValues(alpha: .8))),
           ],
         ),
         const SizedBox(height: 5.2),
@@ -279,7 +282,7 @@ class _Content extends StatelessWidget {
           drop.title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: VFont.pjs(20.8, FontWeight.w600, VC.white, height: 1.2, ls: -0.416),
+          style: VFont.pjs(20.8, FontWeight.w600, VC.onColour, height: 1.2, ls: -0.416),
         ),
         const SizedBox(height: 5.2),
         Row(
@@ -291,7 +294,7 @@ class _Content extends StatelessWidget {
                 drop.seller,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: VFont.manrope(13.618, FontWeight.w700, VC.white),
+                style: VFont.manrope(13.618, FontWeight.w700, VC.onColour),
               ),
             ),
             const SizedBox(width: 4.539),
@@ -330,14 +333,21 @@ class _BidCta extends StatelessWidget {
     onTap: onTap,
     child: Container(
       height: 45.067,
-      decoration: BoxDecoration(color: VC.yellow500, borderRadius: BorderRadius.circular(999)),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const VSvg('assets/vingo/common/ic_gavel.svg', size: 16),
-          const SizedBox(width: 5.2),
-          Text('Bid now · ${inrOf(drop.topBid)}', style: VFont.onest(13.867, FontWeight.w600, VC.ink)),
-        ],
+      // events/drop-card/cta-live/bg: yellow; dark: accent/yellow → soft/yellow + Dark/Elevation 3.
+      decoration: VTheme.dark
+          ? BoxDecoration(gradient: DarkInk.cta(), borderRadius: BorderRadius.circular(999), boxShadow: DarkInk.elevation3)
+          : BoxDecoration(color: VC.yellow500, borderRadius: BorderRadius.circular(999)),
+      child: InsetHairline(
+        radius: 999,
+        color: VTheme.pick(const Color(0x00FFFFFF), DarkInk.veilWhite10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const VSvg('assets/vingo/common/ic_gavel.svg', size: 16),
+            const SizedBox(width: 5.2),
+            Text('Bid now · ${inrOf(drop.topBid)}', style: VFont.onest(13.867, FontWeight.w600, VC.onLightColour)),
+          ],
+        ),
       ),
     ),
   );
@@ -357,13 +367,13 @@ class _OpensCta extends StatelessWidget {
       Expanded(
         child: Container(
           height: 45.067,
-          decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999)),
+          decoration: BoxDecoration(color: VC.onColour, borderRadius: BorderRadius.circular(999)),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const VSvg('assets/vingo/common/ic_clock.svg', size: 15.6),
               const SizedBox(width: 5.2),
-              Text('Opens in ${opensInLabel(left)}', style: VFont.onest(13.867, FontWeight.w600, VC.ink).copyWith(fontFeatures: _tnum)),
+              Text('Opens in ${opensInLabel(left)}', style: VFont.onest(13.867, FontWeight.w600, VC.onLightColour).copyWith(fontFeatures: _tnum)),
             ],
           ),
         ),
@@ -375,7 +385,7 @@ class _OpensCta extends StatelessWidget {
 }
 
 /// Bell circle: ink glass when off; flips to white with an ink bell when a reminder is set,
-/// with a wobble on the bell and a pop on the circle.
+/// with a wobble on the bell and a pop on the circle. Pinned to light (it sits on the drop card).
 class BellButton extends StatelessWidget {
   const BellButton({super.key, required this.size, required this.icon, required this.on, required this.onTap});
   final double size, icon;
@@ -396,16 +406,16 @@ class BellButton extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: on ? VC.white : VC.ink,
+          color: on ? VC.onColour : VC.onLightColour,
           shape: BoxShape.circle,
-          border: Border.all(color: VC.white, width: 0.867),
+          border: Border.all(color: VC.onColour, width: 0.867),
           boxShadow: VShadow.chip,
         ),
         child: Cue(
           kind: CueKind.wobble,
           active: on,
           duration: const Duration(milliseconds: 720),
-          child: VSvg('assets/vingo/common/ic_bell_white.svg', size: icon, color: on ? VC.ink : null),
+          child: VSvg('assets/vingo/common/ic_bell_white.svg', size: icon, color: on ? VC.onLightColour : null),
         ),
       ),
     ),
