@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../wish/reeded_glass.dart';
 import 'bottom_nav.dart';
 import 'header.dart';
+import 'shell_style.dart';
 
 /// The "For You" tab: the themed header plus the feed under it. The promo hubs in the header
 /// switch the feed between the home sections (Top Deals) and the Events page, morphing the
@@ -140,6 +141,16 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     }
   }
 
+  /// A band of the header's top colour at [alpha]. On the dark Drops header the top is a sweep, not one
+  /// colour, so the band continues the sweep's top row ([ShellC.dropsTopRow]).
+  Widget _band(Color c, double alpha) => VTheme.dark && _hub == HomeHub.events
+      ? DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: [for (final y in ShellC.dropsTopRow) y.withValues(alpha: alpha)]),
+          ),
+        )
+      : ColoredBox(color: alpha == 1 ? c : c.withValues(alpha: alpha));
+
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
@@ -175,7 +186,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
                   : TweenAnimationBuilder<Color?>(
                       tween: ColorTween(end: tint),
                       duration: VMotion.theme,
-                      builder: (_, c, _) => SizedBox(height: -off + 2, child: ColoredBox(color: c!)),
+                      builder: (_, c, _) => SizedBox(height: -off + 2, child: _band(c!, 1)),
                     ),
             ),
           ),
@@ -244,21 +255,31 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
                           child: ClipRect(
                             child: BackdropFilter(
                               filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                              child: ColoredBox(color: c!.withValues(alpha: 0.94)),
+                              child: _band(c!, 0.94),
                             ),
                           ),
                         ),
                         // …that melts into the page instead of ending on a hard edge.
                         Expanded(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [c.withValues(alpha: 0.94), c.withValues(alpha: 0)],
-                              ),
-                            ),
-                          ),
+                          child: VTheme.dark && _hub == HomeHub.events
+                              ? ShaderMask(
+                                  blendMode: BlendMode.dstIn,
+                                  shaderCallback: (r) => const LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+                                  ).createShader(r),
+                                  child: _band(c, 0.94),
+                                )
+                              : DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [c.withValues(alpha: 0.94), c.withValues(alpha: 0)],
+                                    ),
+                                  ),
+                                ),
                         ),
                       ],
                     ),

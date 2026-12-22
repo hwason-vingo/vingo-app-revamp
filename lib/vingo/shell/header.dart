@@ -8,7 +8,9 @@ import '../theme.dart';
 import '../category/category_data.dart';
 import '../category/live_pets.dart' show SearchPage;
 import '../widgets/cue.dart';
+import '../widgets/edge.dart';
 import '../widgets/primitives.dart';
+import 'shell_style.dart';
 
 /// The three promo hubs under search. Top Deals = the regular home feed; Events (renamed from
 /// "Deals") and Make a wish switch the page into the expanded "event tabs" header. Make a wish
@@ -267,9 +269,10 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
       final labelLeft = lerpDouble(42 + (bold ? 1 : 0), (box.width - tp.width) / 2, te)!;
       final labelTop = lerpDouble(11, 56, te)!;
 
-      // Pill background: selected = white + shadow, default = white @55%; fades out as the row expands
+      // Pill background: selected = white + shadow, default = white @55%; fades out as the row expands.
+      // Dark: glass on the canvas — white @10 % / @20 % with a white @32 % border, no shadow.
       final bgOpacity = (1 - t * 1.6).clamp(0.0, 1.0);
-      final bgColor = Color.lerp(const Color(0x8CFFFFFF), VC.white, s)!;
+      final bgColor = Color.lerp(ShellC.pillDefaultBg, ShellC.pillSelectedBg, s)!;
 
       out.add(
         Positioned.fromRect(
@@ -288,8 +291,8 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
                         decoration: BoxDecoration(
                           color: bgColor,
                           borderRadius: BorderRadius.circular(999),
-                          border: s > 0.5 ? Border.all(color: VC.white) : null,
-                          boxShadow: s > 0.01 ? VShadow.pillSelected.map((b) => b.scale(s)).toList() : null,
+                          border: s > 0.5 ? Border.all(color: ShellC.pillSelectedBorder) : null,
+                          boxShadow: s > 0.01 && !VTheme.dark ? VShadow.pillSelected.map((b) => b.scale(s)).toList() : null,
                         ),
                       ),
                     ),
@@ -364,6 +367,10 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
 
 /// Canvas: category colour (250 ms cross-fade) with the white fade on top; the yellow events
 /// gradient cross-fades in over it as [events] goes 0 → 1.
+///
+/// Dark: the fade runs to the night/50 canvas (its own stops for the category themes, the light stops
+/// for Drops), and the events layer is the Drops sweep — deep yellows rising from the bottom left to
+/// the top right, sinking into the canvas before the tabs ([ShellC.dropsSweep], [ShellC.dropsSink]).
 class _Canvas extends StatelessWidget {
   const _Canvas({required this.color, required this.events, required this.topRun});
   final Color color;
@@ -375,6 +382,17 @@ class _Canvas extends StatelessWidget {
     colors: [VC.white.withAlpha(0x00), VC.white.withAlpha(0x4D), VC.white.withAlpha(0x8C), VC.white.withAlpha(0xDB), VC.white],
     stops: [0, .45, .7, .88, 1],
   );
+
+  /// Dark fade: the category stops morph into the Drops stops with [events].
+  static LinearGradient _darkFade(double events) => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      for (var i = 0; i < ShellC.fadeAlphas.length; i++)
+        VC.white.withAlpha(lerpDouble(ShellC.darkFadeAlphas[i], ShellC.fadeAlphas[i], events)!.round()),
+    ],
+    stops: [for (var i = 0; i < ShellC.fadeStops.length; i++) lerpDouble(ShellC.darkFadeStops[i], ShellC.fadeStops[i], events)!],
+  );
   static LinearGradient get _eventsGradient => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
@@ -384,16 +402,23 @@ class _Canvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = VTheme.dark;
     return TweenAnimationBuilder<Color?>(
       tween: ColorTween(end: color),
       duration: VMotion.theme,
       curve: Curves.easeOut,
       builder: (_, c, _) => Column(
         children: [
-          // overscroll run-up: solid top colour
+          // overscroll run-up: solid top colour (dark Drops: the sweep's top row)
           SizedBox(
             height: topRun,
-            child: ColoredBox(color: Color.lerp(c, VC.yellow200, events)!),
+            child: dark
+                ? DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [for (final y in ShellC.dropsTopRow) Color.lerp(c, y, events)!]),
+                    ),
+                  )
+                : ColoredBox(color: Color.lerp(c, VC.yellow200, events)!),
           ),
           Expanded(
             child: Stack(
@@ -405,9 +430,17 @@ class _Canvas extends StatelessWidget {
                 if (events > 0)
                   Opacity(
                     opacity: events,
-                    child: DecoratedBox(decoration: BoxDecoration(gradient: _eventsGradient)),
+                    child: dark
+                        ? const Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              DecoratedBox(decoration: BoxDecoration(gradient: ShellC.dropsSweep)),
+                              DecoratedBox(decoration: BoxDecoration(gradient: ShellC.dropsSink)),
+                            ],
+                          )
+                        : DecoratedBox(decoration: BoxDecoration(gradient: _eventsGradient)),
                   ),
-                DecoratedBox(decoration: BoxDecoration(gradient: _fade)),
+                DecoratedBox(decoration: BoxDecoration(gradient: dark ? _darkFade(events) : _fade)),
               ],
             ),
           ),
@@ -431,7 +464,8 @@ class _TopBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const VSvg('assets/vingo/header/logo.svg', width: 74, height: 21.891),
+              // Logo, pin and chevron are ink SVGs; dark tints them header/fg.
+              VSvg('assets/vingo/header/logo.svg', width: 74, height: 21.891, color: ShellC.icon),
               const SizedBox(height: 6),
               Pressable(
                 scale: 0.97,
@@ -439,11 +473,11 @@ class _TopBar extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const VSvg('assets/vingo/header/pin.svg', size: 16),
+                    VSvg('assets/vingo/header/pin.svg', size: 16, color: ShellC.icon),
                     const SizedBox(width: 4),
                     Text('Indiranagar, 560038', style: VFont.pjs(14, FontWeight.w600, VC.ink, height: 20 / 14)),
                     const SizedBox(width: 4),
-                    const VSvg('assets/vingo/header/chevron_down.svg', size: 16),
+                    VSvg('assets/vingo/header/chevron_down.svg', size: 16, color: ShellC.icon),
                   ],
                 ),
               ),
@@ -480,6 +514,8 @@ class _TopBar extends StatelessWidget {
 
 /// Home/Header icon button (Figma 2681:3945): 40 px white glass circle (88 % white, 1 px white rim,
 /// card shadow) with a 20 px ink icon; the bell carries an optional 9 px unread dot (#FF4C36).
+/// Dark (2695:6331): night/200 circle, veil/white-10 rim, Dark/Elevation 2 with its top hairline,
+/// #F5F5F7 icon; the dot's ring takes the button colour.
 class _HeaderIconButton extends StatelessWidget {
   const _HeaderIconButton(this.icon, {this.dot = false});
   final String icon;
@@ -490,35 +526,38 @@ class _HeaderIconButton extends StatelessWidget {
     return Pressable(
       scale: 0.92,
       onTap: () {},
-      child: Container(
-        width: 40,
-        height: 40,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: const Color(0xE0FFFFFF),
-          shape: BoxShape.circle,
-          border: Border.all(color: VC.white),
-          boxShadow: VShadow.search,
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            VSvg(icon, size: 20),
-            if (dot)
-              Positioned(
-                right: -1,
-                top: -2,
-                child: Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFF4C36),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: VC.white, width: 1.5),
+      child: TopEdge(
+        color: VEdge.search,
+        child: Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: ShellC.iconButtonBg,
+            shape: BoxShape.circle,
+            border: Border.all(color: ShellC.iconButtonRim),
+            boxShadow: VShadow.search,
+          ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              VSvg(icon, size: 20, color: ShellC.icon),
+              if (dot)
+                Positioned(
+                  right: -1,
+                  top: -2,
+                  child: Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFF4C36),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: ShellC.unreadDotRim, width: 1.5),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -536,11 +575,24 @@ class _SearchBar extends StatelessWidget {
     return Pressable(
       scale: 0.985,
       onTap: () => pushPage(context, const SearchPage()),
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(999), boxShadow: VShadow.search),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [const VSvg('assets/vingo/header/search.svg', size: 20), const SizedBox(width: 8), _RollingSearch(pinned: term)],
+      // Dark: night/200 with a veil/white-10 border and the Dark/Elevation 2 top hairline.
+      child: TopEdge(
+        color: VEdge.search,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: ShellC.searchBg,
+            border: ShellC.searchBorder,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: VShadow.search,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              VSvg('assets/vingo/header/search.svg', size: 20, color: ShellC.icon),
+              const SizedBox(width: 8),
+              _RollingSearch(pinned: term),
+            ],
+          ),
         ),
       ),
     );
@@ -731,7 +783,12 @@ class _CategoryBarState extends State<_CategoryBar> with TickerProviderStateMixi
                     alignment: Alignment.center,
                     transform: Matrix4.diagonal3Values(1 + .08 * st, 1 - .04 * st, 1),
                     child: DecoratedBox(
-                      decoration: BoxDecoration(color: VC.white, borderRadius: BorderRadius.circular(16), boxShadow: VShadow.tabSelected),
+                      // Dark: white @20 %, no shadow (the lighter fill marks the selection).
+                      decoration: BoxDecoration(
+                        color: ShellC.tabSelectedBg,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: VTheme.dark ? null : VShadow.tabSelected,
+                      ),
                     ),
                   ),
                 );
@@ -768,7 +825,11 @@ class _CategoryTab extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         children: [
-          Cue(kind: _tabCue[name]!, active: selected, child: VSvg('assets/vingo/category/tabs/$file.svg', size: 22)),
+          Cue(
+            kind: _tabCue[name]!,
+            active: selected,
+            child: VSvg('assets/vingo/category/tabs/$file.svg', size: 22, color: ShellC.icon),
+          ),
           const SizedBox(height: 5),
           SizedBox(
             height: 16,
