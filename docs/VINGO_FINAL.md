@@ -69,7 +69,7 @@ assets/vingo/{header,nav,common,home,events,bid,category}/   exported from Figma
 
 ## QA deep links (web)
 
-`?hub=events|wish` (`coming` = alias of `wish`) · `?category=N` · `?signedin=1` (header shows bell + wishlist instead of Sign in) · `?slow=8` (all motion 8× slower) · `?page=` one of
+`?hub=events|wish` (`coming` = alias of `wish`) · `?category=N` · `?signedin=1` (header shows bell + wishlist instead of Sign in) · `?slow=8` (all motion 8× slower) · `?tab=user` (User tab with the Dark mode switch) · `&dark=1` (start in dark mode, see below) · `?page=` one of
 `previous-drop`, `pdp`, `pdp-winning`, `pdp-outbid`, `pdp-behind`, `custom-bid`, `how-bidding`, `reactions`,
 `reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`,
 `home-catchup-a`, `home-catchup-b` (catch-up iterations A / B; add `&state=draft|paymentDue|paid`).
@@ -102,6 +102,29 @@ i.e. `?category=` minus one) — these match the 17 Explore mock frames. Swipe t
 track, the selected tab scrolls into view and the "Jump into" row deals in the new sub-tiles.
 
 Note: `vingo_shots.mjs --scroll` sends wheel deltas; the web build scrolls roughly ¼ px per unit.
+
+## Dark mode
+
+Figma "Dark mode" design system page (`2618:212`, variable mode **Dark mode**; the older "Dark" mode is not used).
+Light is the default and is unchanged; the **only** trigger for dark is the *Dark mode* switch on the User tab
+(the app does not follow the phone's setting). Dark changes colours only — layout, motion and timing are the same.
+
+- `VTheme.mode` (`ValueNotifier<bool>`, false = light) in `theme.dart`; `VTheme.dark`; `VTheme.pick(light, dark)`;
+  `VTheme.setDark(bool)` is what the switch calls.
+- Every colour token (`VC`, `HC`, `BidC`, `EvC`, `CoC`, `CatColors` / `kCategoryDefs` / `kMoreFindsColors`,
+  `VShadow`, `BidShadow.floating`, `coFloating`, `Condition.color`) is a getter that returns the light value or
+  its Dark-mode counterpart, so build methods pick the current palette. Light values are the same bytes as before.
+  Tokens the handoff keeps the same in both modes stay `const`. `VC.onColour` / `VC.onLightColour` are fixed
+  white / ink for text and icons on photos, brand yellow and other fills that do not change in dark.
+  `VEdge` holds dark-only hairlines (transparent in light). Don't cache a token in a `static final` /
+  top-level `final`: read it in `build`.
+- Switching: `_ThemeSwitcher` (app.dart) snapshots the current frame, remounts the whole app under
+  `ValueKey(dark)` (so `const` widgets, `initState` tweens and painters pick up the new palette), restores the
+  selected tab and fades the snapshot out over `VMotion.theme` (250 ms ease-out). Status-bar text turns light
+  in dark (`VTheme.systemUi`); the web device frame follows.
+
+Deep links: `?tab=user` opens the User tab (the switch); add `&dark=1` to any link to start in dark mode,
+e.g. `?hub=events&dark=1`, `?page=pdp&dark=1`, `?category=8&dark=1`.
 
 ## Run
 
