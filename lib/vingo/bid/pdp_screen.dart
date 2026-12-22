@@ -18,6 +18,7 @@ import 'bid_bar.dart';
 import 'bid_live_overlay.dart';
 import 'bid_models.dart';
 import 'bid_tokens.dart';
+import 'dark_paint.dart';
 import 'checkout/checkout_flow.dart';
 import 'custom_bid_sheet.dart';
 import 'how_bidding_sheet.dart';
@@ -529,6 +530,25 @@ class _Hero extends StatelessWidget {
               ),
             ),
           ),
+          // Dark only: 96 px status scrim (veil/canvas-72 → 0) keeps the status bar readable.
+          if (VTheme.dark)
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: 96,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xB80F0F11), Color(0x000F0F11)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (chip) Positioned(left: 14, top: 351, child: _FreebieChip(product: product)),
         ],
       ),
@@ -545,14 +565,14 @@ class _FreebieChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
       decoration: BoxDecoration(
-        color: VC.white,
+        color: VTheme.pick(VC.white, DarkInk.night200), // events/freebie-chip/bg
         borderRadius: BorderRadius.circular(999),
         boxShadow: BidShadow.floating,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const VSvg(BidAssets.clock14, size: 14),
+          VSvg(BidAssets.clock14, size: 14, color: darkTint(DarkInk.night900)),
           const SizedBox(width: 8),
           Text(product.eventLabel, style: BidText.captionStrong),
           const SizedBox(width: 8),
@@ -641,12 +661,12 @@ class _Header extends StatelessWidget {
           Positioned(
             left: 16,
             top: btnTop,
-            child: _RoundButton(onTap: onBack, child: const VSvg(BidAssets.arrowLeft, size: 18)),
+            child: _RoundButton(onTap: onBack, child: VSvg(BidAssets.arrowLeft, size: 18, color: darkTint(DarkInk.night900))),
           ),
           Positioned(
             right: 60,
             top: btnTop,
-            child: _RoundButton(onTap: onShare, child: const VSvg(BidAssets.share, size: 18)),
+            child: _RoundButton(onTap: onShare, child: VSvg(BidAssets.share, size: 18, color: darkTint(DarkInk.night900))),
           ),
           Positioned(
             right: 12,
@@ -658,7 +678,12 @@ class _Header extends StatelessWidget {
                 active: liked,
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 160),
-                  child: VSvg(liked ? BidAssets.heartFill : BidAssets.heart, key: ValueKey(liked), size: 18),
+                  child: VSvg(
+                    liked ? BidAssets.heartFill : BidAssets.heart,
+                    key: ValueKey(liked),
+                    size: 18,
+                    color: liked ? null : darkTint(DarkInk.night900),
+                  ),
                 ),
               ),
             ),

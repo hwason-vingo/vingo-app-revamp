@@ -10,6 +10,7 @@ import '../widgets/gloss.dart';
 import '../widgets/primitives.dart';
 import 'bid_bar.dart';
 import 'bid_tokens.dart';
+import 'dark_paint.dart';
 
 const _b = 'assets/vingo/bid';
 
@@ -46,7 +47,7 @@ class OpensSoonSection extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: BoxDecoration(color: VC.bg2, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: VTheme.pick(VC.bg2, DarkInk.night200), shape: BoxShape.circle),
               alignment: Alignment.center,
               child: const Icon3d(BidAssets.i3dGavel, size: 30),
             ),
@@ -109,11 +110,11 @@ class PdpStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(10, 5, 12, 5),
-    decoration: BoxDecoration(color: VC.bg2, borderRadius: BorderRadius.circular(999)),
+    decoration: BoxDecoration(color: VTheme.pick(VC.bg2, DarkInk.night200), borderRadius: BorderRadius.circular(999)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const VSvg('$_b/os_clock14.svg', size: 14),
+        VSvg('$_b/os_clock14.svg', size: 14, color: darkTint(DarkInk.night900)),
         const SizedBox(width: 6),
         Text(label, style: BidText.captionStrong),
       ],
@@ -210,14 +211,17 @@ class _OpensSoonBarState extends State<OpensSoonBar> {
             height: 36,
             child: Container(
               padding: const EdgeInsets.only(left: 4, right: 14),
-              decoration: BoxDecoration(
-                color: VC.white,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x1F1A1A1A), offset: Offset(0, 10), blurRadius: 14),
-                  BoxShadow(color: Color(0x0F1A1A1A), offset: Offset(0, 2), blurRadius: 3),
-                ],
-              ),
+              // Dark: the status pill's grey hue recipe.
+              decoration: VTheme.dark
+                  ? DarkHue.grey.pillBox(radius: 18, degrees: 162, shadows: DarkInk.pillDrop)
+                  : const BoxDecoration(
+                      color: Color(0xFFFFFFFF),
+                      borderRadius: BorderRadius.all(Radius.circular(18)),
+                      boxShadow: [
+                        BoxShadow(color: Color(0x1F1A1A1A), offset: Offset(0, 10), blurRadius: 14),
+                        BoxShadow(color: Color(0x0F1A1A1A), offset: Offset(0, 2), blurRadius: 3),
+                      ],
+                    ),
               child: Row(
                 children: [
                   const Icon3d(BidAssets.i3dEye, size: 28),
@@ -227,7 +231,7 @@ class _OpensSoonBarState extends State<OpensSoonBar> {
                       '${_count(widget.watching)} collectors are watching this drop',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BidText.bodySmallStrong,
+                      style: VTheme.dark ? BidText.bodySmallStrong.copyWith(color: DarkHue.grey.soft) : BidText.bodySmallStrong,
                     ),
                   ),
                 ],
@@ -248,9 +252,10 @@ class _OpensSoonBarState extends State<OpensSoonBar> {
                     height: 60,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: on ? VC.ink : VC.white,
+                      color: on ? VC.ink : VTheme.pick(VC.white, DarkInk.night200),
                       borderRadius: BorderRadius.circular(30),
-                      boxShadow: VShadow.navBar,
+                      border: VTheme.dark ? Border.all(color: DarkInk.veilWhite10) : null,
+                      boxShadow: VTheme.pick(VShadow.navBar, DarkInk.elevation3),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -258,7 +263,7 @@ class _OpensSoonBarState extends State<OpensSoonBar> {
                         Cue(
                           kind: CueKind.wobble,
                           active: on,
-                          child: VSvg('$_b/os_bell20.svg', size: 20, color: on ? VC.white : null),
+                          child: VSvg('$_b/os_bell20.svg', size: 20, color: on ? VC.white : darkTint(DarkInk.night900)),
                         ),
                         const SizedBox(width: 8),
                         Text(on ? 'Reminder on' : 'Remind me', style: VFont.onest(16, FontWeight.w600, on ? VC.white : VC.ink)),
@@ -268,8 +273,14 @@ class _OpensSoonBarState extends State<OpensSoonBar> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
+                  // Dark: yellow hue sweep, soft/yellow label, Dark/Elevation 3.
                   child: Gloss(
                     color: VC.yellow100,
+                    gradient: VTheme.dark ? DarkHue.yellow.pill(102) : null,
+                    rim: VTheme.dark ? DarkHue.yellow.edge : null,
+                    sheen: VTheme.pick(0.32, 0),
+                    insetShadows: VTheme.dark ? Gloss.darkLip : null,
+                    shadows: VTheme.dark ? DarkInk.elevation3 : const [],
                     radius: 30,
                     height: 60,
                     padding: const EdgeInsets.only(left: 4, right: 8),
@@ -278,7 +289,7 @@ class _OpensSoonBarState extends State<OpensSoonBar> {
                         Container(
                           width: 52,
                           height: 52,
-                          decoration: BoxDecoration(color: VC.white, shape: BoxShape.circle),
+                          decoration: const BoxDecoration(color: VC.onColour, shape: BoxShape.circle),
                           alignment: Alignment.center,
                           child: const VSvg('$_b/os_clock20.svg', size: 20),
                         ),
@@ -289,7 +300,7 @@ class _OpensSoonBarState extends State<OpensSoonBar> {
                             alignment: Alignment.centerLeft,
                             child: Text(
                               'Opens in $_label',
-                              style: BidText.button,
+                              style: VTheme.dark ? BidText.button.copyWith(color: DarkHue.yellow.soft) : BidText.button,
                             ),
                           ),
                         ),

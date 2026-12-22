@@ -7,6 +7,7 @@ import '../widgets/primitives.dart';
 import 'auction.dart';
 import 'bid_models.dart';
 import 'bid_tokens.dart';
+import 'dark_paint.dart';
 
 /// Standing colour: green #1, yellow #2, red further back.
 Color standingColor(BidStanding s) => switch (s) {
@@ -180,7 +181,7 @@ class _BidsSectionState extends State<BidsSection> {
                   turns: _expanded ? -0.25 : 0.25,
                   duration: const Duration(milliseconds: 280),
                   curve: _curve,
-                  child: const VSvg(BidAssets.chevron14, size: 14),
+                  child: VSvg(BidAssets.chevron14, size: 14, color: darkTint(DarkInk.night900)),
                 ),
               ],
             ),
@@ -229,11 +230,15 @@ class _LivePillState extends State<_LivePill> with SingleTickerProviderStateMixi
     super.dispose();
   }
 
+  static Color get _dot => VTheme.pick(BidC.red500, DarkInk.accentRed);
+
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 5, 12, 5),
-      decoration: BoxDecoration(color: BidC.red100, borderRadius: BorderRadius.circular(999)),
+      decoration: VTheme.dark
+          ? DarkHue.red.pillBox(degrees: 122.6)
+          : BoxDecoration(color: BidC.red100, borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -253,15 +258,15 @@ class _LivePillState extends State<_LivePill> with SingleTickerProviderStateMixi
                         scale: 1 + t * 1.2,
                         child: Opacity(
                           opacity: (1 - t) * 0.45,
-                          child: const DecoratedBox(
-                            decoration: BoxDecoration(color: BidC.red500, shape: BoxShape.circle),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(color: _dot, shape: BoxShape.circle),
                           ),
                         ),
                       ),
                     ),
-                    const Positioned.fill(
+                    Positioned.fill(
                       child: DecoratedBox(
-                        decoration: BoxDecoration(color: BidC.red500, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: _dot, shape: BoxShape.circle),
                       ),
                     ),
                   ],
@@ -270,7 +275,7 @@ class _LivePillState extends State<_LivePill> with SingleTickerProviderStateMixi
             ),
           ),
           const SizedBox(width: 6),
-          Text('Live', style: BidText.captionStrong),
+          Text('Live', style: VTheme.dark ? BidText.captionStrong.copyWith(color: DarkHue.red.soft) : BidText.captionStrong),
         ],
       ),
     );
@@ -283,8 +288,34 @@ class _Avatar extends StatelessWidget {
   final double size;
   final TextStyle style;
 
+  /// Dark: each bidder's colour becomes its hue's disc recipe, initials `soft/hue` (2711:5451).
+  static DarkHue _hue(Bidder b) => switch (b.id) {
+    'uday' => DarkHue.green,
+    'kavya' => DarkHue.pink,
+    'rohan' => DarkHue.purple,
+    'aisha' => DarkHue.orange,
+    _ => DarkHue.blue,
+  };
+
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    if (VTheme.dark) {
+      final h = _hue(who);
+      return Container(
+        width: size,
+        height: size,
+        decoration: who.isYou
+            ? const BoxDecoration(shape: BoxShape.circle, color: DarkInk.accentYellow)
+            : h.discBox(),
+        alignment: Alignment.center,
+        // Your initial: text/on-light-colour on the yellow disc.
+        child: Text(who.initials, style: style.copyWith(color: who.isYou ? VC.onLightColour : h.soft)),
+      );
+    }
+    return _light();
+  }
+
+  Widget _light() => Container(
     width: size,
     height: size,
     decoration: BoxDecoration(
@@ -328,9 +359,9 @@ class _LeaderTile extends StatelessWidget {
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: VC.yellow500,
+                    color: VTheme.pick(VC.yellow500, DarkInk.accentYellow), // rank-tile/crown-bg
                     shape: BoxShape.circle,
-                    border: Border.all(color: VC.white, width: 2),
+                    border: Border.all(color: VTheme.pick(VC.white, DarkInk.night100), width: 2), // crown-stroke
                   ),
                   alignment: Alignment.center,
                   child: const VSvg(BidAssets.trophy, size: 11),
@@ -364,10 +395,12 @@ class _LeaderTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
       decoration: BoxDecoration(
-        color: VC.white,
+        color: VTheme.pick(VC.white, DarkInk.night100), // rank-tile/bg
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: VC.green500, width: 1.5),
-        boxShadow: const [BoxShadow(color: Color(0x380ACE82), offset: Offset(0, 6), blurRadius: 9)],
+        border: Border.all(color: VTheme.pick(VC.green500, DarkInk.accentGreen), width: 1.5),
+        boxShadow: VTheme.pick(const [
+          BoxShadow(color: Color(0x380ACE82), offset: Offset(0, 6), blurRadius: 9),
+        ], DarkInk.elevation3),
       ),
       child: row,
     );
@@ -399,21 +432,25 @@ class _RankRow extends StatelessWidget {
       ],
     );
     if (!you) return Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: row);
-    final c = standing == BidStanding.outbid ? VC.yellow500 : BidC.red500;
+    final c = standing == BidStanding.outbid
+        ? VTheme.pick(VC.yellow500, DarkInk.accentYellow)
+        : VTheme.pick(BidC.red500, DarkInk.accentRed);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 320),
       padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
       decoration: BoxDecoration(
-        color: VC.white,
+        color: VTheme.pick(VC.white, DarkInk.night100), // rank-tile/bg
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: c, width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: c.withValues(alpha: 0x38 / 255),
-            offset: const Offset(0, 6),
-            blurRadius: 9,
-          ),
-        ],
+        boxShadow: VTheme.dark
+            ? DarkInk.elevation3
+            : [
+                BoxShadow(
+                  color: c.withValues(alpha: 0x38 / 255),
+                  offset: const Offset(0, 6),
+                  blurRadius: 9,
+                ),
+              ],
       ),
       child: row,
     );

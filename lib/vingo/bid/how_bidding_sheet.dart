@@ -5,6 +5,7 @@ import '../widgets/primitives.dart';
 import 'bid_models.dart';
 import 'bid_sheet.dart';
 import 'bid_tokens.dart';
+import 'dark_paint.dart';
 
 /// "How bidding works" (Figma 08, 1553:32491).
 Future<void> showHowBiddingSheet(BuildContext context, {required BidProduct product}) =>
@@ -59,7 +60,10 @@ class HowBiddingSheet extends StatelessWidget {
               Container(
                 width: 4,
                 height: 40,
-                decoration: BoxDecoration(color: VC.yellow500, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(
+                  color: VTheme.pick(VC.yellow500, DarkInk.accentYellow),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(

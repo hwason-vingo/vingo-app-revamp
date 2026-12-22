@@ -9,6 +9,7 @@ import '../widgets/primitives.dart';
 import 'bid_models.dart';
 import 'bid_sheet.dart';
 import 'bid_tokens.dart';
+import 'dark_paint.dart';
 
 /// Opens "Place a bid" (Figma 07, 1553:32155) and resolves the chosen amount, or null.
 Future<int?> showCustomBidSheet(
@@ -179,7 +180,7 @@ class _CustomBidSheetState extends State<CustomBidSheet> with SingleTickerProvid
             children: [
               Text('Jump to top bid · ${inr(_min)}', style: BidText.captionStrong),
               const SizedBox(width: 4),
-              const VSvg(BidAssets.arrowRight14, size: 14),
+              VSvg(BidAssets.arrowRight14, size: 14, color: darkTint(DarkInk.night900)),
             ],
           ),
         ),
@@ -224,8 +225,9 @@ class _RulerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;
-    final minor = Paint()..color = BidC.border;
-    final major = Paint()..color = VC.ink;
+    // Dark: ruler/tick night/500, ruler/tick-top-bid night/700.
+    final minor = Paint()..color = VTheme.pick(BidC.border, DarkInk.night500);
+    final major = Paint()..color = VTheme.pick(VC.ink, DarkInk.night700);
     // x of a tick whose amount is a: cx + (a - value)
     final kFrom = ((value - cx - origin) / 10).floor() - 1;
     final kTo = ((value + cx - origin) / 10).ceil() + 1;
@@ -237,7 +239,7 @@ class _RulerPainter extends CustomPainter {
     }
     canvas.drawRRect(
       RRect.fromRectAndRadius(Rect.fromLTWH(cx - 2, 0, 4, 40), const Radius.circular(2)),
-      Paint()..color = VC.yellow500,
+      Paint()..color = VTheme.pick(VC.yellow500, DarkInk.accentYellow),
     );
   }
 
