@@ -39,6 +39,7 @@ flutter:
     - assets/vingo/category/tabs/
     - assets/vingo/explore/
     - assets/vingo/pets/
+    - assets/vingo/states/
   fonts:
     - family: PlusJakartaSans
       fonts:
