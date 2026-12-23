@@ -8,7 +8,7 @@ import '../widgets/cue.dart';
 import '../widgets/primitives.dart';
 import 'events_data.dart';
 import 'events_ui.dart';
-import '../widgets/gloss.dart' show Gold3D;
+import '../widgets/gloss.dart' show Gloss;
 
 /// "Drops of this week" card at its full (centre) size, Figma "Card" 1553:30159 (upcoming) /
 /// 1558:30212 (live): 260 × 367.467, radius 29.467, ink, photo with a progressive blur, tone and
@@ -335,7 +335,7 @@ class _BidCta extends StatelessWidget {
     child: _gold(Container(
       height: 45.067,
       // events/drop-card/cta-live/bg: yellow; dark: accent/yellow → soft/yellow + Dark/Elevation 3.
-      // Dark: the 3D gold button (Gold3D) is painted behind.
+      // Dark: the yellow gloss (as in light CTAs) is painted behind.
       decoration: VTheme.dark ? null : BoxDecoration(color: VC.yellow500, borderRadius: BorderRadius.circular(999)),
       child: InsetHairline(
         radius: 999,
@@ -422,4 +422,4 @@ class BellButton extends StatelessWidget {
   );
 }
 
-Widget _gold(Widget child) => VTheme.dark ? Gold3D.behind(child) : child;
+Widget _gold(Widget child) => VTheme.dark ? Gloss.behind(child) : child;

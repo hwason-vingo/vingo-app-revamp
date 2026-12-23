@@ -33,12 +33,7 @@ class Gloss extends StatelessWidget {
     this.gradient,
     this.rim,
     this.insetShadows,
-    this.gold3d = false,
   });
-
-  /// Dark-mode 3D gold button (Dev handoff · Events dark mode, "3D button"): replaces the fill,
-  /// sheen, inset and drop shadows with [Gold3D].
-  final bool gold3d;
 
   /// Plain fill: no sheen and no inset shadows.
   final bool flat;
@@ -62,6 +57,15 @@ class Gloss extends StatelessWidget {
   /// Dark elevation styles' only inner shadow: `inset 0 1 0 #FFFFFF1A`.
   static const darkLip = [InsetShadow(Color(0x1AFFFFFF), Offset(0, 1), 0)];
 
+  /// Paints the default yellow gloss pill behind [child] (which then draws no fill of its own).
+  /// Dark-mode CTAs use the light gloss as-is (Events dark mode 04): no drop shadow, no lip.
+  static Widget behind(Widget child, {double radius = 999}) => Stack(
+    children: [
+      Positioned.fill(child: Gloss(color: VC.yellow500, radius: radius)),
+      child,
+    ],
+  );
+
   static const insets = [
     InsetShadow(Color(0x29000000), Offset(0, -4), 8),
     InsetShadow(Color(0x99FFFFFF), Offset(0, 2), 2),
@@ -70,7 +74,6 @@ class Gloss extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
-    if (gold3d) return Gold3D(radius: radius, width: width, height: height, padding: padding, child: child);
     return Container(
       width: width,
       height: height,
@@ -87,107 +90,6 @@ class Gloss extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Dark-mode 3D gold button (Dev handoff · Events dark mode, 04 "3D button"): vertical gold
-/// FFEFA6 → FFD84A 22 → FFC21F 62 → FFAB0F, a soft white oval shine over the top half, a solid
-/// D07A00 lip below, a FFAE00 glow, a black drop, and inner white 75 % highlight / E07B00 shade.
-/// Everything scales with z = min(1, h / 56). Give it ~4z of room underneath for the lip.
-class Gold3D extends StatelessWidget {
-  const Gold3D({super.key, required this.radius, this.width, this.height, this.padding, this.child});
-  final double radius;
-  final double? width, height;
-  final EdgeInsetsGeometry? padding;
-  final Widget? child;
-
-  static const fill = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFFFFEFA6), Color(0xFFFFD84A), Color(0xFFFFC21F), Color(0xFFFFAB0F)],
-    stops: [0, 0.22, 0.62, 1],
-  );
-
-  /// Paints the 3D gold pill behind [child] (which should then draw no fill of its own).
-  static Widget behind(Widget child) => Stack(
-    children: [
-      const Positioned.fill(child: Gold3D(radius: 999)),
-      child,
-    ],
-  );
-
-  static double zOf(double h) => math.min(1, h / 56);
-
-  static List<BoxShadow> shadows(double h) {
-    final z = zOf(h);
-    return [
-      BoxShadow(color: const Color(0x73000000), offset: Offset(0, 8 * z), blurRadius: 14 * z),
-      BoxShadow(color: const Color(0x47FFAE00), offset: Offset(0, 14 * z), blurRadius: 28 * z),
-      BoxShadow(color: const Color(0xFFD07A00), offset: Offset(0, 4 * z)),
-    ];
-  }
-
-  static List<InsetShadow> insets(double h) {
-    final z = zOf(h);
-    return [
-      InsetShadow(const Color(0xBFFFFFFF), Offset(0, 2 * z), 1),
-      InsetShadow(const Color(0x8CE07B00), Offset(0, -4 * z), 6 * z),
-    ];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final r = BorderRadius.circular(radius);
-    return LayoutBuilder(
-      builder: (context, c) {
-        final h = height ?? (c.hasBoundedHeight ? c.maxHeight : 56.0);
-        return Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(borderRadius: r, boxShadow: shadows(h)),
-          child: ClipRRect(
-            borderRadius: r,
-            child: CustomPaint(
-              painter: _Gold3DPainter(radius),
-              foregroundPainter: InsetShadowPainter(insets(h), radius),
-              child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _Gold3DPainter extends CustomPainter {
-  const _Gold3DPainter(this.radius);
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)), Paint()..shader = Gold3D.fill.createShader(rect));
-    // Shine: oval white 75 % → 12 % @60 → 0, over the top half.
-    final oval = Rect.fromLTWH(size.width * 0.04, -size.height * 0.08, size.width * 0.92, size.height * 0.6);
-    canvas
-      ..save()
-      ..translate(oval.center.dx, oval.center.dy)
-      ..scale(oval.width / oval.height, 1);
-    final rr = oval.height / 2;
-    canvas
-      ..drawCircle(
-        Offset.zero,
-        rr,
-        Paint()
-          ..shader = const RadialGradient(
-            colors: [Color(0xBFFFFFFF), Color(0x1FFFFFFF), Color(0x00FFFFFF)],
-            stops: [0, 0.6, 1],
-          ).createShader(Rect.fromCircle(center: Offset.zero, radius: rr)),
-      )
-      ..restore();
-  }
-
-  @override
-  bool shouldRepaint(_Gold3DPainter old) => old.radius != radius;
 }
 
 class _GlossPainter extends CustomPainter {
@@ -313,14 +215,9 @@ class SlideToConfirm extends StatefulWidget {
 
 class _SlideToConfirmState extends State<SlideToConfirm> with TickerProviderStateMixin {
   late final AnimationController _x = AnimationController.unbounded(vsync: this, value: 0);
-
-  /// Dark 3D slider: the three chevrons after the label pulse to the right (1.2 s loop).
-  AnimationController? _pulse;
   double _max = 1;
   bool _busy = false;
   bool _done = false;
-
-  bool get _darkCta => VTheme.dark && widget.gradient == null && widget.color == VC.yellow500;
 
   static const _knob = 52.0;
   static const _pad = 4.0;
@@ -328,7 +225,6 @@ class _SlideToConfirmState extends State<SlideToConfirm> with TickerProviderStat
   @override
   void dispose() {
     _x.dispose();
-    _pulse?.dispose();
     super.dispose();
   }
 
@@ -399,8 +295,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with TickerProviderStat
               : null,
           child: Gloss(
             color: widget.color,
-            // Dark: the yellow slide is accent/yellow → soft/yellow (140.9°) on Dark/Elevation 3.
-            gold3d: _darkCta,
+            // Same gloss in light and dark (Events dark mode 04: "CTA as in light").
             gradient: widget.gradient,
             shadows: widget.shadows,
             insetShadows: widget.insetShadows,
@@ -427,7 +322,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with TickerProviderStat
                     ),
                     Positioned(
                       left: _pad + _knob + widget.labelInset,
-                      right: _darkCta ? 12 : 18,
+                      right: 18,
                       top: 0,
                       bottom: 0,
                       child: Align(
@@ -448,7 +343,6 @@ class _SlideToConfirmState extends State<SlideToConfirm> with TickerProviderStat
                                     style: VFont.onest(16, FontWeight.w600, VC.onLightColour),
                                   ),
                                 ),
-                                if (_darkCta && !_done) ...[const SizedBox(width: 6), _chevrons()],
                               ],
                             ),
                           ),
@@ -464,20 +358,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with TickerProviderStat
                         decoration: BoxDecoration(
                           color: VC.onColour,
                           borderRadius: BorderRadius.circular(_knob / 2),
-                          // Dark 3D slider: raised knob (ivory top, soft drop and gold-lip shadow).
-                          gradient: _darkCta
-                              ? const LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [Color(0xFFFFFFFF), Color(0xFFFFF6D0)],
-                                )
-                              : null,
-                          boxShadow: _darkCta
-                              ? const [
-                                  BoxShadow(color: Color(0xFFD07A00), offset: Offset(0, 2)),
-                                  BoxShadow(color: Color(0x59000000), offset: Offset(0, 4), blurRadius: 8),
-                                ]
-                              : p > 0.01
+                          boxShadow: p > 0.01
                               ? const [
                                   BoxShadow(
                                     color: Color(0x1F000000),
@@ -500,29 +381,6 @@ class _SlideToConfirmState extends State<SlideToConfirm> with TickerProviderStat
           ),
         );
       },
-    );
-  }
-}
-
-extension on _SlideToConfirmState {
-  /// ">>>" after the label, each chevron brightening in turn left → right.
-  Widget _chevrons() {
-    final c = _pulse ??= AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat();
-    return AnimatedBuilder(
-      animation: c,
-      builder: (context, _) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < 3; i++)
-            Align(
-              widthFactor: 0.6,
-              child: Opacity(
-                opacity: 0.25 + 0.65 * (1 - ((c.value * 3 - i).abs().clamp(0.0, 1.0))),
-                child: const VSvg('assets/vingo/common/ic_chevron_right.svg', size: 12, color: Color(0xFF1A1A1A)),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

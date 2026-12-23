@@ -7,7 +7,6 @@ import '../../widgets/primitives.dart';
 import 'checkout_data.dart';
 import 'checkout_flow.dart';
 import 'co_widgets.dart';
-import '../../widgets/gloss.dart' show Gold3D;
 
 /// 11 Address details (1553:33180): mini map, "Deliver to" + Change, three fields, label chips,
 /// "Save address". Fields are prefilled with the handoff's demo values.
@@ -240,14 +239,14 @@ class _Chip extends StatelessWidget {
         // Dark: selected = accent/yellow → soft/yellow, label form/chip-selected-text (ink);
         // unselected = form/chip-stroke night/400, label form/chip-text night/900.
         decoration: BoxDecoration(
-          // Dark selected: the 3D gold button is painted behind (Gold3D).
-          color: selected ? (VTheme.dark ? const Color(0x00000000) : VC.yellow500) : VC.white,
+          // Selected: flat #FFDA2A in light and dark (no gloss).
+          color: selected ? VC.yellow500 : VC.white,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? VTheme.pick(VC.yellow500, const Color(0x00000000)) : CoC.border),
+          border: Border.all(color: selected ? VC.yellow500 : CoC.border),
         ),
         child: Text(label, style: VFont.manrope(12, FontWeight.w700, selected ? VC.onLightColour : VC.ink)),
       );
-    return Pressable(onTap: onTap, child: selected && VTheme.dark ? Gold3D.behind(chip) : chip);
+    return Pressable(onTap: onTap, child: chip);
   }
 }
 

@@ -12,7 +12,7 @@ import '../widgets/cue.dart';
 import '../widgets/primitives.dart';
 import 'events_data.dart';
 import 'events_ui.dart';
-import '../widgets/gloss.dart' show Gold3D;
+import '../widgets/gloss.dart' show Gloss;
 
 const _ev = 'assets/vingo/events';
 
@@ -454,7 +454,7 @@ class _RemindCta extends StatelessWidget {
     child: _gold(Container(
       height: 56,
       // cta/primary: yellow; dark: accent/yellow → soft/yellow + Dark/Elevation 3.
-      // Dark: the 3D gold button (Gold3D) is painted behind.
+      // Dark: the yellow gloss (as in light CTAs) is painted behind.
       decoration: VTheme.dark ? null : BoxDecoration(color: VC.yellow500, borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -484,4 +484,4 @@ class _RemindCta extends StatelessWidget {
 
 /// Price line (Figma 1461:29725): 3 px yellow polyline in a 90 px box (line box 362 × 80 at y 6),
 
-Widget _gold(Widget child) => VTheme.dark ? Gold3D.behind(child) : child;
+Widget _gold(Widget child) => VTheme.dark ? Gloss.behind(child) : child;

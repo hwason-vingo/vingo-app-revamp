@@ -8,7 +8,7 @@ import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'bid_tokens.dart';
 import 'dark_paint.dart';
-import '../widgets/gloss.dart' show Gold3D;
+import '../widgets/gloss.dart' show Gloss;
 
 /// Bottom sheet used by the bid flow (Figma 07 Custom bid, 08 How bidding works): white, 32 top
 /// radii, Elevation/3 shadow, 40 × 5 grabber, over a 45 % ink scrim.
@@ -251,7 +251,7 @@ class SheetButton extends StatelessWidget {
         height: height,
         width: double.infinity,
         // cta/primary: yellow; dark: accent/yellow → soft/yellow + Dark/Elevation 3, label cta/primary/fg.
-        // Dark: the 3D gold button (Gold3D).
+        // Dark: the yellow gloss is painted behind.
         decoration: VTheme.dark ? null : BoxDecoration(color: VC.yellow500, borderRadius: BorderRadius.circular(999)),
         alignment: Alignment.center,
         child: Text(label, style: BidText.button.copyWith(color: VC.onLightColour)),
@@ -260,4 +260,4 @@ class SheetButton extends StatelessWidget {
   }
 }
 
-Widget _goldIn(Widget child) => VTheme.dark ? Gold3D.behind(child) : child;
+Widget _goldIn(Widget child) => VTheme.dark ? Gloss.behind(child) : child;

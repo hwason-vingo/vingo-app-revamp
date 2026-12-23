@@ -260,17 +260,16 @@ class _BidBottomBarState extends State<BidBottomBar> with TickerProviderStateMix
               children: [
                 Pressable(
                   onTap: widget.onCustom,
-                  // Dark: bg/tertiary, white-10 edge, Dark/Elevation 3 Floating, no sheen.
+                  // Dark: night/200 with a white 10 % sheen and inner shadows only (Events dark mode 04).
                   child: Gloss(
                     color: VTheme.pick(VC.white, DarkInk.night200),
                     radius: 30,
                     height: 60,
-                    sheen: VTheme.pick(0.32, 0),
-                    rim: VTheme.dark ? DarkInk.veilWhite10 : null,
-                    insetShadows: VTheme.dark ? Gloss.darkLip : null,
-                    shadows: VTheme.pick(const [
-                      BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8),
-                    ], DarkInk.elevation3),
+                    sheen: VTheme.pick(0.32, 0.10),
+                    insetShadows: VTheme.dark ? _customDarkInsets : null,
+                    shadows: VTheme.dark
+                        ? const []
+                        : const [BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8)],
                     padding: const EdgeInsets.only(left: 14, right: 16),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -597,3 +596,9 @@ class _RingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RingPainter old) => old.frac != frac;
 }
+
+/// Dark Custom button inner shadows: 0 -4 8 black 40 %, 0 2 2 white 16 %.
+const _customDarkInsets = [
+  InsetShadow(Color(0x66000000), Offset(0, -4), 8),
+  InsetShadow(Color(0x29FFFFFF), Offset(0, 2), 2),
+];

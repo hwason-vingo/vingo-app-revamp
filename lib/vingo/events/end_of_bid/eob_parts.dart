@@ -443,8 +443,8 @@ class EobPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         color: switch (outcome) {
           EobOutcome.won => null,
-          // Dark: the 3D gold button is painted behind (Gold3D).
-          EobOutcome.line => VTheme.dark ? null : VC.yellow500,
+          // "#2 in line": flat #FFDA2A in light and dark (no gloss).
+          EobOutcome.line => VC.yellow500,
           EobOutcome.lost => VC.onColour,
         },
         // Dark: the line pill is the yellow CTA sweep; the won pill gets the dark gold metal.
@@ -461,7 +461,7 @@ class EobPill extends StatelessWidget {
             ],
           ),
     );
-    return VTheme.dark && outcome == EobOutcome.line ? Gold3D.behind(box) : box;
+    return box;
   }
 }
 
@@ -576,15 +576,12 @@ class EobCta extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     scale: 0.98,
-    // Dark: accent/yellow → soft/yellow + Dark/Elevation 3 (white 32 % gloss kept), label cta/primary/fg.
+    // Dark: the light gloss as-is, without the drop shadow (Events dark mode 04).
     child: Gloss(
-      gold3d: VTheme.dark,
       color: VC.yellow500,
-      gradient: VTheme.dark ? cssGradient(140.9, const [DarkInk.accentYellow, DarkInk.softYellow], const [0.083333, 0.916667]) : null,
-      insetShadows: VTheme.dark ? Gloss.darkLip : null,
       radius: 28,
       height: 56,
-      shadows: VTheme.pick(VShadow.navBar, DarkInk.elevation3),
+      shadows: VTheme.dark ? const [] : VShadow.navBar,
       child: Center(
         child: Row(
           mainAxisSize: MainAxisSize.min,
