@@ -341,10 +341,10 @@ class _StagePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          // Dark: deep/yellow/800 → deep/yellow/900 → night/100 (Won sheet top wash).
+          // Dark (revised page): violet 7A3FF2 → 4A20A8 → night/100, never olive.
           colors: VTheme.pick(
             [const Color(0x99F8D467), Gold.g50, VC.white],
-            const [Color(0xFF7E6F1A), Color(0xFF5D530E), DarkInk.night100],
+            const [Color(0xFF7A3FF2), Color(0xFF4A20A8), DarkInk.night100],
           ),
           stops: const [0, 0.5, 1],
         ).createShader(wash),
@@ -353,8 +353,28 @@ class _StagePainter extends CustomPainter {
     canvas
       ..save()
       ..translate((size.width - 402) / 2, 0);
-    _rays(canvas);
-    _streaks(canvas);
+    if (VTheme.dark) {
+      // Dark: the rays fade out above the title so they never run behind the text and buttons,
+      // and there are no hard white streaks.
+      canvas.saveLayer(const Rect.fromLTWH(-200, -200, 802, 640), Paint());
+      _rays(canvas);
+      canvas
+        ..drawRect(
+          const Rect.fromLTWH(-200, -200, 802, 640),
+          Paint()
+            ..blendMode = BlendMode.dstIn
+            ..shader = const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+              stops: [0, 0.5, 1],
+            ).createShader(const Rect.fromLTWH(0, 0, 402, 210)),
+        )
+        ..restore();
+    } else {
+      _rays(canvas);
+      _streaks(canvas);
+    }
     canvas.drawRRect(
       RRect.fromRectAndRadius(const Rect.fromLTWH(177, 12, 48, 4), const Radius.circular(2)),
       Paint()..color = VTheme.pick(VC.white, DarkInk.veilWhite24), // sheet/grabber

@@ -170,6 +170,24 @@ class _BaggedItPageState extends State<BaggedItPage> with SingleTickerProviderSt
           Positioned.fill(
             child: Opacity(opacity: _wash.at(t), child: const EobWash(outcome: EobOutcome.won)),
           ),
+          // Dark: Figma "Celebration" (light rays, 16 confetti, 5 gold coins) behind the halo,
+          // bursting in as the card flips.
+          if (VTheme.dark && t > 1160)
+            Positioned(
+              left: cx - 329.5,
+              top: cy - 329.5 + slide,
+              width: 659,
+              height: 659,
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: Track([(1160, 0), (1460, 1)], Ease.linear).at(t),
+                  child: Transform.scale(
+                    scale: Track([(1160, 0.6), (1700, 1)], Ease.outQuad).at(t),
+                    child: const VSvg('$_ev/won_celebration_dark.svg', size: 659),
+                  ),
+                ),
+              ),
+            ),
           // Rays pulled into the card while it charges.
           if (t > 370 && t < 1200)
             Positioned.fill(
@@ -300,7 +318,7 @@ class _CardBack extends StatelessWidget {
         // Dark: metals · gold.
         colors: VTheme.pick(
           const [Color(0xFFFDF3C6), Color(0xFFF2D778), Color(0xFFD0A040), Color(0xFFF5DF92), Color(0xFFBE9138)],
-          const [Color(0xFFECE3A3), Color(0xFFE0D48A), Color(0xFFD8C042), Color(0xFFECE3A3), Color(0xFF7E6F1A)],
+          const [Color(0xFFFFF6D0), Color(0xFFFFE27A), Color(0xFFFFC226), Color(0xFFFFF0B8), Color(0xFFFFA51A)],
         ),
         stops: const [0, 0.22, 0.5, 0.75, 1],
       ),
@@ -437,4 +455,4 @@ class _ChipsPainter extends CustomPainter {
 }
 
 /// Gold dust (#E2BC5C); dark: rim/yellow.
-Color get _goldDot => VTheme.pick(const Color(0xFFE2BC5C), const Color(0xFFE0D48A));
+Color get _goldDot => VTheme.pick(const Color(0xFFE2BC5C), const Color(0xFFFFE27A));

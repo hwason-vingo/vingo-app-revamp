@@ -63,12 +63,13 @@ class EobStyle {
   /// "Dev handoff · Events dark mode" 06 · End of bid: eob/bg-*, metals, glow + ring tints.
   static EobStyle _dark(EobOutcome o) => switch (o) {
     EobOutcome.won => const EobStyle._(
-      bg: [Color(0xFF5D530E), Color(0xFF17180A), Color(0xFF0F0F11)],
+      // Revised dark page: violet wash (painted by [EobWash]), bright gold rim FFF6D0.
+      bg: [Color(0xFF7A3FF2), Color(0xFF241052), Color(0xFF0F0F11)],
       glow: '$_ev/won_gold_glow_dark.svg',
       rings: ['$_ev/won_ring1_dark.svg', '$_ev/won_ring2_dark.svg', '$_ev/won_ring3_dark.png'],
-      rim: [Color(0xFFECE3A3), Color(0xFFE0D48A), Color(0xFFD8C042), Color(0xFFECE3A3), Color(0xFF7E6F1A)],
+      rim: [Color(0xFFFFF6D0), Color(0xFFFFF6D0), Color(0xFFFFF6D0), Color(0xFFFFF6D0), Color(0xFFFFF6D0)],
       rimStops: _rimStops,
-      heroShadow: Color(0x597E6F1A),
+      heroShadow: Color(0x59A06A08),
     ),
     EobOutcome.line => const EobStyle._(
       bg: [Color(0xFF373737), Color(0xFF171717), Color(0xFF0F0F11)],
@@ -124,8 +125,56 @@ class EobWash extends StatelessWidget {
   final EobOutcome outcome;
 
   @override
-  Widget build(BuildContext context) =>
-      DecoratedBox(decoration: BoxDecoration(gradient: EobStyle.of(outcome).wash), child: const SizedBox.expand());
+  Widget build(BuildContext context) {
+    if (VTheme.dark && outcome == EobOutcome.won) return const CustomPaint(painter: VioletWashPainter(), child: SizedBox.expand());
+    return DecoratedBox(decoration: BoxDecoration(gradient: EobStyle.of(outcome).wash), child: const SizedBox.expand());
+  }
+}
+
+/// Dark won wash (Dev handoff · Events dark mode, "You bagged it"): violet 7A3FF2 → 4F22B5 26 →
+/// 241052 52 → 110D1E 76 → 0F0F11 down the 874-tall frame, a blue glow top left and a pink
+/// glow top right.
+class VioletWashPainter extends CustomPainter {
+  const VioletWashPainter({this.height = 874});
+
+  /// Height the vertical ramp spans (the frame; sheets pass their own).
+  final double height;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final ramp = Rect.fromLTWH(0, 0, size.width, height);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF7A3FF2), Color(0xFF4F22B5), Color(0xFF241052), Color(0xFF110D1E), Color(0xFF0F0F11)],
+          stops: [0, 0.26, 0.52, 0.76, 1],
+        ).createShader(ramp),
+    );
+    final k = height / 874;
+    void glow(Offset c, double rx, double ry, List<Color> colors, List<double> stops) {
+      canvas
+        ..save()
+        ..translate(c.dx, c.dy)
+        ..scale(rx / ry, 1)
+        ..drawCircle(
+          Offset.zero,
+          ry,
+          Paint()..shader = RadialGradient(colors: colors, stops: stops).createShader(Rect.fromCircle(center: Offset.zero, radius: ry)),
+        )
+        ..restore();
+    }
+
+    glow(Offset(0, 77 * k), 201 * size.width / 402, 257 * k, const [Color(0x4D5AC8FF), Color(0x005AC8FF)], const [0, 1]);
+    glow(Offset(size.width * 381.9 / 402, 27.3 * k), 201 * size.width / 402, 273 * k,
+        const [Color(0x61FF7AC6), Color(0x1AFF7AC6), Color(0x00FF7AC6)], const [0, 0.5, 1]);
+  }
+
+  @override
+  bool shouldRepaint(VioletWashPainter old) => old.height != height;
 }
 
 /// Gradient-filled text (₹836 on the won sheets).
@@ -367,8 +416,8 @@ class EobPill extends StatelessWidget {
 
   /// events/eob/won-pill (dark): soft → rim → accent → soft → accent yellow.
   static const _goldFillDark = LinearGradient(
-    colors: [Color(0xFFECE3A3), Color(0xFFE0D48A), Color(0xFFD8C042), Color(0xFFECE3A3), Color(0xFFD8C042)],
-    stops: [0, 0.22, 0.5, 0.74, 1],
+    colors: [Color(0xFFFFF6D0), Color(0xFFFFE27A), Color(0xFFFFC226), Color(0xFFFFF0B8), Color(0xFFFFA51A)],
+    stops: [0, 0.2, 0.46, 0.68, 1],
   );
 
   static String iconOf(EobOutcome o) => switch (o) {
@@ -387,19 +436,20 @@ class EobPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final won = outcome == EobOutcome.won;
-    return Container(
+    final box = Container(
       height: height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
         color: switch (outcome) {
           EobOutcome.won => null,
-          EobOutcome.line => VC.yellow500,
+          // Dark: the 3D gold button is painted behind (Gold3D).
+          EobOutcome.line => VTheme.dark ? null : VC.yellow500,
           EobOutcome.lost => VC.onColour,
         },
         // Dark: the line pill is the yellow CTA sweep; the won pill gets the dark gold metal.
-        gradient: won ? goldFill : (VTheme.dark && outcome == EobOutcome.line ? DarkInk.cta() : null),
-        border: won ? Border.all(color: VTheme.pick(const Color(0xCCFFF7DB), const Color(0xCCECE3A3))) : null,
+        gradient: won ? goldFill : null,
+        border: won ? Border.all(color: VTheme.pick(const Color(0xCCFFF7DB), const Color(0xCCFFEFB0))) : null,
       ),
       child: child ??
           Row(
@@ -411,6 +461,7 @@ class EobPill extends StatelessWidget {
             ],
           ),
     );
+    return VTheme.dark && outcome == EobOutcome.line ? Gold3D.behind(box) : box;
   }
 }
 
@@ -429,10 +480,10 @@ class EobEyebrow extends StatelessWidget {
     final dark = VTheme.dark;
     final (Color? bg, Color rim, Color fg) = switch (outcome) {
       EobOutcome.won => dark
-          ? (null, const Color(0xFF7E6F1A), const Color(0xFF17180A))
+          ? (null, const Color(0x99E08E00), const Color(0xFF17180A))
           : (null, const Color(0x99A06A08), const Color(0xFF5E4100)),
       EobOutcome.line => dark
-          ? (const Color(0xFF2A240C), const Color(0xFFE0D48A), const Color(0xFFECE3A3))
+          ? (const Color(0x24FFC933), const Color(0xB3FFC933), const Color(0xFFFFE27A))
           : (const Color(0xFFFFF4C2), const Color(0x73FFDA2A), const Color(0xFF8A6A00)),
       EobOutcome.lost => dark
           ? (const Color(0xFF371B1A), const Color(0xFFDCAEAE), const Color(0xFFFAD1D2))
@@ -445,7 +496,7 @@ class EobEyebrow extends StatelessWidget {
         gradient: won
             ? LinearGradient(
                 colors: dark
-                    ? const [Color(0xFFECE3A3), Color(0xFFE0D48A), Color(0xFFD8C042), Color(0xFFECE3A3), Color(0xFF7E6F1A)]
+                    ? const [Color(0xFFFFF6D0), Color(0xFFFFE27A), Color(0xFFFFC226), Color(0xFFFFF0B8), Color(0xFFFFA51A)]
                     : const [Color(0xFFFFF4C8), Color(0xFFF8D467), Color(0xFFC58A12), Color(0xFFFCE08C), Color(0xFFA06A08)],
                 stops: const [0, 0.2, 0.46, 0.68, 1],
               )
@@ -527,6 +578,7 @@ class EobCta extends StatelessWidget {
     scale: 0.98,
     // Dark: accent/yellow → soft/yellow + Dark/Elevation 3 (white 32 % gloss kept), label cta/primary/fg.
     child: Gloss(
+      gold3d: VTheme.dark,
       color: VC.yellow500,
       gradient: VTheme.dark ? cssGradient(140.9, const [DarkInk.accentYellow, DarkInk.softYellow], const [0.083333, 0.916667]) : null,
       insetShadows: VTheme.dark ? Gloss.darkLip : null,

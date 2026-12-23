@@ -11,15 +11,15 @@ import 'package:flutter/widgets.dart';
 import '../../theme.dart';
 
 /// gold/* and the brand colours the overlays use (Primitives, resolved).
-/// Dark mode swaps the gold ramp for the dark page's "metals · gold" (soft/yellow · rim/yellow ·
-/// accent/yellow · deep/yellow/800, start/yellow for the darkest ink).
+/// Dark mode (revised page): gold is only ever bright — FFF6D0 · FFE27A · FFC933 · E07B00 lip,
+/// 1F1503 for the darkest ink. Never the old olive.
 abstract final class Gold {
-  static Color get g50 => VTheme.pick(const Color(0xFFFFF4CC), const Color(0xFFECE3A3));
-  static Color get g200 => VTheme.pick(const Color(0xFFF8D467), const Color(0xFFE0D48A));
-  static Color get g400 => VTheme.pick(const Color(0xFFE7B238), const Color(0xFFD8C042));
-  static Color get g700 => VTheme.pick(const Color(0xFFA06A08), const Color(0xFF7E6F1A));
-  static Color get g900 => VTheme.pick(const Color(0xFF402A00), const Color(0xFF17180A));
-  static Color get rim => VTheme.pick(const Color(0xFFFFF7DB), const Color(0xFFECE3A3)); // gold/rim
+  static Color get g50 => VTheme.pick(const Color(0xFFFFF4CC), const Color(0xFFFFF6D0));
+  static Color get g200 => VTheme.pick(const Color(0xFFF8D467), const Color(0xFFFFE27A));
+  static Color get g400 => VTheme.pick(const Color(0xFFE7B238), const Color(0xFFFFC933));
+  static Color get g700 => VTheme.pick(const Color(0xFFA06A08), const Color(0xFFE07B00));
+  static Color get g900 => VTheme.pick(const Color(0xFF402A00), const Color(0xFF1F1503));
+  static Color get rim => VTheme.pick(const Color(0xFFFFF7DB), const Color(0xFFFFF6D0)); // gold/rim
   static const plum950 = Color(0xFF1A0833); // overlay/plum-950
   static const purple700 = Color(0xFF420F8E); // brand/purple/700
   static const pink500 = Color(0xFFFB8BC9); // brand/pink/500
@@ -29,11 +29,11 @@ abstract final class Gold {
 /// Frosted PDP behind both overlays: overlay/frost (alpha/white-88) + overlay/frost-tint
 /// (alpha/black-5) over a 24 background blur. [t] fades it in / out.
 class FrostBackdrop extends StatelessWidget {
-  const FrostBackdrop({super.key, required this.t, this.darkVeil = const Color(0xCC000000)});
+  const FrostBackdrop({super.key, required this.t, this.darkVeil = const Color(0xE00F0F11)});
   final double t;
 
-  /// Dark-mode fill at full strength: veil/black-80 behind the won sheet; the bid-live overlay
-  /// passes night/100 at 88 % (its frame reads as a flat #1A1A1D).
+  /// Dark-mode fill at full strength, under a white 5 % tint: #0F0F11 at 88 % behind the won
+  /// sheet (revised page); the bid-live overlay passes night/100 at 88 %.
   final Color darkVeil;
 
   @override
@@ -45,7 +45,10 @@ class FrostBackdrop extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 12 * s, sigmaY: 12 * s),
         // Dark: veil/black-80 (no white frost).
         child: VTheme.dark
-            ? ColoredBox(color: darkVeil.withValues(alpha: darkVeil.a * s), child: const SizedBox.expand())
+            ? ColoredBox(
+                color: darkVeil.withValues(alpha: darkVeil.a * s),
+                child: ColoredBox(color: const Color(0xFFFFFFFF).withValues(alpha: 0.05 * s), child: const SizedBox.expand()),
+              )
             : ColoredBox(
                 color: const Color(0xFFFFFFFF).withValues(alpha: 0.88 * s),
                 child: ColoredBox(color: const Color(0xFF000000).withValues(alpha: 0.05 * s), child: const SizedBox.expand()),

@@ -207,7 +207,7 @@ class _GlowPainter extends CustomPainter {
   final double t;
 
   /// gold/200; dark: deep/yellow/800.
-  static Color get _glow => VTheme.pick(Gold.g200, DarkHue.yellow.deep800!);
+  static Color get _glow => VTheme.pick(Gold.g200, const Color(0xFFFFC933));
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -246,9 +246,10 @@ class TopBidderCard extends StatelessWidget {
     final lead = rank == 1;
     final g900 = Gold.g900;
     final dark = VTheme.dark;
-    // Dark card ink (2711:17369): eyebrow + chip soft/yellow, title night/900.
-    final eyebrowInk = dark ? DarkHue.yellow.soft : g900;
-    final titleInk = dark ? DarkInk.night900 : g900;
+    // Dark card ink (2711:17369, revised): light ivory-to-gold card, dark ink #1F1503.
+    final eyebrowInk = dark ? const Color(0xFF6B4300) : g900;
+    final titleInk = g900;
+    final chipInk = dark ? const Color(0xFFFFE27A) : g900;
     final flip = timeline(ms, 260, 560, Ease.out(Ease.back(1.3)));
     final angle = math.pi * (1 - flip);
     final title = timeline(ms, 580, 360, Ease.out(Ease.back(1.4)));
@@ -256,25 +257,30 @@ class TopBidderCard extends StatelessWidget {
     return Container(
       width: w,
       height: h,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         borderRadius: _r,
-        // Events/Drop card
-        boxShadow: [
-          BoxShadow(color: Color(0x1A000000), offset: Offset(0, 3.47), blurRadius: 10.4),
-          BoxShadow(color: Color(0x29000000), offset: Offset(0, 10.4), blurRadius: 34.67),
-        ],
+        // Events/Drop card; dark: glow 0 22 48 #FFAE00 32 % and a 5 px #D07A00 edge below.
+        boxShadow: dark
+            ? const [
+                BoxShadow(color: Color(0x52FFAE00), offset: Offset(0, 22), blurRadius: 48),
+                BoxShadow(color: Color(0xFFD07A00), offset: Offset(0, 5)),
+              ]
+            : const [
+                BoxShadow(color: Color(0x1A000000), offset: Offset(0, 3.47), blurRadius: 10.4),
+                BoxShadow(color: Color(0x29000000), offset: Offset(0, 10.4), blurRadius: 34.67),
+              ],
       ),
       child: ClipRRect(
         borderRadius: _r,
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: dark
-                // start/yellow → deep/yellow/950 (45 %) → deep/yellow/800
-                ? LinearGradient(
+                // #FFFBEA → #FFEFB0 32 → #FFD84A 70 → #FFB81C
+                ? const LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [DarkHue.yellow.start, DarkHue.yellow.deep950, DarkHue.yellow.deep800!],
-                    stops: const [0, 0.45, 1],
+                    colors: [Color(0xFFFFFBEA), Color(0xFFFFEFB0), Color(0xFFFFD84A), Color(0xFFFFB81C)],
+                    stops: [0, 0.32, 0.7, 1],
                   )
                 : LinearGradient(
                     begin: Alignment.topCenter,
@@ -376,17 +382,17 @@ class TopBidderCard extends StatelessWidget {
                         height: 26,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
-                          // Dark: veil/black-50 under a white-35 % plate, deep/yellow/800 rim.
-                          color: dark ? const Color(0x80000000) : VC.white.withValues(alpha: 0.35),
+                          // Dark: a #1F1503 chip with #FFE27A text.
+                          color: dark ? const Color(0xFF1F1503) : VC.white.withValues(alpha: 0.35),
                           borderRadius: BorderRadius.circular(13),
-                          border: Border.all(color: Gold.g700.withValues(alpha: 0.35)),
+                          border: dark ? null : Border.all(color: Gold.g700.withValues(alpha: 0.35)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               lead ? amount : '#$rank of $total',
-                              style: VFont.manrope(12, FontWeight.w700, eyebrowInk).copyWith(
+                              style: VFont.manrope(12, FontWeight.w700, chipInk).copyWith(
                                 fontFeatures: const [FontFeature.tabularFigures()],
                               ),
                             ),
@@ -394,12 +400,12 @@ class TopBidderCard extends StatelessWidget {
                             Container(
                               width: 3,
                               height: 3,
-                              decoration: BoxDecoration(color: eyebrowInk.withValues(alpha: 0.5), shape: BoxShape.circle),
+                              decoration: BoxDecoration(color: chipInk.withValues(alpha: 0.5), shape: BoxShape.circle),
                             ),
                             const SizedBox(width: 6),
                             Text(
                               lead ? 'leading $total bids' : 'raise to lead',
-                              style: VFont.manrope(12, FontWeight.w500, eyebrowInk.withValues(alpha: 0.85)),
+                              style: VFont.manrope(12, FontWeight.w500, chipInk.withValues(alpha: 0.85)),
                             ),
                           ],
                         ),
@@ -432,8 +438,8 @@ class _RimPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          // Dark: a flat deep/yellow/800 rim.
-          colors: VTheme.pick([Gold.bg3, Gold.rim, Gold.g400], [DarkHue.yellow.deep800!, DarkHue.yellow.deep800!, DarkHue.yellow.deep800!]),
+          // Dark: ivory → gold rim.
+          colors: VTheme.pick([Gold.bg3, Gold.rim, Gold.g400], const [Color(0xFFFFFFFF), Color(0xFFFFF6D0), Color(0xFFFFC933)]),
           stops: const [0, 0.45, 1],
         ).createShader(Offset.zero & size),
     );
@@ -445,8 +451,8 @@ class _RimPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          // Dark: plain white inner rim.
-          colors: VTheme.pick([VC.white, Gold.rim, Gold.g700], const [VC.onColour, VC.onColour, VC.onColour]),
+          // Dark: soft white inner rim.
+          colors: VTheme.pick([VC.white, Gold.rim, Gold.g700], const [Color(0xE6FFFFFF), Color(0x99FFFFFF), Color(0x66FFFFFF)]),
           stops: const [0, 0.5, 1],
         ).createShader(inner),
     );
@@ -473,7 +479,7 @@ class _CardPainter extends CustomPainter {
         ..save()
         ..translate(x + sweep, -80)
         ..rotate(32 * math.pi / 180)
-        ..drawRect(Rect.fromLTWH(0, 0, bw, 420), Paint()..color = VC.onColour.withValues(alpha: VTheme.pick(a, 0.12)))
+        ..drawRect(Rect.fromLTWH(0, 0, bw, 420), Paint()..color = VC.onColour.withValues(alpha: VTheme.pick(a, a * 0.7)))
         ..restore();
     }
 
@@ -490,7 +496,7 @@ class _CardPainter extends CustomPainter {
         ..drawPath(
           path.shift(const Offset(0, 8)),
           Paint()
-            ..color = Gold.plum950.withValues(alpha: 0.35 * a)
+            ..color = VTheme.pick(Gold.plum950, const Color(0xFFE07B00)).withValues(alpha: 0.35 * a)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
         )
         ..drawPath(
@@ -499,7 +505,10 @@ class _CardPainter extends CustomPainter {
             ..shader = LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Gold.plum950.withValues(alpha: a), Gold.purple700.withValues(alpha: a)],
+              // Dark: gold octagon #FFE27A → #FFC226 → #FF9F0A (no purple).
+              colors: VTheme.dark
+                  ? [const Color(0xFFFFE27A), const Color(0xFFFFC226), const Color(0xFFFF9F0A)].map((c) => c.withValues(alpha: a)).toList()
+                  : [Gold.plum950.withValues(alpha: a), Gold.purple700.withValues(alpha: a)],
             ).createShader(Rect.fromCircle(center: Offset.zero, radius: 88)),
         )
         ..restore();
@@ -581,14 +590,17 @@ class _CoinPainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
-            colors: [Gold.g50, Gold.g200, Gold.g400, Gold.g700],
-            stops: [0, 0.3, 0.65, 1],
+            // Dark: ivory coin.
+            colors: VTheme.dark
+                ? const [Color(0xFFFFFFFF), Color(0xFFFFFBEA), Color(0xFFFFF6D0), Color(0xFFFFE9A0)]
+                : [Gold.g50, Gold.g200, Gold.g400, Gold.g700],
+            stops: const [0, 0.3, 0.65, 1],
           ).createShader(Offset.zero & size),
       );
     final mill = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4
-      ..color = Gold.g700.withValues(alpha: 0.7);
+      ..color = VTheme.pick(Gold.g700, const Color(0xFFFFC933)).withValues(alpha: 0.7);
     const mr = 47.0;
     final arc = Rect.fromCircle(center: c, radius: mr);
     const dash = 1 / mr, gap = 2.2 / mr;
@@ -604,7 +616,7 @@ class _CoinPainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.bottomLeft,
             end: Alignment.topRight,
-            colors: [Gold.g200, Gold.g400],
+            colors: VTheme.dark ? const [Color(0xFFFFF6D0), Color(0xFFFFFFFF)] : [Gold.g200, Gold.g400],
           ).createShader(face),
       )
       ..drawCircle(
@@ -667,9 +679,12 @@ class _CrownPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Gold.g700.withValues(alpha: a), Gold.g900.withValues(alpha: a)],
+          // Dark: gold crown #FFC933 → #E07B00.
+          colors: VTheme.dark
+              ? [const Color(0xFFFFC933).withValues(alpha: a), const Color(0xFFE07B00).withValues(alpha: a)]
+              : [Gold.g700.withValues(alpha: a), Gold.g900.withValues(alpha: a)],
         ).createShader(const Rect.fromLTWH(0, 6, 44, 29)),
-      Paint()..color = Gold.g900.withValues(alpha: a),
+      Paint()..color = VTheme.pick(Gold.g900, const Color(0xFFE07B00)).withValues(alpha: a),
     );
     canvas.restore();
   }
