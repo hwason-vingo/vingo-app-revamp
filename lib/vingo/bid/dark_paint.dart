@@ -56,8 +56,9 @@ class DarkHue {
     deep800: Color(0xFF1A6836),
   );
   static const yellow = DarkHue(
-    Color(0xFF17180A), Color(0xFF2A240C), Color(0xFF5D530E), Color(0xFF7D6912), Color(0xFFE0D48A), Color(0xFFECE3A3),
-    deep800: Color(0xFF7E6F1A),
+    // Revised dark page: amber, never olive (gold stays bright; FFC933 rim, FFE27A text).
+    Color(0xFF1C1205), Color(0xFF2E1D07), Color(0xFF4F3008), Color(0xFF7A4A0A), Color(0xFFFFC933), Color(0xFFFFE27A),
+    deep800: Color(0xFF9A5E0C),
   );
   static const red = DarkHue(
     Color(0xFF211111), Color(0xFF371B1A), Color(0xFF5F272A), Color(0xFFAD3F42), Color(0xFFDCAEAE), Color(0xFFFAD1D2),
@@ -122,8 +123,9 @@ abstract final class DarkInk {
   static const night700 = Color(0xFFB4B4BD);
   static const night900 = Color(0xFFF5F5F7);
 
-  static const accentYellow = Color(0xFFD8C042);
-  static const softYellow = Color(0xFFECE3A3);
+  // Revised dark page: bright gold only (FFD84A / FFEFA6), never the old olive.
+  static const accentYellow = Color(0xFFFFD84A);
+  static const softYellow = Color(0xFFFFEFA6);
   static const accentGreen = Color(0xFF6CF394);
   static const accentRed = Color(0xFFF19B9A);
 

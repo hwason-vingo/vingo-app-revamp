@@ -6,6 +6,7 @@ import '../../theme.dart';
 import '../../widgets/primitives.dart';
 import '../dark_paint.dart';
 import 'checkout_data.dart';
+import '../../widgets/gloss.dart' show Gold3D;
 
 /// Figma y (frames 10–13 assume a 62 pt status bar) → screen y on this device.
 double coY(BuildContext context, double figmaY) => figmaY - 62 + MediaQuery.paddingOf(context).top;
@@ -97,20 +98,21 @@ class CoButton extends StatelessWidget {
       child: AnimatedOpacity(
         duration: VMotion.fast,
         opacity: enabled ? 1 : 0.45,
-        child: Container(
+        child: _goldIn(!outline, Container(
           height: 56,
           alignment: Alignment.center,
           // Dark: primary = accent/yellow → soft/yellow + Dark/Elevation 3 (label cta/primary/fg);
           // outline = cta/outline stroke night/600, label night/900.
+          // Dark primary: the 3D gold button (Gold3D) is painted behind.
           decoration: VTheme.dark && !outline
-              ? BoxDecoration(gradient: DarkInk.cta(170), borderRadius: BorderRadius.circular(999), boxShadow: DarkInk.elevation3)
+              ? null
               : BoxDecoration(
                   color: outline ? VC.white : VC.yellow500,
                   borderRadius: BorderRadius.circular(999),
                   border: outline ? Border.all(color: VTheme.pick(VC.ink, DarkInk.night600), width: 1.5) : null,
                 ),
           child: Text(label, style: VFont.onest(16, FontWeight.w600, outline ? VC.ink : VC.onLightColour)),
-        ),
+        )),
       ),
     );
   }
@@ -421,3 +423,5 @@ class CoThumb extends StatelessWidget {
     ),
   );
 }
+
+Widget _goldIn(bool on, Widget child) => on && VTheme.dark ? Gold3D.behind(child) : child;

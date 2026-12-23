@@ -273,11 +273,10 @@ class _OpensSoonBarState extends State<OpensSoonBar> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  // Dark: yellow hue sweep, soft/yellow label, Dark/Elevation 3.
+                  // Dark (revised): night/200 #242428 with a gold rim, gold label, Dark/Elevation 3.
                   child: Gloss(
-                    color: VC.yellow100,
-                    gradient: VTheme.dark ? DarkHue.yellow.pill(102) : null,
-                    rim: VTheme.dark ? DarkHue.yellow.edge : null,
+                    color: VTheme.pick(VC.yellow100, DarkInk.night200),
+                    rim: VTheme.dark ? const Color(0x99FFC933) : null,
                     sheen: VTheme.pick(0.32, 0),
                     insetShadows: VTheme.dark ? Gloss.darkLip : null,
                     shadows: VTheme.dark ? DarkInk.elevation3 : const [],
