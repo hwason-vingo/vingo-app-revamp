@@ -47,7 +47,7 @@ class BottomNav extends StatefulWidget {
 
   /// Events mode (Figma "Header & bottom nav · Events mode" 1763:1924): while the Home tab shows
   /// the Events hub (not Make a wish), the selected chip tint turns #FFE97F @20% with a yellow/700 icon (label stays slate/700).
-  /// Dark mode · Events (2711:11005): the chip turns #FFDA2A @20 %, icon and label stay #F5F5F7.
+  /// Dark mode · Events (2711:11005): clear glass chip (white 6 % + 8 % rim), icon and label #FFD23F.
   static final eventsMode = ValueNotifier<bool>(false);
   static Color get eventsSelectedBg => ShellC.eventsSelectedBg;
   static Color get eventsSelectedFg => ShellC.eventsSelectedFg;
@@ -114,7 +114,7 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
     // Dark (2695:9289): night/200 pill, veil/white-10 border, Dark/Elevation 3 Floating + its top hairline.
     final pill = Container(
       height: pillH,
-      padding: const EdgeInsets.all((pillH - itemH) / 2),
+      padding: ShellC.navPadding, // (pillH − itemH) / 2, less the dark 1 px border
       decoration: BoxDecoration(
         color: ShellC.navBg,
         border: ShellC.navBorder,
@@ -146,7 +146,7 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                           decoration: BoxDecoration(
                             color: c,
                             borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: ShellC.navChipRim, width: 0.5),
+                            border: Border.all(color: _gold ? ShellC.eventsSelectedRim : ShellC.navChipRim, width: _gold && VTheme.dark ? 1 : 0.5),
                             boxShadow: const [
                               BoxShadow(color: Color(0x0A1A1A1A), blurRadius: 1),
                               BoxShadow(color: Color(0x141A1A1A), offset: Offset(0, 2), blurRadius: 6),
@@ -266,7 +266,8 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
   @override
   Widget build(BuildContext context) {
     final gold = widget.selected && widget.gold;
-    final fg = VC.slate700;
+    // Dark · Events: the selected label is gold like its icon.
+    final fg = gold && VTheme.dark ? BottomNav.eventsSelectedFg : VC.slate700;
     return Pressable(
       scale: 0.92,
       onTap: widget.onTap,

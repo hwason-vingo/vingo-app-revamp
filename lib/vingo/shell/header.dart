@@ -353,7 +353,7 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
               child: Transform.scale(
                 scaleX: Curves.easeOutBack.transform(((t - 0.35) / 0.65).clamp(0.0, 1.0)),
                 child: DecoratedBox(
-                  decoration: BoxDecoration(color: VC.ink, borderRadius: BorderRadius.all(Radius.circular(2))),
+                  decoration: BoxDecoration(color: ShellC.dropsUnderline, borderRadius: BorderRadius.all(Radius.circular(2))),
                 ),
               ),
             ),
@@ -369,8 +369,9 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
 /// gradient cross-fades in over it as [events] goes 0 → 1.
 ///
 /// Dark: the fade runs to the night/50 canvas (its own stops for the category themes, the light stops
-/// for Drops), and the events layer is the Drops sweep — deep yellows rising from the bottom left to
-/// the top right, sinking into the canvas before the tabs ([ShellC.dropsSweep], [ShellC.dropsSink]).
+/// for Drops), and the events layer is the violet Drops canvas with a pink glow top right and a blue
+/// glow top left, sinking into the canvas before the tabs ([ShellC.dropsSweep], [DropsGlowPainter],
+/// [ShellC.dropsSink]).
 class _Canvas extends StatelessWidget {
   const _Canvas({required this.color, required this.events, required this.topRun});
   final Color color;
@@ -435,6 +436,7 @@ class _Canvas extends StatelessWidget {
                             fit: StackFit.expand,
                             children: [
                               DecoratedBox(decoration: BoxDecoration(gradient: ShellC.dropsSweep)),
+                              CustomPaint(painter: DropsGlowPainter()),
                               DecoratedBox(decoration: BoxDecoration(gradient: ShellC.dropsSink)),
                             ],
                           )

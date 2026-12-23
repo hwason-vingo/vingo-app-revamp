@@ -69,9 +69,9 @@ abstract final class VC {
   // Brand primitives (vg/brand/*). Blocks of brand colour do not flip (surface/block/* "unchanged"),
   // so they stay const; the pale tints become the deep tints (surface/tint/*).
   static const yellow500 = Color(0xFFFFDA2A); // surface/block/yellow (unchanged)
-  static Color get yellow200 => VTheme.pick(const Color(0xFFFFE97F), const Color(0xFF7E6F1A)); // deep/yellow/700 (header sweep)
-  static Color get yellow100 => VTheme.pick(const Color(0xFFFFF4BF), const Color(0xFF2A240C)); // bg/highlight, surface/tint/yellow
-  static Color get yellow50 => VTheme.pick(const Color(0xFFFFF5D6), const Color(0xFF2A240C)); // tint/yellow-50 → deep/yellow/950
+  static Color get yellow200 => VTheme.pick(const Color(0xFFFFE97F), const Color(0xFF4A22B0)); // dark: Drops header violet top (never olive)
+  static Color get yellow100 => VTheme.pick(const Color(0xFFFFF4BF), const Color(0xFF241052)); // bg/highlight, surface/tint/yellow; dark: violet 241052
+  static Color get yellow50 => VTheme.pick(const Color(0xFFFFF5D6), const Color(0xFF241052)); // tint/yellow-50; dark: violet 241052
   static const purple500 = Color(0xFFA875F4); // surface/block/purple (unchanged)
   static const purple200 = Color(0xFFCBACF8);
   static Color get purple100 => VTheme.pick(const Color(0xFFE5D6FC), const Color(0xFF271C3A)); // surface/tint/purple
