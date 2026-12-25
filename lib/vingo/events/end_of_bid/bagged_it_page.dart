@@ -170,24 +170,6 @@ class _BaggedItPageState extends State<BaggedItPage> with SingleTickerProviderSt
           Positioned.fill(
             child: Opacity(opacity: _wash.at(t), child: const EobWash(outcome: EobOutcome.won)),
           ),
-          // Dark: Figma "Celebration" (light rays, 16 confetti, 5 gold coins) behind the halo,
-          // bursting in as the card flips.
-          if (VTheme.dark && t > 1160)
-            Positioned(
-              left: cx - 329.5,
-              top: cy - 329.5 + slide,
-              width: 659,
-              height: 659,
-              child: IgnorePointer(
-                child: Opacity(
-                  opacity: Track([(1160, 0), (1460, 1)], Ease.linear).at(t),
-                  child: Transform.scale(
-                    scale: Track([(1160, 0.6), (1700, 1)], Ease.outQuad).at(t),
-                    child: const VSvg('$_ev/won_celebration_dark.svg', size: 659),
-                  ),
-                ),
-              ),
-            ),
           // Rays pulled into the card while it charges.
           if (t > 370 && t < 1200)
             Positioned.fill(
