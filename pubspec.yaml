@@ -41,6 +41,7 @@ flutter:
     - assets/vingo/explore/
     - assets/vingo/pets/
     - assets/vingo/states/
+    - assets/vingo/wish/
   fonts:
     - family: PlusJakartaSans
       fonts:

@@ -15,7 +15,7 @@ import 'shell_style.dart';
 /// The three promo hubs under search. Top Deals = the regular home feed; Events (renamed from
 /// "Deals") and Make a wish switch the page into the expanded "event tabs" header. Make a wish
 /// (Figma Wish page, "Wish · Reeded glass" 2481:1182) also drops the search bar, lifts the tab row
-/// to y118 and clears the canvas so the reeded-glass page shows through.
+/// to y118 and clears the canvas so the Orb page (lib/vingo/wish) shows through.
 enum HomeHub { topDeals, events, wish }
 
 /// Home/Category tab bar (Figma "Dev handoff · Categories" read-me): For You, the 17 categories,
@@ -171,7 +171,7 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
                 right: 0,
                 top: -800, // runs up into the overscroll area
                 height: 800 + lerpDouble(_G.homeCanvas, _G.eventsHeight, t)! + dy,
-                // Make a wish: the canvas clears so the reeded-glass page behind shows through.
+                // Make a wish: the canvas clears so the Orb page behind shows through.
                 child: Opacity(
                   opacity: 1 - w,
                   child: _Canvas(color: kCategoryTheme[kCategories[widget.category]]!, events: t, topRun: 800),

@@ -6,7 +6,8 @@ import '../category/category_body.dart';
 import '../events/events_body.dart';
 import '../home/home_body.dart';
 import '../theme.dart';
-import '../wish/reeded_glass.dart';
+import '../wish/wish_debug.dart' show WishDemo;
+import '../wish/wish_flow.dart';
 import 'bottom_nav.dart';
 import 'header.dart';
 import 'shell_style.dart';
@@ -15,9 +16,12 @@ import 'shell_style.dart';
 /// switch the feed between the home sections (Top Deals) and the Events page, morphing the
 /// header between its two Figma states.
 class HomeFeed extends StatefulWidget {
-  const HomeFeed({super.key, this.initialHub = HomeHub.topDeals, this.initialCategory = 0});
+  const HomeFeed({super.key, this.initialHub = HomeHub.topDeals, this.initialCategory = 0, this.wishDemo});
   final HomeHub initialHub;
   final int initialCategory;
+
+  /// QA deep links (`?page=wish-…`): open Make a wish in a given state of the Orb flow.
+  final WishDemo? wishDemo;
 
   @override
   State<HomeFeed> createState() => _HomeFeedState();
@@ -39,16 +43,21 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     value: _hub == HomeHub.topDeals ? 0 : 1,
   );
 
-  /// Make a wish: the reeded-glass page fades in behind the cleared header.
+  /// Make a wish: the Orb page (gradient + aura) fades in behind the cleared header.
   late final AnimationController _wish = AnimationController(
     vsync: this,
     duration: VMotion.morph,
     value: _hub == HomeHub.wish ? 1 : 0,
   );
 
+  /// Make a wish · Orb flow (kept here so the typed wish survives hub and tab switches).
+  late final WishFlow _flow = WishFlow(vsync: this);
+
   @override
   void initState() {
     super.initState();
+    final demo = widget.wishDemo;
+    if (demo != null) WidgetsBinding.instance.addPostFrameCallback((_) => demo.apply(_flow));
     _scroll.addListener(_onScroll);
     BottomNav.eventsMode.value = _hub == HomeHub.events;
   }
@@ -79,6 +88,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     _dip.dispose();
     _events.dispose();
     _wish.dispose();
+    _flow.dispose();
     super.dispose();
   }
 
@@ -90,6 +100,7 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       _wish.animateTo(1, curve: VMotion.inOut);
     } else {
       _wish.animateBack(0, curve: VMotion.inOut);
+      _flow.setActive(false); // leaving mid-search cancels it; the typed wish stays
     }
     if (h == HomeHub.topDeals) {
       _events.animateBack(0, curve: VMotion.inOut);
@@ -128,8 +139,8 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
       case HomeHub.events:
         return const EventsBody(key: ValueKey('events'));
       case HomeHub.wish:
-        // Prototype: the page is the reeded-glass backdrop itself (painted behind the scroll view),
-        // so the body only reserves the screen down to the nav.
+        // The Orb flow is painted around the feed (backdrop behind the header, stage above the
+        // feed), so the body only reserves the screen down to the nav.
         return LayoutBuilder(
           key: const ValueKey('wish'),
           builder: (context, _) {
@@ -162,13 +173,13 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
     };
     return Stack(
       children: [
-        // Make a wish: full-screen reeded glass behind the header and feed (built only while shown).
+        // Make a wish: page gradient + aura behind the header and feed (built only while shown).
         Positioned.fill(
           child: IgnorePointer(
             child: AnimatedBuilder(
               animation: _wish,
               builder: (_, child) => _wish.value == 0 ? const SizedBox.shrink() : Opacity(opacity: _wish.value, child: child),
-              child: const ReededGlass(),
+              child: WishBackdrop(flow: _flow),
             ),
           ),
         ),
@@ -195,7 +206,10 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
           child: SingleChildScrollView(
             controller: _scroll,
             clipBehavior: Clip.none,
-            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+            // Make a wish is one fixed screen (the Orb stage does not scroll with the header).
+            physics: _hub == HomeHub.wish
+                ? const NeverScrollableScrollPhysics()
+                : const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -228,6 +242,16 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
             ),
           ),
         ),
+        // Make a wish: hero, wish dialog, ball and thinking steps above the feed (only the dialog
+        // takes touches, so the header stays interactive).
+        if (_hub == HomeHub.wish)
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: _wish,
+              builder: (_, child) => Opacity(opacity: _wish.value, child: child),
+              child: WishStage(flow: _flow),
+            ),
+          ),
         // Status-bar scrim: once the header scrolls under the status bar, the band keeps the
         // header's colour (category canvas on Top Deals, Events yellow) — frosted, never white.
         Positioned(
