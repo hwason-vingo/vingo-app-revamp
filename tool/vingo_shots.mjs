@@ -6,6 +6,7 @@
  *   node tool/vingo_shots.mjs "<query>" out.png [--scroll 600] [--tap 200,220] [--wait 1500] [--base http://localhost:8090]
  *
  * <query> is the deep link without "?", e.g. "hub=events", "category=2", "page=pdp".
+ * --type "text" types into the focused field; --key Enter presses a key.
  * --tap and --scroll may repeat and run in the order given (coordinates are in the 402 × 874 frame).
  * --frames N --every MS  also saves out-1.png … out-N.png to inspect an animation.
  */
@@ -27,6 +28,9 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--tap') steps.push({ tap: argv[++i].split(',').map(Number) });
   else if (a === '--drag') steps.push({ drag: argv[++i].split(',').map(Number) }); // x1,y1,x2,y2
   else if (a === '--pause') steps.push({ pause: Number(argv[++i]) });
+  else if (a === '--type') steps.push({ type: argv[++i] });
+  else if (a === '--key') steps.push({ key: argv[++i] });
+  else if (a === '--shot') steps.push({ shot: argv[++i] }); // save an intermediate screenshot
   else pos.push(a);
 }
 const [query = '', out = 'shot.png'] = pos;
@@ -54,6 +58,14 @@ for (const s of steps) {
     await page.waitForTimeout(200);
   } else if (s.pause) {
     await page.waitForTimeout(s.pause);
+  } else if (s.type !== undefined) {
+    await page.keyboard.type(s.type, { delay: 40 });
+    await page.waitForTimeout(200);
+  } else if (s.key) {
+    await page.keyboard.press(s.key);
+    await page.waitForTimeout(200);
+  } else if (s.shot) {
+    await page.screenshot({ path: s.shot, clip: { x: 0, y: 0, width: 402, height: 874 } });
   }
 }
 if (opts.frames) {

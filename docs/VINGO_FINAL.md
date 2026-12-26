@@ -57,10 +57,18 @@ assets/vingo/{header,nav,common,home,events,bid,category}/   exported from Figma
   sub-tiles switch in place, quick-filter chips toggle the Filters count). More Finds (2486:19628) goes straight to listings: pearl-grey header, "Search in More Finds", Newest + quick-filter chips, "1,248 listings · newest first" + Filters, 2-col grid with the Wide sell tile after 4 listings.
 - **Top Deals ⇄ Events ⇄ Make a wish:** the promo pills morph into the Events header (one 560 ms morph); the body
   fades through to the Events hub.
-- **Make a wish (prototype, Figma Wish page · "Wish · Reeded glass" 2481:1182):** third hub tab (icon "Promo/Wish a
-  product" 926:157). The search bar fades out, the tab row lifts to y118, the header canvas clears and the
-  full-screen reeded-glass page fades in (`lib/vingo/wish/reeded_glass.dart`): an S-shaped gradient ribbon behind
-  18 px glass flutes, looping every 10 s (drift, undulation, width breathing, hue slide; sin/cos so no seam).
+- **Make a wish · Orb flow (Figma Wish page 1918:2665, Orb row "Wish · Orb · 01 Idle" 2972:8782 … "13 Sheet ·
+  Match 3" 2978:9322, motion "Wish · Orb · Animation" 2977:8668; `lib/vingo/wish/`):** third hub tab. The header
+  keeps its search bar; its canvas clears over the page gradient (#CDBBF7 → #F1EEF8 → #F4F3F8) and a soft four-colour
+  aura. "What do you wish for?" + a glass wish dialog ("I wish for…", 3D sparkle, send). Send → the hero and dialog
+  fade, the aura gathers into the wish ball (0.2–0.9 s, ball springs in from 0.42) → three thinking steps, ~2 s each
+  (sparkle pulses/turns, magnifier circles, tag swings; a check pops in when done) → the ball opens back into the
+  gradient (7.65 s) and the results sheet rises over everything (7.9 s): skeleton, then "Your wish, granted", the
+  typed wish, a 5-card carousel (tint, dots and description follow the swipe) and a glass View deal.
+  Exits: X, swipe down, tap above the sheet or system back close the sheet and bring the prompt back with the wish
+  still typed. Leaving the hub or the For You tab (or system back) mid-search cancels it, wish kept. Empty send
+  shakes the dialog and opens the keyboard; the dialog rides 12 px above the keyboard; tap elsewhere hides it.
+  Dark: no Figma frame; derived from the dark tokens (see `wish_style.dart`).
 - **Events:** "Drops of this week" coverflow (drag, snap, haptic), live countdowns (an "Opens in" drop goes live at
   0), bell reminders, Previous drops → previous-drop page (hero, price chart, top bidders).
 - **Bid flow:** Bid now → PDP (stretchy hero, reactions + 🔥 burst, leaderboard) → Slide to bid or Custom (ruler
@@ -73,6 +81,12 @@ assets/vingo/{header,nav,common,home,events,bid,category}/   exported from Figma
 `previous-drop`, `pdp`, `pdp-winning`, `pdp-outbid`, `pdp-behind`, `custom-bid`, `how-bidding`, `reactions`,
 `reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`,
 `home-catchup-a`, `home-catchup-b` (catch-up iterations A / B; add `&state=draft|paymentDue|paid`).
+
+Make a wish (Orb row 01–13, all take `&dark=1`): `wish-idle`, `wish-typing`, `wish-typed`, `wish-gather`,
+`wish-understanding`, `wish-scanning`, `wish-matching`, `wish-done`, `wish-opening`, `wish-sheet-loading`,
+`wish-sheet`, `wish-sheet-2`, `wish-sheet-3`, `wish-play` (sends the demo wish and plays the whole flow),
+`wish-long` (a 130-character wish). Real flow: `?hub=wish`. `tool/vingo_shots.mjs` takes `--type "text"`,
+`--key Enter` and `--shot file.png` (intermediate screenshot) to click through it.
 
 Live pets (Figma "Pets" page 2470:216): `search` (empty search screen), `search-puppy` / `search-kitten` /
 `search-parrot` / `search-dog` / `search-cat`, `pets-search` (Search · "puppy" · Live pets card 2471:225),
