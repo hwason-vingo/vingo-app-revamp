@@ -103,7 +103,42 @@ General PDP (Figma "Dev handoff PDP" 3077:26696, `lib/vingo/pdp/general_pdp.dart
 It is a mock opened by every product card outside Explore and the Events / Drops live drops — Home rails,
 Recently viewed, category rails, results, search, More Finds (`RailCard` / `ProductCard` default tap, `openGeneralPdp`).
 Explore keeps its own product page; live drops keep the bid PDP (`?page=pdp`). Light only: the handoff has no
-dark frame, so the page is pinned light (const light colours, light 3D icons) in dark mode too.
+dark frame, so the page, its sheets, the photo viewer and the seller profile are pinned light (const light colours
+in `pdp_kit.dart`, light 3D icons) in dark mode too. Checkout (Lane A 19–23) reuses the Events screens, which follow
+the app theme.
+
+Files: `general_pdp.dart` (page, bid bar, states), `pdp_sheets.dart` (06–14b, 17, 18), `pdp_pages.dart`
+(03/04 photo viewer, 15/16 seller profile), `pdp_kit.dart` (light tokens, sheet route: 32 corners, 40 × 5 handle,
+45 % ink scrim, closes by X / swipe down / tap outside; tall sheets stop 88 below the top and scroll inside).
+
+| Deep link `?page=` | Figma frame |
+| --- | --- |
+| `pdp-general` | 01 PDP 3100:388 (full scroll 3077:26697) |
+| `pdp-photo-2` | 02 Photo 2 3100:603 |
+| `pdp-viewer`, `pdp-viewer-flaw` | 03 Photo viewer 3098:741, 04 · flaw 3098:769 |
+| `pdp-scrolled` | 05 Scrolled 3100:831 (white bar behind the header buttons) |
+| `pdp-bids` | 06 All bids 3100:1100 |
+| `pdp-details` | 07 Details 3100:1316 |
+| `pdp-condition` | 08 Condition 3100:1532 |
+| `pdp-delivery` | 09 Delivery and returns 3100:1748 |
+| `pdp-price` | 10 Price breakdown 3100:1964 |
+| `pdp-reviews` | 11 Reviews 3100:2180 |
+| `pdp-how-bidding` | 12 How bidding works 3100:2429 |
+| `pdp-returns` | 13 Returns 3100:2645 |
+| `pdp-report`, `pdp-report-sent` | 14 Report listing 3100:2861, 14b Report sent 3100:3077 |
+| `pdp-seller`, `pdp-seller-reviews` | 15 Seller profile 3098:797, 16 · Reviews 3098:918 |
+| `pdp-verified` | 17 Verified seller 3100:3293 |
+| `pdp-place-bid` | 18 Place a bid 3100:3581 |
+| (flow) / `pdp-review-bid` / `pdp-bid-is-live` | 19–21 address (Events screens), 22 Review your bid 3100:4196, 23 Bid is live 3100:4255 |
+| `pdp-leading`, `pdp-outbid` | 24 You're leading 3100:4277, 25 Outbid 3100:4510 |
+
+Taps (tap map 3098:1113): photo → viewer; back / share (system share sheet) / heart (count +1); "12 bids" → 06;
+By Friday → 09; Verified → 17; Full refund → 13; Details / Read more → 07; condition photo → 08; seller row → 15;
+the four rows → 09 / 10 / 11 / 12; Returns & Payments card → 13; Chat on WhatsApp → WhatsApp (wa.me with the listing
+link); similar item → its PDP; Report listing → 14 → Send report → 14b. Custom → 18 → Continue; Slide to bid,
+06 "Bid ₹…" → address (19) if none is saved, else 22 → slide → 23 → Browse similar items → 24 (green pill, next
+bid +₹250). With simulation on, someone outbids you ~8 s later → 25 (yellow pill). 09 Change → 19; 09 Return row → 13;
+11 See seller's profile → 16; 15 / 16 tabs switch; 15 item → its PDP.
 
 End of bid / upcoming drops (section 06): `bagged-it` (won · paid), `won-pay` (won · Pay now over the PDP),
 `eob-line` (#2 · next in line), `eob-lost` (#7 · not this time), `similar-listings` (See all),

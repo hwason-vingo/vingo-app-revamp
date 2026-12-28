@@ -21,8 +21,16 @@ import 'co_sheet.dart';
 /// Resolves `true` once the bid is placed and the user leaves the "bid is live" screen via
 /// "Browse similar items" (back to the PDP, now showing "You're #1"); resolves `false` if they
 /// back out before placing. "Go Home" pops to the first route and also resolves `true`.
-Future<bool> startCheckout(BuildContext context, {required BidProduct product, required int amount}) async {
+///
+/// [skipAddressIfSaved] (general PDP, "Address if none is saved, else review your bid"): with a
+/// saved address, go straight to 12 Review your bid with it.
+Future<bool> startCheckout(BuildContext context, {required BidProduct product, required int amount, bool skipAddressIfSaved = false}) async {
   final session = CheckoutSession(product: product, amount: amount, origin: ModalRoute.of(context));
+  final saved = coSavedAddresses.value;
+  if (skipAddressIfSaved && saved.isNotEmpty) {
+    unawaited(session._run(context, ReviewBidPage(session: session..address = saved.last)));
+    return session._result.future;
+  }
   final pick = await showCoSheet<CoAddressPick>(context, child: const SelectAddressSheet());
   if (pick == null || !context.mounted) return false;
   final first = switch (pick) {

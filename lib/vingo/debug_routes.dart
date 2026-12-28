@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'bid/checkout/checkout_flow.dart';
 import 'category/category_debug.dart';
+import 'bid/checkout/checkout_data.dart' show coDemoAddress;
 import 'bid/checkout/co_address_details.dart';
 import 'bid/checkout/co_bid_live.dart';
 import 'bid/checkout/co_debug.dart';
@@ -17,6 +18,7 @@ import 'home/catch_up.dart';
 import 'home/catch_up_demo.dart';
 import 'bid/pdp_screen.dart';
 import 'pdp/general_pdp.dart';
+import 'pdp/pdp_pages.dart';
 import 'states/states_debug.dart';
 import 'wish/wish_debug.dart';
 
@@ -39,10 +41,30 @@ final Map<String, Widget Function(BuildContext)> homeDebugPages = {
   'home-catchup-b': (_) => const CatchUpDemoPage(variant: CatchUpVariant.bar),
 };
 final Map<String, Widget Function(BuildContext)> pdpDebugPages = {
+  // Figma "Dev handoff PDP" 3077:26696 — see docs/VINGO_FINAL.md for the frame each one matches.
   'pdp-general': (_) => const GeneralPdpScreen(),
   'pdp-general-product': (_) => const GeneralPdpScreen(
     title: 'Sony WH-1000XM4', subtitle: 'Like new · Rohan S.', price: '₹14,500', was: '₹24,990', photo: 'assets/vingo/home/photo_speakers.jpg'),
+  'pdp-photo-2': (_) => const GeneralPdpScreen(initialPhoto: 1),
+  'pdp-viewer': (_) => PhotoViewerPage(photos: _pdpPhotos, initial: 2),
+  'pdp-viewer-flaw': (_) => PhotoViewerPage(photos: _pdpPhotos, initial: 4),
+  'pdp-scrolled': (_) => const GeneralPdpScreen(scrollTo: 1290),
+  for (final s in PdpSheetId.values) 'pdp-${_kebab(s.name)}': (_) => GeneralPdpScreen(initialSheet: s, simulate: false),
+  'pdp-seller': (_) => SellerProfilePage(onWhatsApp: () {}, onShare: () {}, onItem: (_, _) {}),
+  'pdp-seller-reviews': (_) => SellerProfilePage(reviews: true, onWhatsApp: () {}, onShare: () {}, onItem: (_, _) {}),
+  'pdp-review-bid': (_) => ReviewBidPage(session: CheckoutSession(product: pdpCheckoutProduct(), amount: 10985)..address = coDemoAddress),
+  'pdp-bid-is-live': (_) => BidLivePage(session: CheckoutSession(product: pdpCheckoutProduct(), amount: 10985)),
+  'pdp-leading': (_) => const GeneralPdpScreen(initial: PdpStanding.leading, simulate: false),
+  'pdp-outbid': (_) => const GeneralPdpScreen(initial: PdpStanding.outbid, simulate: false),
 };
+const _pdpPhotos = [
+  PdpPhoto('assets/vingo/pdp/photo_1.jpg', 'Back', 'Like new, no marks'),
+  PdpPhoto('assets/vingo/pdp/photo_2.jpg', 'Front', 'Screen on, no dead pixels'),
+  PdpPhoto('assets/vingo/pdp/photo_3.jpg', 'Screen on', 'No scratches, no marks'),
+  PdpPhoto('assets/vingo/pdp/photo_4.jpg', 'In the box', 'Phone, cable, case'),
+  PdpPhoto('assets/vingo/pdp/photo_5.jpg', 'One light scuff', 'Lower corner, 4 mm'),
+];
+String _kebab(String s) => s.replaceAllMapped(RegExp('[A-Z]'), (m) => '-${m[0]!.toLowerCase()}');
 final Map<String, Widget Function(BuildContext)> eventsDebugPages = {
   'previous-drop': (_) => PreviousDropPage(drop: kPreviousDrops[1]),
   'bagged-it': (_) => const BaggedItPage(),

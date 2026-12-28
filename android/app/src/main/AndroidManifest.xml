@@ -53,5 +53,10 @@
             <data
                 android:mimeType="text/plain"/>
         </intent>
+        <!-- url_launcher: general PDP "Chat on WhatsApp" opens https://wa.me links. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
     </queries>
 </manifest>
