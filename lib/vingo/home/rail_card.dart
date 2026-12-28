@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../widgets/cue.dart';
 import '../widgets/edge.dart';
+import '../pdp/general_pdp.dart';
 import '../widgets/primitives.dart';
 import 'home_style.dart';
 
@@ -77,7 +78,7 @@ class RailCard extends StatelessWidget {
     final photo = photoSize ?? width, height = RailCard.height - RailCard.photo + photo;
     final it = item;
     return Pressable(
-      onTap: onTap ?? () {},
+      onTap: onTap ?? () => openGeneralPdp(context, title: it.name, subtitle: '${it.condition} · ${it.seller}', price: it.price, was: it.was ?? '', photo: it.photo),
       child: SizedBox(
         width: width,
         height: height,

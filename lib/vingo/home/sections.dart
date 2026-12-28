@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 import '../widgets/edge.dart';
+import '../pdp/general_pdp.dart';
 import '../widgets/primitives.dart';
 import 'home_data.dart';
 import 'home_style.dart';
@@ -276,7 +277,7 @@ class _RecentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Pressable(
-      onTap: _noop,
+      onTap: () => openGeneralPdp(context, title: r.name, subtitle: r.condition.label, price: r.price, was: '', photo: r.photo),
       child: SizedBox(
         width: 132,
         child: Column(

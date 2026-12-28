@@ -98,6 +98,13 @@ Home catch-up: the handoff has two open iterations (14 · Catch-up cards). The f
 banner); B (floating bar above the nav) is only on `?page=home-catchup-b` until one is chosen.
 `reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`, `pdp-live`.
 
+General PDP (Figma "Dev handoff PDP" 3077:26696, `lib/vingo/pdp/general_pdp.dart`, assets `assets/vingo/pdp/`):
+`pdp-general` (the Figma mock as drawn), `pdp-general-product` (a tapped product's title, price and photo swapped in).
+It is a mock opened by every product card outside Explore and the Events / Drops live drops — Home rails,
+Recently viewed, category rails, results, search, More Finds (`RailCard` / `ProductCard` default tap, `openGeneralPdp`).
+Explore keeps its own product page; live drops keep the bid PDP (`?page=pdp`). Light only: the handoff has no
+dark frame, so the page is pinned light (const light colours, light 3D icons) in dark mode too.
+
 End of bid / upcoming drops (section 06): `bagged-it` (won · paid), `won-pay` (won · Pay now over the PDP),
 `eob-line` (#2 · next in line), `eob-lost` (#7 · not this time), `similar-listings` (See all),
 `pdp-opens-soon` (02b), `pdp-bid-live` (13b overlay, stays until tapped), `pdp-ending` (drop ends in 20 s).

@@ -16,6 +16,7 @@ import 'events/previous_drop_page.dart';
 import 'home/catch_up.dart';
 import 'home/catch_up_demo.dart';
 import 'bid/pdp_screen.dart';
+import 'pdp/general_pdp.dart';
 import 'states/states_debug.dart';
 import 'wish/wish_debug.dart';
 
@@ -29,12 +30,18 @@ final Map<String, Widget Function(BuildContext)> debugPages = {
   ...categoryDebugPages,
   ...statesDebugPages,
   ...wishDebugPages,
+  ...pdpDebugPages,
 };
 
 // Filled in by each area (keep these as the only edits to this file).
 final Map<String, Widget Function(BuildContext)> homeDebugPages = {
   'home-catchup-a': (_) => const CatchUpDemoPage(variant: CatchUpVariant.section),
   'home-catchup-b': (_) => const CatchUpDemoPage(variant: CatchUpVariant.bar),
+};
+final Map<String, Widget Function(BuildContext)> pdpDebugPages = {
+  'pdp-general': (_) => const GeneralPdpScreen(),
+  'pdp-general-product': (_) => const GeneralPdpScreen(
+    title: 'Sony WH-1000XM4', subtitle: 'Like new · Rohan S.', price: '₹14,500', was: '₹24,990', photo: 'assets/vingo/home/photo_speakers.jpg'),
 };
 final Map<String, Widget Function(BuildContext)> eventsDebugPages = {
   'previous-drop': (_) => PreviousDropPage(drop: kPreviousDrops[1]),

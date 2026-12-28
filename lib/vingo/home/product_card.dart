@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../widgets/cue.dart';
 import '../widgets/edge.dart';
+import '../pdp/general_pdp.dart';
 import '../widgets/primitives.dart';
 import 'home_data.dart';
 import 'home_style.dart';
@@ -33,7 +34,7 @@ class _ProductCardState extends State<ProductCard> {
   Widget build(BuildContext context) {
     final p = widget.product;
     return Pressable(
-      onTap: widget.onTap ?? () {},
+      onTap: widget.onTap ?? () => openGeneralPdp(context, title: widget.product.title, subtitle: widget.product.condition.label, price: widget.product.price, was: widget.product.was, photo: widget.product.photo),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
