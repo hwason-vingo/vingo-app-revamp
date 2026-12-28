@@ -324,7 +324,7 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
                   child: Cue(
                     kind: h.cue,
                     active: s > 0.99,
-                    child: Image.asset(VTheme.art3d(h.asset), fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+                    child: Image.asset(h.asset, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
                   ),
                 ),
                 Positioned(

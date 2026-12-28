@@ -153,6 +153,7 @@ Light is the default and is unchanged; the **only** trigger for dark is the *Dar
 
 - 3D icons ("Vingo 3D", Figma 3057:4797) ship as `<name>.png` + `<name>_dark.png`; load them with
   `VTheme.art3d('…/<name>.png')`. They are transparent: no disc, ring or circular clip around them.
+  In-flow art only: the header hub icons (Top Deals, Drops, Make a wish) and Explore keep their original art.
 
 Deep links: `?tab=user` opens the User tab (the switch); add `&dark=1` to any link to start in dark mode,
 e.g. `?hub=events&dark=1`, `?page=pdp&dark=1`, `?category=8&dark=1`.
