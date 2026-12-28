@@ -33,6 +33,9 @@ abstract final class VTheme {
   /// [light] in light mode, [darkValue] in dark mode.
   static T pick<T>(T light, T darkValue) => mode.value ? darkValue : light;
 
+  /// "Vingo 3D/*" art (Figma 3057:4797): [light] in light mode, its `<name>_dark.png` twin in dark.
+  static String art3d(String light) => mode.value ? light.replaceFirst('.png', '_dark.png') : light;
+
   /// Status bar and Android navigation bar: transparent, dark icons in light, white in dark.
   static SystemUiOverlayStyle get systemUi => SystemUiOverlayStyle(
     statusBarColor: const Color(0x00000000),

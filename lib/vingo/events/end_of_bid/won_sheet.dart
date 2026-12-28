@@ -266,7 +266,7 @@ class _Trophy extends StatelessWidget {
                   angle: -8 * math.pi / 180 * (1 - s),
                   child: Transform.scale(
                     scale: 0.6 + 0.4 * s,
-                    child: Image.asset('assets/vingo/events/won_trophy.png', fit: BoxFit.contain),
+                    child: Image.asset(VTheme.art3d('assets/vingo/events/won_trophy.png'), fit: BoxFit.contain),
                   ),
                 ),
               ),

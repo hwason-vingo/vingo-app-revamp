@@ -29,10 +29,10 @@ abstract final class CoAsset {
   static const plus = 'assets/vingo/bid/co_ic_plus.svg';
   static const pin = 'assets/vingo/bid/co_ic_pin.svg';
   static const chevron = 'assets/vingo/common/ic_chevron_right.svg';
-  static const check3d = 'assets/vingo/bid/co_3d_check.png';
-  static const pin3d = 'assets/vingo/bid/co_3d_pin.png';
-  static const truck3d = 'assets/vingo/bid/co_3d_truck.png';
-  static const shield3d = 'assets/vingo/bid/co_3d_shield.png';
+  static const check3d = 'assets/vingo/bid/i3d_check.png';
+  static const pin3d = 'assets/vingo/bid/i3d_pin.png';
+  static const truck3d = 'assets/vingo/bid/i3d_truck.png';
+  static const shield3d = 'assets/vingo/bid/i3d_shield.png';
 }
 
 // ── Addresses ─────────────────────────────────────────────────────────────

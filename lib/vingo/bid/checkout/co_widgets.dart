@@ -70,17 +70,14 @@ class CoRoundButton extends StatelessWidget {
   }
 }
 
-/// "Icon 3D/*" — a tile from the Figma 3D icon sheet, clipped to a circle.
+/// "Icon 3D/*" — a transparent "Vingo 3D" icon, light or dark set by theme.
 class Co3D extends StatelessWidget {
   const Co3D(this.asset, {super.key, this.size = 32});
   final String asset;
   final double size;
 
   @override
-  Widget build(BuildContext context) => ClipOval(
-    // Dark: the transparent "Events 3D" exports (the light tiles have white baked in).
-    child: Image.asset(icon3dFor(asset), width: size, height: size, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
-  );
+  Widget build(BuildContext context) => Image.asset(VTheme.art3d(asset), width: size, height: size, fit: BoxFit.contain, filterQuality: FilterQuality.medium);
 }
 
 /// Full-width pill button (56 tall, Label/Button). Yellow fill or 1.5 ink outline.

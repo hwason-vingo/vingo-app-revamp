@@ -460,7 +460,7 @@ class _WishDialog extends StatelessWidget {
             padding: const EdgeInsets.only(left: 14, right: 7),
             child: Row(
               children: [
-                Image.asset('assets/vingo/wish/sparkle.png', width: 24, height: 24),
+                Image.asset(VTheme.art3d('assets/vingo/wish/sparkle.png'), width: 24, height: 24),
                 const SizedBox(width: 10),
                 Expanded(
                   child: CupertinoTextField(

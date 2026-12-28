@@ -480,7 +480,7 @@ class ChipsEmptyState extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(40, 56, 40, 0),
       child: Column(
         children: [
-          Image.asset(VTheme.pick('assets/vingo/chips/empty_art.png', 'assets/vingo/chips/empty_art_dark.png'), width: 132, height: 132),
+          Image.asset(VTheme.art3d('assets/vingo/chips/empty_art.png'), width: 132, height: 132),
           const SizedBox(height: 8),
           Text('Nothing with all of these yet', style: VFont.pjs(20, FontWeight.w700, CatC.label)),
           const SizedBox(height: 8),

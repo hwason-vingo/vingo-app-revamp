@@ -281,7 +281,7 @@ class StMessage extends StatelessWidget {
             dy: dy,
             duration: VMotion.slow,
             child: ExcludeSemantics(
-              child: Image.asset(art, width: artSize, height: artSize, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+              child: Image.asset(VTheme.art3d(art), width: artSize, height: artSize, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
             ),
           ),
           const SizedBox(height: StSize.gapArt),
@@ -779,7 +779,7 @@ class StFailureSheet extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             ExcludeSemantics(
-              child: Image.asset(art, width: StSize.artSheet, height: StSize.artSheet, filterQuality: FilterQuality.medium),
+              child: Image.asset(VTheme.art3d(art), width: StSize.artSheet, height: StSize.artSheet, filterQuality: FilterQuality.medium),
             ),
             const SizedBox(height: 20),
             SizedBox(

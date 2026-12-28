@@ -6,7 +6,6 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
-import 'dark_paint.dart';
 
 abstract final class BidC {
   /// vg/color/border-default (#D1D1D1) — chips, dividers, ruler ticks.
@@ -125,16 +124,14 @@ abstract final class BidAssets {
   static const similar = ['$_b/similar_1.jpg', '$_b/similar_2.jpg', '$_b/similar_3.jpg'];
 }
 
-/// "Icon 3D/*": a 3D illustration clipped to a circle.
+/// "Icon 3D/*": a transparent "Vingo 3D" icon, light or dark set by theme.
 class Icon3d extends StatelessWidget {
   const Icon3d(this.asset, {super.key, this.size = 32});
   final String asset;
   final double size;
 
   @override
-  Widget build(BuildContext context) => ClipOval(
-    child: Image.asset(icon3dFor(asset), width: size, height: size, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
-  );
+  Widget build(BuildContext context) => Image.asset(VTheme.art3d(asset), width: size, height: size, fit: BoxFit.contain, filterQuality: FilterQuality.medium);
 }
 
 /// 1 px divider (vg/color/border-default).

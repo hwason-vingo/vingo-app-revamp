@@ -192,24 +192,5 @@ class _HairlinePainter extends CustomPainter {
   bool shouldRepaint(_HairlinePainter old) => old.radius != radius || old.color != color;
 }
 
-/// [light] in light mode; the transparent "Events 3D/*" export in dark (the light PNGs have a
-/// white disc baked in). Covers the six icons the dark page re-exports.
-String icon3dFor(String light) {
-  if (!VTheme.dark) return light;
-  const map = {
-    'assets/vingo/bid/i3d_check.png': 'assets/vingo/bid/i3d_check_dark.png',
-    'assets/vingo/bid/i3d_truck.png': 'assets/vingo/bid/i3d_truck_dark.png',
-    'assets/vingo/bid/i3d_shield.png': 'assets/vingo/bid/i3d_shield_dark.png',
-    'assets/vingo/bid/i3d_pin.png': 'assets/vingo/bid/i3d_pin_dark.png',
-    'assets/vingo/bid/i3d_gavel.png': 'assets/vingo/bid/i3d_gavel_dark.png',
-    'assets/vingo/bid/i3d_eye.png': 'assets/vingo/bid/i3d_eye_dark.png',
-    'assets/vingo/bid/co_3d_check.png': 'assets/vingo/bid/i3d_check_dark.png',
-    'assets/vingo/bid/co_3d_pin.png': 'assets/vingo/bid/i3d_pin_dark.png',
-    'assets/vingo/bid/co_3d_truck.png': 'assets/vingo/bid/i3d_truck_dark.png',
-    'assets/vingo/bid/co_3d_shield.png': 'assets/vingo/bid/i3d_shield_dark.png',
-  };
-  return map[light] ?? light;
-}
-
 /// Tint for a single-colour SVG icon: none in light (the asset's own colour), [dark] in dark.
 Color? darkTint(Color dark) => VTheme.dark ? dark : null;
