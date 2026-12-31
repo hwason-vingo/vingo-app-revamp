@@ -131,7 +131,7 @@ class Icon3d extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Image.asset(VTheme.art3d(asset), width: size, height: size, fit: BoxFit.contain, filterQuality: FilterQuality.medium);
+  Widget build(BuildContext context) => Image.asset(asset, width: size, height: size, fit: BoxFit.contain, filterQuality: FilterQuality.medium);
 }
 
 /// 1 px divider (vg/color/border-default).

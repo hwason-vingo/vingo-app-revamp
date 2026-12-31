@@ -43,6 +43,7 @@ flutter:
     - assets/vingo/explore/
     - assets/vingo/pets/
     - assets/vingo/states/
+    - assets/vingo/states/category/
     - assets/vingo/wish/
     - assets/vingo/pdp/
   fonts:

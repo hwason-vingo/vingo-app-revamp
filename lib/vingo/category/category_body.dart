@@ -159,7 +159,7 @@ class _MoreFindsBodyState extends State<MoreFindsBody> {
             onFilters: () => _openSheet(all),
           ),
           if (items.isEmpty)
-            ChipsEmptyState(onClear: () => setState(_f.clear))
+            ChipsEmptyState(art: '$kCatStateArt/more_finds_no_results.png', onClear: () => setState(_f.clear))
           else
             ResultGrid(
               items: items,

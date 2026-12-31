@@ -468,10 +468,13 @@ class FiltersButton extends StatelessWidget {
 // ───────────────────────────── Empty state ─────────────────────────────
 
 /// "Nothing matches" (2684:1980): pt 56, 132 art, gap 8, title (PJS Bold 20), body (Manrope 14 / 1.4,
-/// 280 wide), Clear filters button (pt 12, padding 14 / 20, Onest SemiBold 14). Dark art is the
-/// transparent PNG.
+/// 280 wide), Clear filters button (pt 12, padding 14 / 20, Onest SemiBold 14). The art is
+/// a transparent PNG for light and dark.
 class ChipsEmptyState extends StatelessWidget {
-  const ChipsEmptyState({super.key, required this.onClear});
+  const ChipsEmptyState({super.key, required this.onClear, this.art = 'assets/vingo/chips/empty_art.png'});
+
+  /// Violet by default (Search); category pages pass their category-gradient art.
+  final String art;
   final VoidCallback onClear;
 
   @override
@@ -480,7 +483,7 @@ class ChipsEmptyState extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(40, 56, 40, 0),
       child: Column(
         children: [
-          Image.asset(VTheme.art3d('assets/vingo/chips/empty_art.png'), width: 132, height: 132),
+          Image.asset(art, width: 132, height: 132),
           const SizedBox(height: 8),
           Text('Nothing with all of these yet', style: VFont.pjs(20, FontWeight.w700, CatC.label)),
           const SizedBox(height: 8),

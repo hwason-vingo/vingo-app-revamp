@@ -4,7 +4,8 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-import '../category/category_data.dart' show kGamingConsoleResults;
+import '../category/category_data.dart' show categoryNamed, kCatStateArt, kGamingConsoleResults;
+import '../explore/explore_data.dart' show kExploreCategories;
 import '../home/home_data.dart';
 import '../home/rail_card.dart';
 import '../home/sections.dart';
@@ -35,7 +36,7 @@ import 'states_widgets.dart';
     StMessage(
       key: ValueKey(category),
       size: StMessageSize.section,
-      art: StAsset.server,
+      art: categoryNamed(kCategories[category])?.failedArt ?? '$kCatStateArt/more_finds_server.png',
       title: '${kCategories[category]} didn’t load',
       body: 'Try again, or pick another category above.',
       button: 'Try again',
@@ -150,7 +151,7 @@ class StResultsFailedPage extends StatelessWidget {
       child: StMessage(
         key: ValueKey(s.label),
         size: StMessageSize.section,
-        art: empty ? StAsset.noResults : StAsset.server,
+        art: empty ? c.noResultsArt : c.failedArt,
         title: empty ? 'Nothing matches yet' : 'We couldn’t load ${s.label.toLowerCase()}',
         body: empty ? 'Try fewer filters to see more ${s.label.toLowerCase()}.' : 'Your filters are still on. Try again.',
         button: empty ? 'Clear filters' : 'Try again',
@@ -217,11 +218,12 @@ class StExploreFailedPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StExploreFrame(
-    body: (_) => (
+    body: (i) => (
       338,
-      const StMessage(
+      StMessage(
+        key: ValueKey(i),
         size: StMessageSize.section,
-        art: StAsset.server,
+        art: kExploreCategories[i].failedArt,
         title: 'Explore didn’t load',
         body: 'Try again, or search for what you need.',
         button: 'Try again',

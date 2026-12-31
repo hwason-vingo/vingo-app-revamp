@@ -113,7 +113,7 @@ class _BidPdpScreenState extends State<BidPdpScreen> with SingleTickerProviderSt
     WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) setState(() {}); });
     // The Won sheet's trophy pops 140 ms after the sheet mounts: have it decoded by then.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) precacheImage(AssetImage(VTheme.art3d('assets/vingo/events/won_trophy.png')), context);
+      if (mounted) precacheImage(AssetImage('assets/vingo/events/won_trophy.png'), context);
     });
     if (widget.endsIn != null) _auction.endsAt = DateTime.now().add(widget.endsIn!);
     _scheduleSim();

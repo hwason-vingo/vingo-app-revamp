@@ -77,7 +77,7 @@ class Co3D extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Image.asset(VTheme.art3d(asset), width: size, height: size, fit: BoxFit.contain, filterQuality: FilterQuality.medium);
+  Widget build(BuildContext context) => Image.asset(asset, width: size, height: size, fit: BoxFit.contain, filterQuality: FilterQuality.medium);
 }
 
 /// Full-width pill button (56 tall, Label/Button). Yellow fill or 1.5 ink outline.

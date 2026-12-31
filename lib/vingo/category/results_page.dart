@@ -202,7 +202,7 @@ class _CategoryResultsPageState extends State<CategoryResultsPage> {
                     duration: VMotion.base,
                     switchInCurve: VMotion.out,
                     child: shown.isEmpty
-                        ? ChipsEmptyState(key: const ValueKey('empty'), onClear: _clear)
+                        ? ChipsEmptyState(key: const ValueKey('empty'), art: _c.noResultsArt, onClear: _clear)
                         : ResultGrid(key: ValueKey(_sub), items: shown, match: _f.facts, trending: const {0, 1}),
                   ),
                   SizedBox(height: 104 + pad.bottom),

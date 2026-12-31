@@ -9,6 +9,9 @@ import '../widgets/cue.dart';
 
 const kCatAssets = 'assets/vingo/category';
 
+/// Category-gradient state art (Figma 3317:1340): `<icon>_server.png`, `<icon>_no_results.png`, 396 px.
+const kCatStateArt = 'assets/vingo/states/category';
+
 /// `theme/<c>` header canvas · `tint/<c>` filter-card fill · `scrim/<c>` banner scrim + sell tile ·
 /// `eyebrow/<c>` banner eyebrow. [dark] holds the "Dark mode" values of the same four variables
 /// (Dark mode design system §05 Category, 2633:4964); the getters pick the set for the current mode.
@@ -153,6 +156,10 @@ class CategoryDef {
   final String? sellTitle;
   final List<CatBanner> banners;
   final List<CatRailSpec> rails;
+
+  /// "Couldn’t load" / "Nothing matches" art in the category's own gradient (Figma 3317:1340).
+  String get failedArt => '$kCatStateArt/${icon}_server.png';
+  String get noResultsArt => '$kCatStateArt/${icon}_no_results.png';
 
   /// Every listing in the category's rails (results grid demo data), first-seen order.
   List<CatItem> get listings {

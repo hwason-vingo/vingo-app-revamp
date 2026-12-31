@@ -159,7 +159,8 @@ abstract final class StShadow {
 abstract final class StAsset {
   static const _d = 'assets/vingo/states';
 
-  // States 3D/* (600 × 600 PNG @3x, transparent); each has a `_dark` twin, picked by VTheme.art3d.
+  // States 3D/* (600 × 600 PNG @3x, transparent); the same art serves light and dark (Figma 3057:4797).
+  // Category screens use the category-gradient versions instead: CategoryDef.failedArt / noResultsArt.
   static const offline = '$_d/3d_offline.png';
   static const error = '$_d/3d_error.png';
   static const maintenance = '$_d/3d_maintenance.png';

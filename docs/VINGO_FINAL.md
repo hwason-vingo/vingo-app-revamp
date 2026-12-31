@@ -193,8 +193,7 @@ Light is the default and is unchanged; the **only** trigger for dark is the *Dar
   selected tab and fades the snapshot out over `VMotion.theme` (250 ms ease-out). Status-bar text turns light
   in dark (`VTheme.systemUi`); the web device frame follows.
 
-- 3D icons ("Vingo 3D", Figma 3057:4797) ship as `<name>.png` + `<name>_dark.png`; load them with
-  `VTheme.art3d('…/<name>.png')`. They are transparent: no disc, ring or circular clip around them.
+- 3D icons ("Vingo 3D", Figma 3057:4797) are the soft glow set: one `<name>.png` for light and dark. They are transparent: no disc, ring or circular clip around them.
   In-flow art only: the header hub icons (Top Deals, Drops, Make a wish) and Explore keep their original art.
 
 Deep links: `?tab=user` opens the User tab (the switch); add `&dark=1` to any link to start in dark mode,
@@ -224,7 +223,9 @@ only with `?page=state-<id>` (add `&dark=1` for the Dark-mode page). Reusable pi
 
 - `states_tokens.dart`: `StC` colours (light / dark), `StSize`, `StMotion` (600 ms minimum loading, 900 ms
   spinner, 1400 + 200 ms shimmer sweep, 200 / 400 / 180 ms skeleton rules, 10 s "too long", 60 s payment lock),
-  `StShadow`, `StAsset` (3D art, light + dark, + icons in `assets/vingo/states/`).
+  `StShadow`, `StAsset` (3D art, one set for both modes, + icons in `assets/vingo/states/`).
+- Category, results and Explore failures use the category-gradient art (Figma 3317:1340):
+  `CategoryDef.failedArt` / `noResultsArt`, PNGs in `assets/vingo/states/category/`.
 - `states_widgets.dart`: `StMessage` (page / section), `StCta` (dark / yellow, Loading), `StPageActions`,
   `StNotice` + `StNoticeSlot`, `StBidBarLocked`, `StInlineRetry`, `StLoadMore`, `StPhotoFallback`,
   `StPageBackground` (purple / yellow wash), `StFailureSheet` + `StSheetHost` (spring sheet, scrim, lock).
