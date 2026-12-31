@@ -103,6 +103,17 @@ class HomeHeader extends StatefulWidget {
   static double heightFor(double t, double topInset) =>
       lerpDouble(_G.homeHeight, _G.eventsHeight, t)! + (topInset - VFrame.figmaStatusBar);
 
+  /// Feed scroll offset at which the category tab bar reaches the status bar and pins there.
+  static const double categoryPinAt = _G.tabBar - _G.topBar;
+
+  /// Height of the category tab bar (14 + 59 tile + 16).
+  static const double categoryBarHeight = 89;
+
+  /// The category tab bar on its own, for the copy pinned under the status bar while the feed
+  /// scrolls ([HomeFeed]). It shares its horizontal scroll with the bar in the header.
+  static Widget categoryBar({required int selected, required ValueChanged<int> onSelect}) =>
+      _CategoryBar(selected: selected, onSelect: onSelect, pinned: true);
+
   @override
   State<HomeHeader> createState() => _HomeHeaderState();
 }
@@ -708,8 +719,11 @@ class _RollingSearchState extends State<_RollingSearch> with SingleTickerProvide
 /// The white tile glides (and stretches) to the selected tab; the bar scrolls so the selection's
 /// centre sits ~150 px from the left edge (clamped at both ends).
 class _CategoryBar extends StatefulWidget {
-  const _CategoryBar({required this.selected, required this.onSelect});
+  const _CategoryBar({required this.selected, required this.onSelect, this.pinned = false});
   final int selected;
+
+  /// The copy pinned under the status bar; while it is up, it leads the shared scroll.
+  final bool pinned;
   final ValueChanged<int> onSelect;
 
   @override
@@ -721,7 +735,7 @@ class _CategoryBarState extends State<_CategoryBar> with TickerProviderStateMixi
   static final _x = [for (var i = 0, x = 0.0; i < _tabW.length; x += _tabW[i] + _G.tileGap, i++) x];
   static final _content = _x.last + _tabW.last;
 
-  late final _scroll = ScrollController(initialScrollOffset: _offsetFor(widget.selected, VFrame.width));
+  late final _scroll = ScrollController(initialScrollOffset: _shared.value ?? _offsetFor(widget.selected, VFrame.width));
   late final SpringValue _tile = SpringValue(this, widget.selected.toDouble());
   late final AnimationController _stretch = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
 
@@ -731,6 +745,38 @@ class _CategoryBarState extends State<_CategoryBar> with TickerProviderStateMixi
   }
 
   /// Tile left / width at a fractional tab position (lerps between neighbouring tabs).
+  /// Horizontal offset shared by the header bar and its pinned copy, so swapping between them
+  /// never jumps.
+  static final _shared = ValueNotifier<double?>(null);
+
+  static int _pinnedUp = 0;
+
+  bool _writing = false;
+  void _onOwnScroll() {
+    if (_writing) return;
+    _writing = true;
+    _shared.value = _scroll.offset;
+    _writing = false;
+  }
+
+  void _onShared() {
+    final v = _shared.value;
+    if (_writing || v == null || !_scroll.hasClients) return;
+    if ((_scroll.offset - v).abs() > 0.5) {
+      _writing = true;
+      _scroll.jumpTo(v.clamp(0.0, _scroll.position.maxScrollExtent));
+      _writing = false;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.pinned) _pinnedUp++;
+    _scroll.addListener(_onOwnScroll);
+    _shared.addListener(_onShared);
+  }
+
   static (double, double) _at(double v) {
     final i = v.floor().clamp(0, _tabW.length - 1), j = (i + 1).clamp(0, _tabW.length - 1);
     final f = (v - i).clamp(-1.0, 2.0);
@@ -743,7 +789,7 @@ class _CategoryBarState extends State<_CategoryBar> with TickerProviderStateMixi
     if (old.selected != widget.selected) {
       _tile.to(widget.selected.toDouble());
       _stretch.forward(from: 0);
-      if (_scroll.hasClients) {
+      if (_scroll.hasClients && (widget.pinned || _pinnedUp == 0)) {
         _scroll.animateTo(_offsetFor(widget.selected, _scroll.position.viewportDimension), duration: VMotion.slow, curve: VMotion.out);
       }
     }
@@ -751,6 +797,8 @@ class _CategoryBarState extends State<_CategoryBar> with TickerProviderStateMixi
 
   @override
   void dispose() {
+    _shared.removeListener(_onShared);
+    if (widget.pinned) _pinnedUp--;
     _scroll.dispose();
     _tile.dispose();
     _stretch.dispose();

@@ -313,6 +313,56 @@ class _HomeFeedState extends State<HomeFeed> with TickerProviderStateMixin {
             ),
           ),
         ),
+        // Sticky category bar: once the feed scrolls the tab bar up to the status bar, a copy of it
+        // pins there on a frosted band of the header colour (search bar and promo pills scroll on).
+        // It sits exactly where the header's bar was, so pinning never jumps; a soft shadow eases
+        // in over the first 16 px. Category taps keep it pinned (the feed stays where it is).
+        if (_hub == HomeHub.topDeals)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: ValueListenableBuilder<double>(
+              valueListenable: _scrolled,
+              builder: (_, off, _) {
+                if (off < HomeHeader.categoryPinAt) return const SizedBox.shrink();
+                final s = ((off - HomeHeader.categoryPinAt) / 16).clamp(0.0, 1.0);
+                return TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: tint),
+                  duration: VMotion.theme,
+                  builder: (_, c, child) => DecoratedBox(
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(
+                          color: (VTheme.dark ? const Color(0xFF000000) : const Color(0xFF1A1A1A)).withValues(alpha: (VTheme.dark ? 0.32 : 0.06) * s),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: ClipRect(
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                        child: Stack(
+                          children: [
+                            Positioned.fill(child: _band(c!, 0.94)),
+                            child!,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.only(top: topInset),
+                    child: SizedBox(
+                      height: HomeHeader.categoryBarHeight,
+                      child: HomeHeader.categoryBar(selected: _category, onSelect: _setCategory),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
       ],
     );
   }
