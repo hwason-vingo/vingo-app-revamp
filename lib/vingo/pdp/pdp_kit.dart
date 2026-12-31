@@ -5,8 +5,9 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../widgets/primitives.dart';
 
-/// Shared pieces of the general PDP (Figma "Dev handoff PDP" 3077:26696): pinned light tokens,
-/// text styles, the bottom-sheet route and sheet scaffold, buttons and small rows.
+/// Shared pieces of the general PDP (Figma "Dev handoff PDP" 3077:26696, v3 · 31 Dec 2026):
+/// pinned light tokens, text styles, the bottom-sheet route and sheet scaffold, buttons, the
+/// slider and small rows.
 ///
 /// Light only. The handoff has no dark frame, so every colour here is a const Figma light value
 /// (not a VC getter) and the pages keep their light look when the app is in dark mode.
@@ -14,59 +15,76 @@ import '../widgets/primitives.dart';
 // ── Pinned light tokens (Figma vg/color/* light values) ────────────────────
 abstract final class PdpC {
   static const bg = Color(0xFFFFFFFF); // bg/primary
-  static const bg2 = Color(0xFFF2F2F2); // bg/secondary (header + close buttons)
-  static const ink = Color(0xFF1A1A1A); // text/primary, bg/inverse
+  static const ink = Color(0xFF1A1A1A); // text/primary
   static const text2 = Color(0xFF5E5E5E); // text/secondary
-  static const text3 = Color(0xFF8C8C8C); // text/tertiary
-  static const line = Color(0xFFEDEDED); // collector-box border
-  static const line2 = Color(0xFFEBEBEB); // grey/75 (sheet rows)
-  static const field = Color(0xFFD9D9D9); // input border
-  static const dot = Color(0x80FFFFFF);
-  static const dotsBg = Color(0x66000000);
-  static const success = Color(0xFF008A05); // feedback/success/600
-  static const warn = Color(0xFFE8A200);
+  static const text3 = Color(0xFF8C8C8C);
+  static const blue = Color(0xFF31A7FE); // brand/blue/500, surface/block/blue
+  static const blue600 = Color(0xFF2889D0); // brand/blue/600 (saving, links)
+  static const blue200 = Color(0xFF83CAFE); // brand/blue/200
+  static const tint = Color(0xFFC1E5FF); // surface/tint/blue
+  static const blue50 = Color(0xFFE6F1FF); // tint/blue-50 (secondary buttons, close)
+  static const cardLine = Color(0xFFCDEAFF); // review card border
+  static const wash = Color(0xFFCCEAFF); // bid card wash (top)
+  static const line = Color(0xFFEDEDED);
+  static const dot = Color(0x331A1A1A);
   static const star = Color(0xFFFFB800);
   static const scrim = Color(0x731A1A1A); // bg/inverse @ 45 %
-  static const mint = Color(0xFFB8F0DA); // Seller one tap away card
-  static const cardLine = Color(0xFFE9ECF0); // border/default (Returns & Payments card)
-  static const geistInk = Color(0xFF171B24);
-  static const geistMuted = Color(0xFF5A616F);
-  static const avatarN = Color(0xFFE4E4E4);
-  static const avatarM = Color(0xFFEFEFEF);
+  static const skeleton = Color(0xFFE6F1FF);
 }
 
 const pdpA = 'assets/vingo/pdp';
-const pdpArt = 'assets/vingo/bid'; // Vingo 3D/Light/* — light twins only, the page is pinned light.
+const pdpV = 'assets/vingo/pdp/v3';
 
-const pdpBtnShadow = [
-  BoxShadow(color: Color(0x0D000000), offset: Offset(0, 2), blurRadius: 3),
-  BoxShadow(color: Color(0x14000000), offset: Offset(0, 6), blurRadius: 10),
-];
-
-/// Home/Nav bar shadow (Custom button, slide to bid).
-const pdpBarShadow = [
-  BoxShadow(color: Color(0x0F1A1A1A), offset: Offset(0, 2), blurRadius: 6),
-  BoxShadow(color: Color(0x1F1A1A1A), offset: Offset(0, 10), blurRadius: 28),
-];
+/// Vingo 3D / Light (soft glow set) used on the PDP.
+abstract final class PdpArt {
+  static const gavel = '$pdpV/i3d_gavel.png';
+  static const check = '$pdpV/i3d_check.png';
+  static const truck = '$pdpV/i3d_truck.png';
+  static const shield = '$pdpV/i3d_shield.png';
+  static const returns = '$pdpV/i3d_returns.png';
+  static const securePay = '$pdpV/i3d_securepay.png';
+  static const home = '$pdpV/i3d_home.png';
+  static const package = '$pdpV/i3d_package.png';
+  static const pin = '$pdpV/i3d_pin.png';
+  static const handshake = '$pdpV/i3d_handshake.png';
+  static const stateGone = 'assets/vingo/states/3d_gone.png';
+  static const stateAlert = 'assets/vingo/states/3d_alert.png';
+  static const stateBid = 'assets/vingo/states/3d_bid.png';
+  static const stateLocation = 'assets/vingo/states/3d_location.png';
+  static const statePayment = 'assets/vingo/states/3d_payment.png';
+}
 
 TextStyle pjs(double s, FontWeight w, {Color c = PdpC.ink, double? h, double? ls}) => VFont.pjs(s, w, c, height: h, ls: ls);
 TextStyle man(double s, {Color c = PdpC.text2, double h = 1.4, FontWeight w = FontWeight.w500}) => VFont.manrope(s, w, c, height: h);
 TextStyle onest(double s, {Color c = PdpC.ink, double h = 1.2}) => VFont.onest(s, FontWeight.w600, c, height: h);
-TextStyle geist(double s, FontWeight w, {Color c = PdpC.geistInk}) => VFont.geist(s, w, c, height: 1.4);
 
-/// Title/Medium (20 semibold, −2 %).
-TextStyle get pdpTitleM => pjs(20, FontWeight.w600, h: 1.2, ls: -0.4);
-
-/// Title/Large (24 semibold, −2 %) — sheet titles.
+/// Title/Large (24 semibold, −2 %) — section and sheet titles.
 TextStyle get pdpTitleL => pjs(24, FontWeight.w600, h: 1.2, ls: -0.48);
 
-/// 40 round header button (back, share, X): bg/secondary, 18 glyph.
+/// Big amount (48 bold, −2 %): price, your bid.
+TextStyle pdpAmount([double s = 48]) => pjs(s, FontWeight.w700, h: 1.2, ls: -s * 0.02);
+
+String pdpRs(int v) {
+  final s = v.toString();
+  if (s.length <= 3) return '₹$s';
+  final last3 = s.substring(s.length - 3);
+  var rest = s.substring(0, s.length - 3);
+  final parts = <String>[];
+  while (rest.length > 2) {
+    parts.insert(0, rest.substring(rest.length - 2));
+    rest = rest.substring(0, rest.length - 2);
+  }
+  if (rest.isNotEmpty) parts.insert(0, rest);
+  return '₹${parts.join(',')},$last3';
+}
+
+/// Round header / close button. Header: 40, frosted white with a soft shadow; sheets: 36 blue-50.
 class PdpCircle extends StatelessWidget {
-  const PdpCircle({super.key, required this.icon, required this.onTap, this.size = 40, this.iconSize = 18, this.color = PdpC.bg2});
+  const PdpCircle({super.key, required this.icon, required this.onTap, this.size = 40, this.iconSize = 18, this.frosted = false});
   final String icon;
   final VoidCallback onTap;
   final double size, iconSize;
-  final Color color;
+  final bool frosted;
 
   @override
   Widget build(BuildContext context) => Pressable(
@@ -74,38 +92,182 @@ class PdpCircle extends StatelessWidget {
     child: Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: frosted ? const Color(0xC7FFFFFF) : PdpC.blue50,
+        shape: BoxShape.circle,
+        border: frosted ? Border.all(color: PdpC.bg) : null,
+        boxShadow: frosted ? const [BoxShadow(color: Color(0x14000000), offset: Offset(0, 4), blurRadius: 14)] : null,
+      ),
       alignment: Alignment.center,
       child: VSvg(icon, size: iconSize, color: PdpC.ink),
     ),
   );
 }
 
-/// Yellow 56 pill (sheet primary: "Got it", "Bid ₹10,985", "Send report", "Done", "Continue").
+/// 56 pill. Primary: blue with white Onest 16; secondary: blue-50 with ink.
 class PdpButton extends StatelessWidget {
-  const PdpButton({super.key, required this.label, required this.onTap, this.outline = false, this.enabled = true});
+  const PdpButton({super.key, required this.label, required this.onTap, this.secondary = false, this.enabled = true, this.height = 56, this.icon});
   final String label;
   final VoidCallback onTap;
-  final bool outline, enabled;
+  final bool secondary, enabled;
+  final double height;
+  final String? icon;
 
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: enabled ? onTap : null,
-    scale: 0.98,
+    scale: 0.97,
     child: AnimatedOpacity(
       duration: VMotion.fast,
       opacity: enabled ? 1 : 0.5,
       child: Container(
-        height: 56,
-        decoration: BoxDecoration(
-          color: outline ? PdpC.bg : VC.yellow500,
-          borderRadius: BorderRadius.circular(56),
-          border: outline ? Border.all(color: PdpC.ink, width: 1.5) : null,
-        ),
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(color: secondary ? PdpC.blue50 : PdpC.blue, borderRadius: BorderRadius.circular(height)),
         alignment: Alignment.center,
-        child: Text(label, style: onest(16)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[VSvg(icon!, size: 20, color: secondary ? PdpC.ink : PdpC.bg), const SizedBox(width: 8)],
+            Text(label, style: onest(16, c: secondary ? PdpC.ink : PdpC.bg)),
+          ],
+        ),
       ),
     ),
+  );
+}
+
+/// Two buttons side by side (secondary hugs its label, primary fills): "Withdraw · Raise your bid".
+class PdpButtonPair extends StatelessWidget {
+  const PdpButtonPair({super.key, required this.secondary, required this.onSecondary, required this.primary, required this.onPrimary});
+  final String secondary, primary;
+  final VoidCallback onSecondary, onPrimary;
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(flex: 4, child: PdpButton(label: secondary, secondary: true, onTap: onSecondary)),
+      const SizedBox(width: 10),
+      Expanded(flex: 6, child: PdpButton(label: primary, onTap: onPrimary)),
+    ],
+  );
+}
+
+/// PDP/Slider (3312:14669): 60 high, knob 52, 4 inside. The knob follows the finger, the label
+/// fades, a light tap from the phone at 82 %. Let go earlier and it springs back; a tap nudges it.
+class PdpSlider extends StatefulWidget {
+  const PdpSlider({super.key, required this.label, required this.onDone, this.height = 60});
+  final String label;
+  final Future<void> Function() onDone;
+  final double height;
+
+  @override
+  State<PdpSlider> createState() => _PdpSliderState();
+}
+
+class _PdpSliderState extends State<PdpSlider> with SingleTickerProviderStateMixin {
+  late final AnimationController _x = AnimationController.unbounded(vsync: this);
+  static const _spring = SpringDescription(mass: 1, stiffness: 420, damping: 30);
+  bool _busy = false;
+  double _w = 250;
+
+  double get _knob => widget.height - 8;
+  double get _travel => (_w - 8 - _knob).clamp(1.0, double.infinity);
+
+  @override
+  void dispose() {
+    _x.dispose();
+    super.dispose();
+  }
+
+  Future<void> _release(double v) async {
+    if (_x.value >= 0.82) {
+      _busy = true;
+      HapticFeedback.mediumImpact();
+      await _x.animateTo(1, duration: const Duration(milliseconds: 160), curve: Curves.easeOut);
+      await widget.onDone();
+      if (!mounted) return;
+      _x.animateWith(SpringSimulation(_spring, _x.value, 0, 0));
+      _busy = false;
+    } else {
+      _x.animateWith(SpringSimulation(_spring, _x.value, 0, v / _travel));
+    }
+  }
+
+  Future<void> _nudge() async {
+    if (_busy) return;
+    HapticFeedback.selectionClick();
+    await _x.animateTo(0.18, duration: const Duration(milliseconds: 180), curve: Curves.easeOut);
+    if (mounted) _x.animateWith(SpringSimulation(_spring, _x.value, 0, 0));
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      _w = c.maxWidth;
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _nudge,
+        onHorizontalDragStart: (_) => _x.stop(),
+        onHorizontalDragUpdate: (d) {
+          if (_busy) return;
+          final before = _x.value;
+          _x.value = (_x.value + d.delta.dx / _travel).clamp(0.0, 1.0);
+          if (before < 0.82 && _x.value >= 0.82) HapticFeedback.lightImpact();
+        },
+        onHorizontalDragEnd: (d) => _busy ? null : _release(d.velocity.pixelsPerSecond.dx),
+        child: AnimatedBuilder(
+          animation: _x,
+          builder: (_, _) {
+            final p = _x.value.clamp(0.0, 1.0);
+            final kx = p * _travel;
+            return Container(
+              height: widget.height,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(color: PdpC.blue, borderRadius: BorderRadius.circular(widget.height)),
+              child: Stack(
+                children: [
+                  // Label, centred in the space right of the knob; fades as the knob travels.
+                  Positioned.fill(
+                    left: _knob,
+                    child: Opacity(
+                      opacity: (1 - p * 1.6).clamp(0.0, 1.0),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: Text(widget.label, maxLines: 1, style: onest(16, c: PdpC.bg)),
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Trail behind the knob (white @32 %).
+                  if (p > 0)
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: kx + _knob,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(color: const Color(0x52FFFFFF), borderRadius: BorderRadius.circular(_knob)),
+                      ),
+                    ),
+                  Positioned(
+                    left: kx,
+                    top: 0,
+                    width: _knob,
+                    height: _knob,
+                    child: Container(
+                      decoration: const BoxDecoration(color: PdpC.bg, shape: BoxShape.circle),
+                      alignment: Alignment.center,
+                      child: const VSvg('$pdpV/ic_slider_arrow.svg', size: 20, color: PdpC.ink),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+    },
   );
 }
 
@@ -272,21 +434,22 @@ void closePdpSheet(BuildContext context) {
   }
 }
 
-/// Sheet layout (3098:45): 30 top, 20 sides, 46 bottom. Header = title (24) + subtitle (12) and a
-/// 36 close button; [body] scrolls when the sheet hits its max height; [footer] stays pinned.
+/// Sheet layout: 30 top, 20 sides, 34 bottom. Header = title (24) + subtitle (14) and a 36 blue-50
+/// close button; [body] scrolls when the sheet hits its max height; [footer] stays pinned.
 class PdpSheet extends StatelessWidget {
-  const PdpSheet({super.key, this.title, this.subtitle, required this.body, this.footer, this.headerGap = 20, this.bottom = 46});
+  const PdpSheet({super.key, this.title, this.subtitle, required this.body, this.footer, this.headerGap = 20, this.bottom = 34, this.subtitleColor});
   final String? title;
   final String? subtitle;
   final Widget body;
   final Widget? footer;
   final double headerGap, bottom;
+  final Color? subtitleColor;
 
   @override
   Widget build(BuildContext context) {
     final safe = MediaQuery.paddingOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 30, 20, (bottom - 12 + safe * 0.4).clamp(bottom - 12, 60)),
+      padding: EdgeInsets.fromLTRB(20, 30, 20, bottom + safe * 0.3),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -296,20 +459,20 @@ class PdpSheet extends StatelessWidget {
             children: [
               Expanded(
                 child: title == null
-                    ? const SizedBox(height: 36)
+                    ? const SizedBox(height: 40)
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(title!, style: pdpTitleL),
                           if (subtitle != null) ...[
                             const SizedBox(height: 2),
-                            Text(subtitle!, style: man(12)),
+                            Text(subtitle!, style: man(14, c: subtitleColor ?? PdpC.text2)),
                           ],
                         ],
                       ),
               ),
               const SizedBox(width: 12),
-              PdpCircle(icon: '$pdpA/ic_close.svg', size: 36, onTap: () => closePdpSheet(context)),
+              PdpCircle(icon: '$pdpA/ic_close.svg', size: 40, iconSize: 16, onTap: () => closePdpSheet(context)),
             ],
           ),
           Flexible(
@@ -319,7 +482,7 @@ class PdpSheet extends StatelessWidget {
               child: body,
             ),
           ),
-          if (footer != null) ...[const SizedBox(height: 20), footer!],
+          if (footer != null) ...[const SizedBox(height: 18), footer!],
         ],
       ),
     );
@@ -336,142 +499,150 @@ class Art3d extends StatelessWidget {
       Image.asset(asset, width: size, height: size, fit: BoxFit.contain, filterQuality: FilterQuality.medium);
 }
 
-/// Icon + title + line row used in the sheets (How bidding works, Returns, Verified seller…).
-class PdpIconRow extends StatelessWidget {
-  const PdpIconRow({super.key, required this.art, required this.title, required this.line, this.trailing, this.artSize = 32});
-  final String art, title, line;
-  final Widget? trailing;
-  final double artSize;
-
+/// 3D art in a 44 blue-wash disc (steps in How bidding works, What happens next…).
+class PdpArtDisc extends StatelessWidget {
+  const PdpArtDisc(this.asset, {super.key, this.size = 46});
+  final String asset;
+  final double size;
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: const BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [PdpC.tint, PdpC.blue50]),
+    ),
+    alignment: Alignment.center,
+    child: Art3d(asset, size: size * 0.66),
+  );
+}
+
+/// 56 rounded tile with the blue wash behind a 36 3D icon (Vingo checks it first, Pay online…).
+class PdpArtTile extends StatelessWidget {
+  const PdpArtTile(this.asset, {super.key, this.size = 56, this.art = 36, this.radius = 20});
+  final String asset;
+  final double size, art, radius;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: PdpC.tint),
+      gradient: const LinearGradient(begin: Alignment(-0.3, -1), end: Alignment(0.3, 1), colors: [PdpC.tint, PdpC.blue50]),
+    ),
+    alignment: Alignment.center,
+    child: Art3d(asset, size: art),
+  );
+}
+
+/// Step list with a thin connector between the discs (How bidding works, What happens next…).
+class PdpSteps extends StatelessWidget {
+  const PdpSteps({super.key, required this.steps, this.gap = 20});
+  final List<(String art, String title, String line)> steps;
+  final double gap;
+  @override
+  Widget build(BuildContext context) => Column(
     children: [
-      Art3d(art, size: artSize),
-      const SizedBox(width: 14),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: man(14, c: PdpC.ink, w: FontWeight.w700)),
-            const SizedBox(height: 2),
-            Text(line, style: man(13)),
-          ],
+      for (var i = 0; i < steps.length; i++)
+        Padding(
+          padding: EdgeInsets.only(bottom: i == steps.length - 1 ? 0 : gap),
+          child: PdpRow(lead: PdpArtDisc(steps[i].$1), title: steps[i].$2, line: steps[i].$3),
         ),
-      ),
-      ?trailing,
     ],
   );
 }
 
-/// Five 12 stars.
+/// Lead + title (Onest 16) + line (Manrope 14) + optional trailing.
+class PdpRow extends StatelessWidget {
+  const PdpRow({super.key, required this.lead, required this.title, this.line, this.trailing, this.gap = 20, this.onTap, this.titleSize = 16});
+  final Widget lead;
+  final String title;
+  final String? line;
+  final Widget? trailing;
+  final double gap, titleSize;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Row(
+      children: [
+        lead,
+        SizedBox(width: gap),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: onest(titleSize)),
+              if (line != null) ...[const SizedBox(height: 2), Text(line!, style: man(14))],
+            ],
+          ),
+        ),
+        ?trailing,
+      ],
+    );
+    return onTap == null ? row : Pressable(onTap: onTap, scale: 0.98, child: row);
+  }
+}
+
+/// 22 blue check disc with a white tick (condition and verified lists).
+class PdpTick extends StatelessWidget {
+  const PdpTick({super.key, this.size = 24});
+  final double size;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: const BoxDecoration(color: PdpC.blue, shape: BoxShape.circle),
+    alignment: Alignment.center,
+    child: VSvg('$pdpV/ic_tick.svg', size: size / 2, color: PdpC.bg),
+  );
+}
+
+/// Five 16 stars.
 class PdpStars extends StatelessWidget {
-  const PdpStars({super.key, this.size = 12, this.gap = 2});
+  const PdpStars({super.key, this.size = 16, this.gap = 2});
   final double size, gap;
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      for (var i = 0; i < 5; i++) ...[
-        if (i > 0) SizedBox(width: gap),
-        VSvg('$pdpArt/ph_star_fill.svg', size: size, color: PdpC.star),
-      ],
+      for (var i = 0; i < 5; i++) Padding(padding: EdgeInsets.only(right: i == 4 ? 0 : gap), child: VSvg('$pdpV/ic_star.svg', size: size)),
     ],
   );
 }
 
-/// 4.8 · stars · "19 reviews" with the 5…1 distribution bars (Reviews sheet, seller profile).
-class PdpRatingSummary extends StatelessWidget {
-  const PdpRatingSummary({super.key});
-  static const _fill = [0.84, 0.1, 0.05, 0.0, 0.0];
+/// Thin 1 px rule with [pad] above and below.
+class PdpRule extends StatelessWidget {
+  const PdpRule({super.key, this.pad = 16});
+  final double pad;
+  @override
+  Widget build(BuildContext context) =>
+      Padding(padding: EdgeInsets.symmetric(vertical: pad), child: const SizedBox(height: 1, child: ColoredBox(color: PdpC.line)));
+}
 
+/// 48 product thumb + name + line (sheet headers: Place a bid, Withdraw, Ask Farhan…).
+class PdpProductLine extends StatelessWidget {
+  const PdpProductLine({super.key, required this.photo, required this.title, required this.line});
+  final String photo, title, line;
   @override
   Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.center,
     children: [
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('4.8', style: pjs(48, FontWeight.w700, h: 1.0, ls: -1.5)),
-          const SizedBox(height: 6),
-          const PdpStars(size: 11),
-          const SizedBox(height: 4),
-          Text('19 reviews', style: man(12)),
-        ],
-      ),
-      const SizedBox(width: 24),
+      ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset(photo, width: 48, height: 48, fit: BoxFit.cover)),
+      const SizedBox(width: 12),
       Expanded(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (var i = 0; i < 5; i++)
-              Padding(
-                padding: EdgeInsets.only(top: i == 0 ? 0 : 7),
-                child: Row(
-                  children: [
-                    SizedBox(width: 14, child: Text('${5 - i}', style: man(11, c: PdpC.ink, w: FontWeight.w600))),
-                    Expanded(
-                      child: Container(
-                        height: 6,
-                        decoration: BoxDecoration(color: const Color(0xFFEFEFEF), borderRadius: BorderRadius.circular(3)),
-                        alignment: Alignment.centerLeft,
-                        child: FractionallySizedBox(
-                          widthFactor: _fill[i],
-                          child: Container(
-                            decoration: BoxDecoration(color: PdpC.star, borderRadius: BorderRadius.circular(3)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            Text(title, style: onest(15)),
+            const SizedBox(height: 2),
+            Text(line, style: man(13)),
           ],
         ),
       ),
     ],
   );
 }
-
-/// One review (avatar, name, what they bought, stars, text) with a divider under all but the last.
-class PdpReview extends StatelessWidget {
-  const PdpReview({super.key, required this.r, this.last = false});
-  final ({String name, String bought, String text, String photo}) r;
-  final bool last;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.only(top: 18, bottom: last ? 0 : 18),
-    decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: PdpC.line))),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            ClipOval(child: Image.asset(r.photo, width: 36, height: 36, fit: BoxFit.cover)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(r.name, style: man(14, c: PdpC.ink, w: FontWeight.w700)),
-                  Text(r.bought, style: man(12)),
-                ],
-              ),
-            ),
-            const PdpStars(size: 11, gap: 3),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(r.text, style: man(14, c: PdpC.ink)),
-      ],
-    ),
-  );
-}
-
-const pdpReviews = [
-  (name: 'Aditi', bought: 'Bought an iPhone 12, Nov 2026', text: 'Exactly as described. Packed well, and quick with answers.', photo: '$pdpA/rev_aditi.jpg'),
-  (name: 'Kabir', bought: 'Bought AirPods, Oct 2026', text: 'Quick to accept and the bill was in the box.', photo: '$pdpA/rev_kabir.jpg'),
-  (name: 'Tara', bought: 'Bought an iPad, Sep 2026', text: 'Battery was as shown. Smooth pickup too.', photo: '$pdpA/rev_tara.jpg'),
-];
 
 /// Small dark toast above the bid bar (share fallback, report sent…).
 void showPdpToast(BuildContext context, String text) {

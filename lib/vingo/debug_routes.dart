@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import 'bid/checkout/checkout_flow.dart';
 import 'category/category_debug.dart';
-import 'bid/checkout/checkout_data.dart' show coDemoAddress;
 import 'bid/checkout/co_address_details.dart';
 import 'bid/checkout/co_bid_live.dart';
 import 'bid/checkout/co_debug.dart';
@@ -19,6 +18,7 @@ import 'home/catch_up_demo.dart';
 import 'home/drop_tag_demo.dart';
 import 'bid/pdp_screen.dart';
 import 'pdp/general_pdp.dart';
+import 'pdp/pdp_model.dart';
 import 'pdp/pdp_pages.dart';
 import 'states/states_debug.dart';
 import 'wish/wish_debug.dart';
@@ -43,30 +43,38 @@ final Map<String, Widget Function(BuildContext)> homeDebugPages = {
   'home-drop-tag': (_) => const DropTagDemoPage(),
 };
 final Map<String, Widget Function(BuildContext)> pdpDebugPages = {
-  // Figma "Dev handoff PDP" 3077:26696 — see docs/VINGO_FINAL.md for the frame each one matches.
+  // Figma "Dev handoff PDP" 3077:26696 (v3) — see docs/VINGO_FINAL.md for the frame each one matches.
   'pdp-general': (_) => const GeneralPdpScreen(),
   'pdp-general-product': (_) => const GeneralPdpScreen(
-    title: 'Sony WH-1000XM4', subtitle: 'Like new · Rohan S.', price: '₹14,500', was: '₹24,990', photo: 'assets/vingo/home/photo_speakers.jpg'),
-  'pdp-photo-2': (_) => const GeneralPdpScreen(initialPhoto: 1),
-  'pdp-viewer': (_) => PhotoViewerPage(photos: _pdpPhotos, initial: 2),
-  'pdp-viewer-flaw': (_) => PhotoViewerPage(photos: _pdpPhotos, initial: 4),
-  'pdp-scrolled': (_) => const GeneralPdpScreen(scrollTo: 1290),
-  for (final s in PdpSheetId.values) 'pdp-${_kebab(s.name)}': (_) => GeneralPdpScreen(initialSheet: s, simulate: false),
-  'pdp-seller': (_) => SellerProfilePage(onWhatsApp: () {}, onShare: () {}, onItem: (_, _) {}),
-  'pdp-seller-reviews': (_) => SellerProfilePage(reviews: true, onWhatsApp: () {}, onShare: () {}, onItem: (_, _) {}),
-  'pdp-review-bid': (_) => ReviewBidPage(session: CheckoutSession(product: pdpCheckoutProduct(), amount: 10985)..address = coDemoAddress),
-  'pdp-bid-is-live': (_) => BidLivePage(session: CheckoutSession(product: pdpCheckoutProduct(), amount: 10985)),
-  'pdp-leading': (_) => const GeneralPdpScreen(initial: PdpStanding.leading, simulate: false),
-  'pdp-outbid': (_) => const GeneralPdpScreen(initial: PdpStanding.outbid, simulate: false),
+    title: 'Sony WH-1000XM4', price: '₹14,500', was: '₹24,990', photo: 'assets/vingo/home/photo_speakers.jpg'),
+  'pdp-scrolled': (_) => const GeneralPdpScreen(scrollTo: 560),
+  'pdp-photos': (_) => PhotoViewerPage(photos: const PdpListing().photos),
+  'pdp-photos-scuff': (_) => PhotoViewerPage(photos: const PdpListing().photos, initial: 3),
+  'pdp-video': (_) => const VideoPage(),
+  'pdp-saved': (_) => const GeneralPdpScreen(demo: 'saved', simulate: false),
+  'pdp-loading': (_) => const GeneralPdpScreen(loading: true),
+  'pdp-sold': (_) => const GeneralPdpScreen(sold: true),
+  'pdp-no-bids': (_) => const GeneralPdpScreen(initial: PdpStanding.noBids, simulate: false),
+  'pdp-you-lead': (_) => const GeneralPdpScreen(initial: PdpStanding.leading, simulate: false),
+  'pdp-you-outbid': (_) => const GeneralPdpScreen(initial: PdpStanding.outbid, simulate: false),
+  'pdp-bid-picked': (_) => const GeneralPdpScreen(initial: PdpStanding.picked, simulate: false),
+  for (final d in const ['place-bid', 'type', 'deliver-to', 'bids', 'how-bidding', 'pincode', 'pincode-ok', 'pincode-no', 'checks',
+    'reject', 'paying', 'condition', 'details', 'reviews', 'verified', 'ask', 'report', 'report-sent', 'lost'])
+    'pdp-$d': (_) => GeneralPdpScreen(demo: d, simulate: false),
+  'pdp-your-bid': (_) => const GeneralPdpScreen(initial: PdpStanding.leading, demo: 'your-bid', simulate: false),
+  'pdp-your-bid-outbid': (_) => const GeneralPdpScreen(initial: PdpStanding.outbid, demo: 'your-bid', simulate: false),
+  'pdp-withdraw': (_) => const GeneralPdpScreen(initial: PdpStanding.leading, demo: 'withdraw', simulate: false),
+  'pdp-picked': (_) => const GeneralPdpScreen(initial: PdpStanding.picked, demo: 'picked', simulate: false),
+  'pdp-add-address': (_) => const AddAddressPage(),
+  'pdp-review-bid': (_) => PdpReviewBidPage(listing: const PdpListing(), amount: 31000, onEdit: (_) async => null),
+  'pdp-bid-placed': (_) => const BidPlacedPage(listing: PdpListing(), amount: 31000),
+  'pdp-seller': (_) => SellerProfilePage(onAsk: () async {}, onVerified: () async {}),
+  'pdp-seller-reviews': (_) => SellerProfilePage(reviews: true, onAsk: () async {}, onVerified: () async {}),
+  'pdp-checkout': (_) => const CheckoutPage(listing: PdpListing(), amount: 32000),
+  'pdp-pay-with': (_) => const PayWithPage(),
+  'pdp-order-placed': (_) => const OrderPlacedPage(listing: PdpListing(), amount: 32000),
+  'pdp-payment-failed': (_) => const GeneralPdpScreen(demo: 'payment-failed', simulate: false),
 };
-const _pdpPhotos = [
-  PdpPhoto('assets/vingo/pdp/photo_1.jpg', 'Back', 'Like new, no marks'),
-  PdpPhoto('assets/vingo/pdp/photo_2.jpg', 'Front', 'Screen on, no dead pixels'),
-  PdpPhoto('assets/vingo/pdp/photo_3.jpg', 'Screen on', 'No scratches, no marks'),
-  PdpPhoto('assets/vingo/pdp/photo_4.jpg', 'In the box', 'Phone, cable, case'),
-  PdpPhoto('assets/vingo/pdp/photo_5.jpg', 'One light scuff', 'Lower corner, 4 mm'),
-];
-String _kebab(String s) => s.replaceAllMapped(RegExp('[A-Z]'), (m) => '-${m[0]!.toLowerCase()}');
 final Map<String, Widget Function(BuildContext)> eventsDebugPages = {
   'previous-drop': (_) => PreviousDropPage(drop: kPreviousDrops[1]),
   'bagged-it': (_) => const BaggedItPage(),

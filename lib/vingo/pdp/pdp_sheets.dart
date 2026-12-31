@@ -1,657 +1,704 @@
+import 'dart:async';
+
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import '../bid/bid_models.dart' show inr;
-import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'pdp_kit.dart';
+import 'pdp_model.dart';
+import 'pdp_pages.dart';
 
-/// The sheets the general PDP opens (Figma "Dev handoff PDP", section B "What each row opens",
-/// 06–14b, 17 and 18). Each one is a [PdpSheet] body shown with [showPdpSheet].
+/// The PDP's popups (Figma "Dev handoff PDP" B–F): 32 top corners, 40 × 5 handle, 20 side
+/// padding, 45 % dark behind; close with the cross, a swipe down or a tap outside.
+class PdpSheets {
+  PdpSheets(this.context, this.l);
+  final BuildContext context;
+  final PdpListing l;
 
-// ── 06 All bids (3100:1100) ────────────────────────────────────────────────
-class PdpBid {
-  const PdpBid(this.name, this.when, this.amount, this.color, {this.you = false});
-  final String name, when;
-  final int amount;
-  final Color color;
-  final bool you;
-}
+  Future<T?> _open<T>(Widget w) => showPdpSheet<T>(context, w);
 
-const pdpMockBids = [
-  PdpBid('S••••i', '2 min ago', 10735, Color(0xFFFFE27A)),
-  PdpBid('N••••a', '18 min ago', 10500, Color(0xFFD9C9FB)),
-  PdpBid('M••••n', '1 hour ago', 10250, Color(0xFFBFE5FF)),
-  PdpBid('R••••l', '2 hours ago', 9900, Color(0xFFC9F0DC)),
-  PdpBid('A••••k', '3 hours ago', 9500, Color(0xFFFFD3CD)),
-  PdpBid('K••••a', 'Yesterday', 9000, Color(0xFFFFE27A)),
-  PdpBid('Z••••d', 'Yesterday', 8500, Color(0xFFD9C9FB)),
-  PdpBid('P••••i', 'Yesterday', 8250, Color(0xFFBFE5FF)),
-  PdpBid('V••••s', 'Yesterday', 8100, Color(0xFFC9F0DC)),
-  PdpBid('D••••a', '2 days ago', 8050, Color(0xFFFFD3CD)),
-  PdpBid('H••••n', '2 days ago', 8000, Color(0xFFFFE27A)),
-  PdpBid('T••••r', '2 days ago', 7999, Color(0xFFD9C9FB)),
-];
+  // ── B · Placing a bid ──────────────────────────────────────────────────
+  /// 09 / 10 / 11 Place a bid. Returns the amount (≥ asking = buy now), or null.
+  Future<int?> placeBid({required int start, required int highest}) =>
+      _open<int>(_PlaceBid(l: l, start: start, highest: highest, sheets: this));
 
-class BidsSheet extends StatefulWidget {
-  const BidsSheet({super.key, required this.bids, required this.ask, required this.nextBid, required this.onBid});
-  final List<PdpBid> bids;
-  final int ask, nextBid;
-  final VoidCallback onBid;
+  /// 12 Type an amount.
+  Future<int?> typeAmount(int start, {required int highest}) => _open<int>(_TypeAmount(start: start, highest: highest, ask: l.price));
 
-  @override
-  State<BidsSheet> createState() => _BidsSheetState();
-}
+  /// 13 Deliver to (choose a saved address; "Add a new address" opens 14).
+  Future<bool?> deliverTo() => _open<bool>(const _DeliverTo());
 
-class _BidsSheetState extends State<BidsSheet> {
-  bool _all = false;
+  // ── C · After you bid ──────────────────────────────────────────────────
+  /// 19 / 20 Your bid. Returns 'raise' or 'withdraw'.
+  Future<String?> yourBid({required int mine, required bool outbid, required int top}) =>
+      _open<String>(_YourBid(mine: mine, outbid: outbid, top: top, onAll: allBids));
 
-  @override
-  Widget build(BuildContext context) {
-    final b = widget.bids;
-    final top = b.first.amount;
-    final over = ((top - widget.ask) * 100 / widget.ask).round();
-    final shown = _all ? b : b.take(8).toList();
-    return PdpSheet(
-      title: '${b.length} bids',
-      subtitle: 'Asked ${inr(widget.ask)}, top bid is $over% over',
-      headerGap: 20,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AnimatedSize(
-            duration: VMotion.base,
-            curve: VMotion.out,
-            alignment: Alignment.topCenter,
-            child: Column(
+  /// 21 Withdraw your bid?
+  Future<bool?> withdraw(int mine) => _open<bool>(
+    Builder(
+      builder: (c) => PdpSheet(
+        title: 'Withdraw your bid?',
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PdpProductLine(photo: l.thumb, title: l.title, line: 'Your bid ${pdpRs(mine)}'),
+            const SizedBox(height: 16),
+            Text('Farhan won’t see it any more. You can place a new bid any time before one is picked.', style: man(15, h: 1.4)),
+          ],
+        ),
+        footer: PdpButtonPair(
+          secondary: 'Withdraw',
+          onSecondary: () => Navigator.of(c).pop(true),
+          primary: 'Keep my bid',
+          onPrimary: () => closePdpSheet(c),
+        ),
+      ),
+    ),
+  );
+
+  /// 22 Farhan picked your bid → slide to pay.
+  Future<bool?> picked(int mine) => _open<bool>(
+    Builder(
+      builder: (c) => PdpSheet(
+        title: 'Farhan picked your bid',
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _AmountCard(top: 'Pay within 48 hours', amount: mine, bottom: 'Delivery is free', art: PdpArt.handshake),
+            const SizedBox(height: 16),
+            Text('It comes to you 2 days after you pay. If you don’t pay in time, the drone goes back on sale.', style: man(14)),
+          ],
+        ),
+        footer: PdpSlider(label: 'Slide to pay ${pdpRs(mine)}', onDone: () async => Navigator.of(c).pop(true)),
+      ),
+    ),
+  );
+
+  /// 24 Farhan picked another bid.
+  Future<void> anotherPicked() => _open<void>(
+    Builder(
+      builder: (c) => PdpSheet(
+        title: 'Farhan picked another bid',
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              const Art3d(PdpArt.stateBid, size: 56),
+              const SizedBox(width: 22),
+              Expanded(child: Text('You weren’t charged. Here are a few like it.', style: man(16))),
+            ]),
+            const SizedBox(height: 18),
+            Row(
               children: [
-                for (var i = 0; i < shown.length; i++)
-                  Container(
-                    height: 56,
-                    decoration: BoxDecoration(
-                      border: i < shown.length - 1 ? const Border(bottom: BorderSide(color: PdpC.line2)) : null,
-                    ),
-                    child: Row(
+                for (final it in pdpSimilar.take(3)) ...[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(width: 16, child: Text('${i + 1}', style: onest(13, c: PdpC.text3))),
-                        const SizedBox(width: 12),
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(color: shown[i].color, shape: BoxShape.circle),
-                          alignment: Alignment.center,
-                          child: Text(shown[i].you ? 'Y' : shown[i].name[0], style: onest(13)),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(shown[i].you ? 'You' : shown[i].name, style: onest(14)),
-                              const SizedBox(height: 1),
-                              Text(shown[i].when, style: man(12)),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          inr(shown[i].amount),
-                          style: pjs(16, FontWeight.w700, c: i == 0 ? PdpC.ink : PdpC.text2),
-                        ),
+                        AspectRatio(aspectRatio: 1, child: ClipRRect(borderRadius: BorderRadius.circular(20), child: Image.asset(it.$4, fit: BoxFit.cover))),
+                        const SizedBox(height: 8),
+                        Text(it.$1, maxLines: 1, style: man(13, c: PdpC.ink)),
+                        Text(pdpRs(it.$2), style: onest(15)),
                       ],
                     ),
                   ),
+                  if (it != pdpSimilar[2]) const SizedBox(width: 12),
+                ],
               ],
             ),
-          ),
-          if (b.length > 8)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Pressable(
-                onTap: () => setState(() => _all = !_all),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(_all ? 'Show fewer' : 'Show all ${b.length} bids', style: onest(13)),
-                    const SizedBox(width: 4),
-                    AnimatedRotation(
-                      turns: _all ? 0.5 : 0,
-                      duration: VMotion.base,
-                      child: const VSvg('$pdpA/ic_chevron_down_14.svg', size: 14, color: PdpC.ink),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-      footer: PdpButton(label: 'Bid ${inr(widget.nextBid)}', onTap: widget.onBid),
-    );
-  }
-}
-
-// ── 07 Details (3100:1316) ─────────────────────────────────────────────────
-class DetailsSheet extends StatelessWidget {
-  const DetailsSheet({super.key, required this.title});
-  final String title;
-
-  static const _rows = [
-    ('Storage', '128 GB'),
-    ('Colour', 'Starlight'),
-    ('Battery health', '91%'),
-    ('Launch year', '2021'),
-    ('Face ID', 'Works'),
-    ('Repairs', 'None'),
-    ('Network', 'Unlocked, dual SIM'),
-    ('Bill', 'Available'),
-    ('In the box', 'Phone, cable, case'),
-  ];
-
-  @override
-  Widget build(BuildContext context) => PdpSheet(
-    title: 'Details',
-    subtitle: title,
-    headerGap: 24,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text('Bought new in 2022 and used as a second phone. Always in a case, never opened or repaired.', style: man(15, c: PdpC.ink)),
-        const SizedBox(height: 10),
-        for (var i = 0; i < _rows.length; i++)
-          Container(
-            height: 44,
-            decoration: BoxDecoration(border: i < _rows.length - 1 ? const Border(bottom: BorderSide(color: PdpC.line2)) : null),
-            child: Row(
-              children: [
-                SizedBox(width: 132, child: Text(_rows[i].$1, style: man(14))),
-                Expanded(child: Text(_rows[i].$2, style: man(14, c: PdpC.ink, w: FontWeight.w600))),
-              ],
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-// ── 08 Condition (3100:1532) ───────────────────────────────────────────────
-class ConditionSheet extends StatelessWidget {
-  const ConditionSheet({super.key});
-
-  static const _checks = [
-    ('Screen', 'No scratches', true),
-    ('Battery', '91%', true),
-    ('Cameras', 'Clear, all work', true),
-    ('Face ID', 'Works', true),
-    ('Speakers and mic', 'Clear', true),
-    ('Buttons and port', 'Work', true),
-    ('Water damage', 'None', true),
-    ('Network', 'Unlocked', true),
-    ('Body', 'One scuff', false),
-  ];
-
-  @override
-  Widget build(BuildContext context) => PdpSheet(
-    title: 'Condition',
-    subtitle: 'Like new, 8 of 9 checks passed',
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Image.asset('$pdpA/photo_5.jpg', height: 170, fit: BoxFit.cover),
-        ),
-        const SizedBox(height: 14),
-        Text('One light scuff', style: pjs(16, FontWeight.w600)),
-        const SizedBox(height: 2),
-        Text('Lower corner, 4 mm. You feel it more than you see it.', style: man(13)),
-        const SizedBox(height: 8),
-        for (var i = 0; i < _checks.length; i++)
-          Container(
-            height: 42,
-            decoration: BoxDecoration(border: i < _checks.length - 1 ? const Border(bottom: BorderSide(color: PdpC.line2)) : null),
-            child: Row(
-              children: [
-                VSvg(_checks[i].$3 ? '$pdpA/ic_check_green.svg' : '$pdpA/ic_warn.svg', size: 16),
-                const SizedBox(width: 12),
-                Expanded(child: Text(_checks[i].$1, style: man(14, c: PdpC.ink, w: FontWeight.w700))),
-                Text(_checks[i].$2, style: man(13)),
-              ],
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-// ── 09 Delivery and returns (3100:1748) ────────────────────────────────────
-class DeliverySheet extends StatelessWidget {
-  const DeliverySheet({super.key, required this.onChange, required this.onReturns});
-  final VoidCallback onChange, onReturns;
-
-  static const _steps = [
-    ('Seller accepts your bid', 'You pay only after this'),
-    ('Vingo collects it', 'From the seller’s door'),
-    ('Our team checks it', 'Against this listing'),
-    ('It reaches you', 'By Friday'),
-  ];
-
-  @override
-  Widget build(BuildContext context) => PdpSheet(
-    title: 'Delivery and returns',
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PdpIconRow(
-          art: '$pdpArt/i3d_pin.png',
-          title: 'Deliver to Home',
-          line: '100 Feet Road, Indiranagar, 560038',
-          trailing: Pressable(onTap: onChange, child: Text('Change', style: man(13, c: PdpC.ink, w: FontWeight.w700))),
-        ),
-        const SizedBox(height: 16),
-        const PdpIconRow(art: '$pdpArt/i3d_truck.png', title: 'Free delivery, by Friday', line: '₹249 Vingo covers it'),
-        const SizedBox(height: 16),
-        Container(height: 1, color: PdpC.line2),
-        const SizedBox(height: 18),
-        for (var i = 0; i < _steps.length; i++)
-          SizedBox(
-            height: i < _steps.length - 1 ? 60 : 42,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 32,
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 3),
-                      Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFBDBDBD), width: 1.5)),
-                      ),
-                      if (i < _steps.length - 1) Expanded(child: Container(width: 1.5, margin: const EdgeInsets.symmetric(vertical: 4), color: PdpC.line)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_steps[i].$1, style: man(14, c: PdpC.ink, w: FontWeight.w700)),
-                      const SizedBox(height: 2),
-                      Text(_steps[i].$2, style: man(13)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 14),
-        Container(height: 1, color: PdpC.line2),
-        const SizedBox(height: 14),
-        Pressable(
-          onTap: onReturns,
-          scale: 0.98,
-          child: const PdpIconRow(
-            art: '$pdpArt/i3d_ret.png',
-            title: 'Return it if you don’t like it',
-            line: 'Within 3 days of delivery',
-            trailing: VSvg('$pdpA/ic_chevron_16.svg', size: 16),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-// ── 10 Price breakdown (3100:1964) ─────────────────────────────────────────
-class PriceSheet extends StatelessWidget {
-  const PriceSheet({super.key, required this.bid});
-  final int bid;
-
-  Widget _row(String l, Widget r) => SizedBox(
-    height: 40,
-    child: Row(children: [Expanded(child: Text(l, style: man(14))), r]),
-  );
-
-  @override
-  Widget build(BuildContext context) => PdpSheet(
-    title: 'Price breakdown',
-    subtitle: 'If you win with the next bid',
-    headerGap: 24,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _row('Your bid', Text(inr(bid), style: man(14, c: PdpC.ink, w: FontWeight.w700))),
-        _row('Pickup and check', Text('Free', style: man(14, c: PdpC.ink, w: FontWeight.w700))),
-        _row(
-          'Delivery',
-          Row(
-            children: [
-              Text('₹249', style: man(14, c: PdpC.text3).copyWith(decoration: TextDecoration.lineThrough, decorationColor: PdpC.text3)),
-              const SizedBox(width: 8),
-              Text('Free', style: man(14, c: PdpC.ink, w: FontWeight.w700)),
-            ],
-          ),
-        ),
-        const SizedBox(height: 4),
-        Container(height: 1, color: PdpC.line2),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: Text('Total if accepted', style: pjs(17, FontWeight.w600))),
-            Text(inr(bid), style: pjs(22, FontWeight.w700, ls: -0.4)),
           ],
         ),
-        const SizedBox(height: 18),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: const Color(0xFFF6F6F6), borderRadius: BorderRadius.circular(16)),
-          child: const PdpIconRow(
-            art: '$pdpArt/i3d_shield.png',
-            title: 'Nothing is charged now',
-            line: 'Once the seller accepts, you have 24 hours to pay.',
+        footer: PdpButton(label: 'See similar drones', onTap: () => closePdpSheet(c)),
+      ),
+    ),
+  );
+
+  // ── D · What bids, delivery and paying open ────────────────────────────
+  /// 25 All bids. Returns true for "Slide to bid".
+  Future<bool?> allBids() => _open<bool>(
+    Builder(
+      builder: (c) => PdpSheet(
+        title: '6 bids',
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const _AmountCard(top: 'Highest bid', amount: pdpHighest, bottom: 'Rohan, 2 min ago', art: PdpArt.gavel),
+            const SizedBox(height: 14),
+            for (var i = 1; i < pdpBids.length; i++) _BidRow(rank: i + 1, bid: pdpBids[i]),
+            const SizedBox(height: 10),
+            Text('Farhan picks one bid. It doesn’t have to be the highest.', style: man(13)),
+          ],
+        ),
+        footer: PdpSlider(label: 'Slide to bid', onDone: () async => Navigator.of(c).pop(true)),
+      ),
+    ),
+  );
+
+  /// 26 How bidding works.
+  Future<void> howBidding() => _info(
+    title: 'How bidding works',
+    steps: [
+      (PdpArt.gavel, 'Pick your amount', 'Below the asking price of ${pdpRs(l.price)}'),
+      (PdpArt.handshake, 'Farhan picks one bid', 'You can withdraw yours until then'),
+      (PdpArt.securePay, 'Pay within 48 hours', 'Only if yours is picked'),
+      (PdpArt.home, 'Check it at your door', 'Not as described? Reject it'),
+    ],
+    note: 'One open bid each. No timer.',
+  );
+
+  /// 27 Check your pincode → 28 / 29.
+  Future<void> pincode() async {
+    final pin = await _open<String>(const _Pincode());
+    if (pin != null) await pincodeResult(pin);
+  }
+
+  /// 28 We deliver to … / 29 We don’t deliver there yet.
+  Future<void> pincodeResult(String pin) {
+    final ok = pin.startsWith('56');
+    Widget field(BuildContext c) => Container(
+      height: 52,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(52), border: Border.all(color: PdpC.line, width: 1.5)),
+      child: Row(children: [
+        const VSvg('$pdpV/ic_pin.svg', size: 18, color: PdpC.ink),
+        const SizedBox(width: 10),
+        Expanded(child: Text(pin, style: man(16, c: PdpC.ink, w: FontWeight.w500))),
+        Pressable(
+          onTap: () {
+            closePdpSheet(c);
+            unawaited(pincode());
+          },
+          child: Text('Change', style: onest(14, c: PdpC.blue600)),
+        ),
+      ]),
+    );
+    if (!ok) {
+      return _open<void>(
+        Builder(
+          builder: (c) => PdpSheet(
+            title: 'We don’t deliver there yet',
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                field(c),
+                const SizedBox(height: 20),
+                Row(children: [
+                  const Art3d(PdpArt.stateLocation, size: 56),
+                  const SizedBox(width: 22),
+                  Expanded(child: Text('Vingo delivers only in Bengaluru for now. We can tell you when we reach $pin.', style: man(15))),
+                ]),
+              ],
+            ),
+            footer: PdpButton(label: 'Tell me', onTap: () {
+              closePdpSheet(c);
+              showPdpToast(context, 'We’ll tell you when we reach $pin');
+            }),
           ),
         ),
-      ],
-    ),
-    footer: PdpButton(label: 'Got it', onTap: () => closePdpSheet(context)),
-  );
-}
-
-// ── 11 Reviews (3100:2180) ─────────────────────────────────────────────────
-class ReviewsSheet extends StatelessWidget {
-  const ReviewsSheet({super.key, required this.onSeller});
-  final VoidCallback onSeller;
-
-  @override
-  Widget build(BuildContext context) => PdpSheet(
-    title: 'Reviews',
-    subtitle: 'For Mustafa Khan',
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const PdpRatingSummary(),
-        const SizedBox(height: 8),
-        for (var i = 0; i < pdpReviews.length; i++) PdpReview(r: pdpReviews[i], last: i == pdpReviews.length - 1),
-      ],
-    ),
-    footer: PdpButton(label: 'See seller’s profile', outline: true, onTap: onSeller),
-  );
-}
-
-// ── 12 How bidding works (3100:2429) ───────────────────────────────────────
-class HowBiddingSheet extends StatelessWidget {
-  const HowBiddingSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) => PdpSheet(
-    title: 'How bidding works',
-    subtitle: 'The seller picks the bid they like',
-    headerGap: 22,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const PdpIconRow(art: '$pdpA/i3d_gavel.png', title: 'Place your bid', line: 'Name a price you’re happy with.'),
-        const SizedBox(height: 22),
-        const PdpIconRow(art: '$pdpArt/i3d_handshake.png', title: 'The seller accepts', line: 'The seller reviews the bids and accepts one.'),
-        const SizedBox(height: 22),
-        const PdpIconRow(art: '$pdpArt/i3d_card.png', title: 'Pay to confirm your order', line: 'Your order is confirmed as soon as you pay.'),
-        const SizedBox(height: 22),
-        IntrinsicHeight(
-          child: Row(
+      );
+    }
+    return _open<void>(
+      Builder(
+        builder: (c) => PdpSheet(
+          title: 'We deliver to $pin',
+          body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(width: 3, decoration: BoxDecoration(color: VC.yellow500, borderRadius: BorderRadius.circular(2))),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Text('You’re not paying now. You only pay if the seller accepts.', style: man(14, c: PdpC.ink, w: FontWeight.w700)),
-                ),
-              ),
+              field(c),
+              const SizedBox(height: 18),
+              Row(children: [
+                const Art3d(PdpArt.truck, size: 56),
+                const SizedBox(width: 14),
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Sat, 2 Jan', style: pjs(30, FontWeight.w600, h: 1.2, ls: -0.6)),
+                  Text('₹249 Free if you buy today', style: man(14)),
+                ]),
+              ]),
+              const PdpRule(pad: 16),
+              const PdpSteps(gap: 14, steps: [
+                (PdpArt.package, 'We collect it from Farhan', 'Fri, 1 Jan'),
+                (PdpArt.shield, 'Vingo checks it', 'Fri, 1 Jan'),
+                (PdpArt.home, 'You open it at your door', 'Sat, 2 Jan'),
+              ]),
             ],
           ),
+          footer: PdpButton(label: 'Got it', onTap: () => closePdpSheet(c)),
         ),
-        const SizedBox(height: 22),
-        Container(height: 1, color: PdpC.line2),
-        const SizedBox(height: 22),
-        Text(
-          'After that, we take over. Vingo collects it from the seller, our team verifies it, and we ship it to you.',
-          style: man(13),
+      ),
+    );
+  }
+
+  /// 30 Vingo checks it first.
+  Future<void> vingoChecks() => _open<void>(
+    Builder(
+      builder: (c) => PdpSheet(
+        title: 'Vingo checks it first',
+        subtitle: 'On Fri, 1 Jan, before it comes to you',
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final r in const [
+              ('It’s the same drone', 'Model, colour and parts match the listing'),
+              ('The flaws match', 'One scuff on one leg, nothing new'),
+              ('It works as listed', 'Camera, motors and both batteries'),
+              ('Everything is in the box', 'Controller and 2 batteries'),
+            ])
+              Padding(padding: const EdgeInsets.only(bottom: 16), child: PdpRow(lead: const PdpTick(), gap: 14, title: r.$1, line: r.$2)),
+            Text('If something doesn’t match, we tell you and you get a full refund.', style: man(13)),
+          ],
         ),
-      ],
-    ),
-    footer: PdpButton(label: 'Got it', onTap: () => closePdpSheet(context)),
-  );
-}
-
-// ── 13 Returns (3100:2645) ─────────────────────────────────────────────────
-class ReturnsSheet extends StatelessWidget {
-  const ReturnsSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) => PdpSheet(
-    title: 'Return it if you don’t like it',
-    subtitle: 'Or if it doesn’t match the description',
-    headerGap: 22,
-    body: const Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PdpIconRow(art: '$pdpA/i3d_timer.png', title: 'Tell us within 3 days', line: 'Counted from the day it reaches you'),
-        SizedBox(height: 22),
-        PdpIconRow(art: '$pdpArt/i3d_truck.png', title: 'Vingo collects it', line: 'Keep the box and everything in it'),
-        SizedBox(height: 22),
-        PdpIconRow(art: '$pdpArt/i3d_card.png', title: 'Get a full refund', line: 'Back to the way you paid'),
-      ],
-    ),
-    footer: PdpButton(label: 'Got it', onTap: () => closePdpSheet(context)),
-  );
-}
-
-// ── 14 Report listing → 14b Report sent (3100:2861 / 3100:3077) ────────────
-class ReportSheet extends StatefulWidget {
-  const ReportSheet({super.key, this.sent = false});
-  final bool sent;
-
-  @override
-  State<ReportSheet> createState() => _ReportSheetState();
-}
-
-class _ReportSheetState extends State<ReportSheet> {
-  static const _reasons = ['It looks fake', 'Photos don’t match the item', 'The price is misleading', 'It’s a banned item', 'Something else'];
-  int? _pick;
-  late bool _sent = widget.sent;
-
-  @override
-  Widget build(BuildContext context) => AnimatedSize(
-    duration: VMotion.slow,
-    curve: VMotion.out,
-    alignment: Alignment.bottomCenter,
-    child: AnimatedSwitcher(
-      duration: VMotion.base,
-      child: _sent ? _sentBody(context) : _form(context),
+        footer: PdpButton(label: 'Got it', onTap: () => closePdpSheet(c)),
+      ),
     ),
   );
 
-  Widget _form(BuildContext context) => PdpSheet(
-    key: const ValueKey('form'),
-    title: 'Report listing',
-    subtitle: 'The seller won’t know it was you',
-    headerGap: 14,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < _reasons.length; i++)
-          Pressable(
-            onTap: () => setState(() => _pick = i),
-            scale: 1,
-            child: Container(
-              height: 52,
-              decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: PdpC.line2))),
-              child: Row(
-                children: [
-                  Expanded(child: Text(_reasons[i], style: man(14, c: PdpC.ink, w: FontWeight.w700))),
-                  AnimatedContainer(
-                    duration: VMotion.fast,
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _pick == i ? PdpC.ink : PdpC.bg,
-                      border: Border.all(color: _pick == i ? PdpC.ink : const Color(0xFFC4C4C4), width: 1.2),
-                    ),
-                    alignment: Alignment.center,
-                    child: _pick == i
-                        ? Container(width: 8, height: 8, decoration: const BoxDecoration(color: PdpC.bg, shape: BoxShape.circle))
-                        : null,
-                  ),
-                ],
-              ),
-            ),
+  /// 31 Not as described? Reject it.
+  Future<void> reject() => _info(
+    title: 'Not as described? Reject it',
+    steps: const [
+      (PdpArt.package, 'Open it at your door', 'Take your time and look it over'),
+      (PdpArt.returns, 'Hand it back if it’s not right', 'Tell the delivery person why'),
+      (PdpArt.securePay, 'Get a full refund', '2–3 business days to UPI or wallet, 5–7 to card or net banking'),
+    ],
+    note: 'Once you accept it at your door, it can’t be returned.',
+  );
+
+  /// 34 Paying.
+  Future<void> paying() => _info(
+    title: 'Paying',
+    steps: const [
+      (PdpArt.securePay, 'UPI, card, net banking or wallet', 'No cash on delivery'),
+      (PdpArt.gavel, 'Bidding is free', 'Pay within 48 hours if your bid is picked'),
+      (PdpArt.returns, 'Refunds go back the same way', '2–3 business days to UPI or wallet, 5–7 to card or net banking'),
+    ],
+  );
+
+  Future<void> _info({required String title, required List<(String, String, String)> steps, String? note}) => _open<void>(
+    Builder(
+      builder: (c) => PdpSheet(
+        title: title,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PdpSteps(steps: steps, gap: 16),
+            if (note != null) ...[const SizedBox(height: 16), Text(note, style: man(13))],
+          ],
+        ),
+        footer: PdpButton(label: 'Got it', onTap: () => closePdpSheet(c)),
+      ),
+    ),
+  );
+
+  // ── E · What condition, seller and reviews open ────────────────────────
+  /// 32 Condition.
+  Future<void> condition() => _open<void>(const _Condition());
+
+  /// 33 All details.
+  Future<void> details() => _open<void>(
+    Builder(
+      builder: (c) {
+        const rows = [
+          ('Condition', 'Like new', 'Brand', 'DJI'),
+          ('Model', 'Mini 3', 'Video', '4K HDR'),
+          ('Flight time', '38 minutes', 'Weight', '249 g'),
+          ('Range', '10 km', 'Flights so far', '31'),
+          ('Bought', 'January 2026', 'Bill', 'Yes, original'),
+          ('Warranty', 'Until January 2027', 'Repairs', 'None'),
+          ('Faults', 'Scuff on one leg', 'In the box', 'Controller, 2 batteries'),
+        ];
+        Widget cell(String a, String b) => Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a, style: man(13)), const SizedBox(height: 1), Text(b, style: onest(15))]),
+        );
+        return PdpSheet(
+          title: 'Details',
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final r in rows)
+                Padding(padding: const EdgeInsets.only(bottom: 16), child: Row(children: [cell(r.$1, r.$2), const SizedBox(width: 16), cell(r.$3, r.$4)])),
+              const PdpRule(pad: 4),
+              const SizedBox(height: 12),
+              Text('From Farhan', style: onest(18)),
+              const SizedBox(height: 4),
+              Text('Bought in January 2026 for a road trip to Coorg. It flew 31 times and never crashed. Reset and unlinked from my DJI account.', style: man(15)),
+            ],
           ),
-        const SizedBox(height: 16),
-        Container(
-          height: 88,
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: PdpC.field)),
-          child: EditableText(
-            controller: _note,
-            focusNode: _focus,
-            style: man(14, c: PdpC.ink),
-            cursorColor: PdpC.ink,
-            backgroundCursorColor: PdpC.text3,
-            maxLines: null,
-          ),
-        ),
-      ],
-    ),
-    footer: PdpButton(
-      label: 'Send report',
-      enabled: _pick != null,
-      onTap: () {
-        HapticFeedback.mediumImpact();
-        _focus.unfocus();
-        setState(() => _sent = true);
+        );
       },
     ),
   );
 
-  final _note = _HintController();
-  final _focus = FocusNode();
+  /// 35 Reviews.
+  Future<void> reviews({required VoidCallback onProfile}) => _open<void>(
+    Builder(
+      builder: (c) => PdpSheet(
+        title: 'Reviews',
+        subtitle: 'For Farhan',
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              Text('4.8', style: pjs(56, FontWeight.w700, h: 1.2, ls: -1.1)),
+              const SizedBox(width: 14),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const PdpStars(size: 18), const SizedBox(height: 6), Text('11 reviews from buyers', style: man(14))]),
+            ]),
+            const SizedBox(height: 14),
+            const PdpReviewList(),
+          ],
+        ),
+        footer: PdpButtonPair(
+          secondary: 'Ask Farhan',
+          onSecondary: () {
+            closePdpSheet(c);
+            unawaited(askFarhan());
+          },
+          primary: 'See profile',
+          onPrimary: () {
+            closePdpSheet(c);
+            onProfile();
+          },
+        ),
+      ),
+    ),
+  );
 
+  /// 38 Farhan is verified.
+  Future<void> verified() => _open<void>(
+    Builder(
+      builder: (c) => PdpSheet(
+        title: 'Farhan is verified',
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const PdpRow(lead: PdpTick(), gap: 14, title: 'KYC done', line: 'A government ID was checked'),
+            const SizedBox(height: 16),
+            const PdpRow(lead: PdpTick(), gap: 14, title: 'Phone confirmed', line: 'The number belongs to this account'),
+            const SizedBox(height: 16),
+            Text('This checks the person. Vingo checks the drone separately.', style: man(13)),
+          ],
+        ),
+        footer: PdpButton(label: 'Got it', onTap: () => closePdpSheet(c)),
+      ),
+    ),
+  );
+
+  /// 39 Ask Farhan → WhatsApp.
+  Future<void> askFarhan() => _open<void>(
+    Builder(
+      builder: (c) {
+        void wa([String q = '']) {
+          closePdpSheet(c);
+          unawaited(launchUrl(Uri.parse('https://wa.me/?text=${Uri.encodeComponent('Hi Farhan, about your ${l.title} on Vingo. $q')}'), mode: LaunchMode.externalApplication));
+        }
+
+        return PdpSheet(
+          title: 'Ask Farhan',
+          subtitle: 'Replies in about 1 hour',
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PdpProductLine(photo: l.thumb, title: l.title, line: '${pdpRs(l.price)}, like new'),
+              const SizedBox(height: 18),
+              for (final q in const ['Is it still available?', 'Any repairs or crashes?', 'How old are the batteries?'])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Pressable(
+                    onTap: () => wa(q),
+                    scale: 0.98,
+                    child: Container(
+                      height: 50,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(25)),
+                      child: Row(children: [
+                        Expanded(child: Text(q, style: onest(15))),
+                        Transform.rotate(angle: 2.356, child: const VSvg('$pdpV/ic_back.svg', size: 14, color: PdpC.ink)),
+                      ]),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 4),
+              Text('Your number stays private.', style: man(13)),
+            ],
+          ),
+          footer: PdpButton(label: 'Open WhatsApp', icon: '$pdpV/ic_whatsapp.svg', onTap: wa),
+        );
+      },
+    ),
+  );
+
+  /// 40 Report listing. Returns true when sent.
+  Future<bool?> report() => _open<bool>(const _Report());
+
+  /// 41 Thanks, we’ll check it.
+  Future<void> reportSent() => _open<void>(
+    Builder(
+      builder: (c) => PdpSheet(
+        title: 'Thanks, we’ll check it',
+        body: Row(children: [
+          const Art3d(PdpArt.check, size: 56),
+          const SizedBox(width: 22),
+          Expanded(child: Text('Our team looks at every report. We’ll message you when it’s done.', style: man(15))),
+        ]),
+        footer: PdpButton(label: 'Done', onTap: () => closePdpSheet(c)),
+      ),
+    ),
+  );
+
+  // ── F · Buy now ────────────────────────────────────────────────────────
+  /// 45 Payment didn’t go through. Returns 'retry' or 'change'.
+  Future<String?> paymentFailed() => _open<String>(
+    Builder(
+      builder: (c) => PdpSheet(
+        title: 'Payment didn’t go through',
+        body: Row(children: [
+          const Art3d(PdpArt.statePayment, size: 56),
+          const SizedBox(width: 22),
+          Expanded(
+            child: Text('You weren’t charged. If money left your account, it comes back in 2–3 business days to UPI or wallet, 5–7 to card or net banking.', style: man(15)),
+          ),
+        ]),
+        footer: PdpButtonPair(
+          secondary: 'Change method',
+          onSecondary: () => Navigator.of(c).pop('change'),
+          primary: 'Try again',
+          onPrimary: () => Navigator.of(c).pop('retry'),
+        ),
+      ),
+    ),
+  );
+}
+
+// ── Shared blocks ────────────────────────────────────────────────────────────
+
+/// Camera / Motors / Batteries checks (02, 32).
+class PdpChecks extends StatelessWidget {
+  const PdpChecks({super.key});
   @override
-  void dispose() {
-    _note.dispose();
-    _focus.dispose();
-    super.dispose();
-  }
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final r in const [('Camera', 'Clear, steady'), ('Motors', 'All four smooth'), ('Batteries', 'Both hold charge')])
+        SizedBox(
+          height: 46,
+          child: Row(children: [
+            const PdpTick(size: 26),
+            const SizedBox(width: 12),
+            Expanded(child: Text(r.$1, style: onest(16))),
+            Text(r.$2, style: man(15, h: 21 / 15)),
+          ]),
+        ),
+    ],
+  );
+}
 
-  Widget _sentBody(BuildContext context) => PdpSheet(
-    key: const ValueKey('sent'),
-    headerGap: 0,
-    body: Column(
+/// 4.8 rating · 11 reviews · 12 sold.
+class PdpSellerStats extends StatelessWidget {
+  const PdpSellerStats({super.key});
+  @override
+  Widget build(BuildContext context) {
+    Widget s(String v, String l) => Expanded(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(v, style: pjs(28, FontWeight.w700, h: 34 / 28, ls: -0.56)), Text(l, style: man(13))]),
+    );
+    return Row(children: [s('4.8', 'rating'), s('11', 'reviews'), s('12', 'sold')]);
+  }
+}
+
+/// "Ask Farhan" pill + reply note.
+class PdpAskRow extends StatelessWidget {
+  const PdpAskRow({super.key, required this.onAsk});
+  final VoidCallback onAsk;
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Pressable(
+        onTap: onAsk,
+        child: Container(
+          height: 46,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(46)),
+          child: Row(children: [const VSvg('$pdpV/ic_whatsapp.svg', size: 20, color: PdpC.ink), const SizedBox(width: 8), Text('Ask Farhan', style: onest(15))]),
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(child: Text('Replies in about 1 hour.\nYour number stays private.', style: man(13))),
+    ],
+  );
+}
+
+/// Dev and Meera, then "Show 9 more" (35, 37).
+class PdpReviewList extends StatefulWidget {
+  const PdpReviewList({super.key});
+  @override
+  State<PdpReviewList> createState() => _PdpReviewListState();
+}
+
+class _PdpReviewListState extends State<PdpReviewList> {
+  bool _more = false;
+  static const _extra = [
+    ('Kabir', 'Bought a tripod', 'Quick to reply and packed it well.', '$pdpV/dev.jpg'),
+    ('Tara', 'Bought a lens', 'Exactly as in the photos.', '$pdpV/meera.jpg'),
+  ];
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final r in [...pdpReviews, if (_more) ..._extra])
+        Padding(
+          padding: const EdgeInsets.only(bottom: 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(children: [
+                ClipOval(child: Image.asset(r.$4, width: 40, height: 40, fit: BoxFit.cover)),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(r.$1, style: onest(15)), Text(r.$2, style: man(13))])),
+                const PdpStars(size: 12),
+              ]),
+              const SizedBox(height: 8),
+              Text(r.$3, style: man(16, c: PdpC.ink)),
+            ],
+          ),
+        ),
+      if (!_more) Pressable(onTap: () => setState(() => _more = true), child: Text('Show 9 more', style: onest(15))),
+    ],
+  );
+}
+
+/// Blue wash card with a big amount and 3D art (19, 20, 22, 25).
+class _AmountCard extends StatelessWidget {
+  const _AmountCard({required this.top, required this.amount, required this.bottom, required this.art});
+  final String top, bottom, art;
+  final int amount;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(21, 18, 21, 18),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(28),
+      border: Border.all(color: PdpC.cardLine),
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [PdpC.tint, PdpC.blue50]),
+    ),
+    child: Row(
       children: [
-        const _Pop(child: Art3d('$pdpArt/i3d_check.png', size: 72)),
-        const SizedBox(height: 16),
-        Text('Thanks, we’ll check it', textAlign: TextAlign.center, style: pdpTitleL),
-        const SizedBox(height: 8),
-        Text('Our team looks at every report. We’ll message you when it’s done.', textAlign: TextAlign.center, style: man(14)),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(top, style: man(14, c: PdpC.ink)),
+              Text(pdpRs(amount), style: pdpAmount(42)),
+              Text(bottom, style: man(14, c: PdpC.ink)),
+            ],
+          ),
+        ),
+        Art3d(art, size: 64),
       ],
     ),
-    footer: PdpButton(label: 'Done', onTap: () => closePdpSheet(context)),
   );
 }
 
-/// Shows "Add a note (optional)" while empty (EditableText has no hint).
-class _HintController extends TextEditingController {
+class _BidRow extends StatelessWidget {
+  const _BidRow({required this.rank, required this.bid});
+  final int rank;
+  final PdpBid bid;
   @override
-  TextSpan buildTextSpan({required BuildContext context, TextStyle? style, required bool withComposing}) {
-    if (text.isEmpty) return TextSpan(text: 'Add a note (optional)', style: style?.copyWith(color: PdpC.text3));
-    return super.buildTextSpan(context: context, style: style, withComposing: withComposing);
+  Widget build(BuildContext context) {
+    final row = Row(
+      children: [
+        SizedBox(width: 24, child: Text('$rank', style: man(12))),
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [bid.a, bid.b])),
+          alignment: Alignment.center,
+          child: Text(bid.initial, style: onest(bid.you ? 11 : 16)),
+        ),
+        const SizedBox(width: 14),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(bid.you ? 'You' : bid.name, style: onest(16)), Text(bid.ago, style: man(13))])),
+        Text(pdpRs(bid.amount), style: pjs(18, FontWeight.w600, h: 1.2)),
+      ],
+    );
+    return Container(
+      height: 58,
+      margin: EdgeInsets.symmetric(horizontal: bid.you ? 0 : 0),
+      padding: EdgeInsets.symmetric(horizontal: bid.you ? 14 : 0),
+      decoration: bid.you
+          ? BoxDecoration(color: const Color(0xFFF2F9FF), borderRadius: BorderRadius.circular(18), border: Border.all(color: PdpC.tint))
+          : null,
+      child: row,
+    );
   }
 }
 
-/// Spring pop-in for the 3D check.
-class _Pop extends StatelessWidget {
-  const _Pop({required this.child});
-  final Widget child;
+class _YourBid extends StatelessWidget {
+  const _YourBid({required this.mine, required this.outbid, required this.top, required this.onAll});
+  final int mine, top;
+  final bool outbid;
+  final Future<bool?> Function() onAll;
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: const Duration(milliseconds: 620),
-    curve: const ElasticOutCurve(0.7),
-    builder: (_, v, c) => Transform.scale(scale: 0.4 + 0.6 * v, child: Opacity(opacity: v.clamp(0, 1), child: c)),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final rows = outbid
+        ? [PdpBid('You', mine, '12 min ago', const Color(0xFF83CAFE), const Color(0xFF31A7FE), you: true), pdpBids[1], pdpBids[2]]
+        : [pdpBids[0], pdpBids[1], pdpBids[2]];
+    return PdpSheet(
+      title: 'Your bid',
+      subtitle: outbid ? '${pdpRs(top - mine)} behind' : null,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          outbid
+              ? _AmountCard(top: 'Highest bid', amount: top, bottom: 'Rohan, 4 min ago', art: PdpArt.stateAlert)
+              : _AmountCard(top: 'The highest of 7', amount: mine, bottom: 'Placed just now', art: PdpArt.gavel),
+          const SizedBox(height: 10),
+          for (var i = 0; i < rows.length; i++) _BidRow(rank: i + 2, bid: rows[i]),
+          if (!outbid) ...[
+            const SizedBox(height: 8),
+            Pressable(
+              onTap: () {
+                closePdpSheet(context);
+                unawaited(onAll());
+              },
+              child: Text('See all 7 bids', style: onest(14, c: PdpC.blue600)),
+            ),
+          ],
+        ],
+      ),
+      footer: PdpButtonPair(
+        secondary: 'Withdraw',
+        onSecondary: () => Navigator.of(context).pop('withdraw'),
+        primary: 'Raise your bid',
+        onPrimary: () => Navigator.of(context).pop('raise'),
+      ),
+    );
+  }
 }
 
-// ── 17 Verified seller (3100:3293) ─────────────────────────────────────────
-class VerifiedSheet extends StatelessWidget {
-  const VerifiedSheet({super.key});
+// ── 09–11 Place a bid ────────────────────────────────────────────────────────
 
-  static const _tick = VSvg('$pdpA/ic_check_green.svg', size: 16);
-
+class _PlaceBid extends StatefulWidget {
+  const _PlaceBid({required this.l, required this.start, required this.highest, required this.sheets});
+  final PdpListing l;
+  final int start, highest;
+  final PdpSheets sheets;
   @override
-  Widget build(BuildContext context) => PdpSheet(
-    title: 'Verified seller',
-    subtitle: 'Mustafa Khan passed all three checks',
-    headerGap: 16,
-    body: const Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PdpIconRow(art: '$pdpArt/i3d_eye.png', title: 'ID checked', line: 'Government ID, matched to a selfie', trailing: _tick),
-        SizedBox(height: 18),
-        PdpIconRow(art: '$pdpArt/i3d_pin.png', title: 'Address confirmed', line: 'Indiranagar, Bengaluru', trailing: _tick),
-        SizedBox(height: 18),
-        PdpIconRow(art: '$pdpArt/i3d_card.png', title: 'Bank account confirmed', line: 'Payouts go to the same name', trailing: _tick),
-      ],
-    ),
-    footer: PdpButton(label: 'Got it', onTap: () => closePdpSheet(context)),
-  );
+  State<_PlaceBid> createState() => _PlaceBidState();
 }
 
-// ── 18 Place a bid (3100:3581) ─────────────────────────────────────────────
-/// Custom bid: ruler (₹50 a tick, 12 pt apart), +₹100 / +₹250 / +₹500, "Jump to top bid" and
-/// Continue. Resolves the chosen amount (sheet pops with it) — the caller then runs checkout.
-class PlaceBidSheet extends StatefulWidget {
-  const PlaceBidSheet({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.thumb,
-    required this.topBid,
-    required this.minBid,
-    this.initial,
-  });
-  final String title, subtitle, thumb;
-  final int topBid, minBid;
-  final int? initial;
+class _PlaceBidState extends State<_PlaceBid> with SingleTickerProviderStateMixin {
+  static const _step = 100; // ₹ per line
+  static const _px = 12.0; // px per line
+  late final AnimationController _pos = AnimationController.unbounded(vsync: this, value: widget.start.toDouble())..addListener(_tick);
+  late int _last = widget.start;
 
-  @override
-  State<PlaceBidSheet> createState() => _PlaceBidSheetState();
-}
+  int get _ask => widget.l.price;
+  int get _min => (widget.highest - 5000).clamp(100, _ask);
+  int get _amount => ((_pos.value / _step).round() * _step).clamp(_min, _ask);
 
-class _PlaceBidSheetState extends State<PlaceBidSheet> with SingleTickerProviderStateMixin {
-  static const _tick = 50; // ₹ per tick
-  static const _px = 12.0; // pt per tick
-  late final AnimationController _pos = AnimationController.unbounded(
-    vsync: this,
-    value: (widget.initial ?? widget.minBid).toDouble(),
-  )..addListener(_onMove);
-  late int _shown = widget.initial ?? widget.minBid;
-
-  int get _min => widget.minBid;
-  int get _max => widget.topBid + 5000;
-
-  int _snap(double v) => (_min + ((v - _min) / _tick).round() * _tick).clamp(_min, _max);
-
-  void _onMove() {
-    final s = _snap(_pos.value);
-    if (s != _shown) {
+  void _tick() {
+    final a = _amount;
+    if (a != _last) {
+      _last = a;
       HapticFeedback.selectionClick();
-      setState(() => _shown = s);
+      setState(() {});
     }
   }
 
@@ -661,152 +708,566 @@ class _PlaceBidSheetState extends State<PlaceBidSheet> with SingleTickerProvider
     super.dispose();
   }
 
-  void _springTo(int target, {double velocity = 0}) => _pos.animateWith(
-    SpringSimulation(const SpringDescription(mass: 1, stiffness: 220, damping: 26), _pos.value, target.toDouble(), velocity),
-  );
+  void _to(int v) {
+    final t = v.clamp(_min, _ask).toDouble();
+    _pos.animateWith(SpringSimulation(const SpringDescription(mass: 1, stiffness: 260, damping: 28), _pos.value, t, 0));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final above = _shown - widget.topBid;
+    final a = _amount, h = widget.highest;
+    final atAsk = a >= _ask;
+    final higher = pdpBids.where((b) => b.amount > a).length;
+    final caption = atAsk
+        ? 'That’s the asking price'
+        : a > h
+        ? '${pdpRs(a - h)} above the highest bid'
+        : a == h
+        ? 'Same as the highest bid'
+        : '$higher ${higher == 1 ? 'bid is' : 'bids are'} higher than yours';
     return PdpSheet(
       title: 'Place a bid',
-      subtitle: widget.subtitle,
-      headerGap: 16,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image.asset(widget.thumb, width: 44, height: 44, fit: BoxFit.cover),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: man(13, c: PdpC.ink, w: FontWeight.w700)),
-                    Text('Top bid ${inr(widget.topBid)}', style: man(12)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 22),
-          Text('Your bid', textAlign: TextAlign.center, style: man(12)),
-          Text(inr(_shown), textAlign: TextAlign.center, style: pjs(34, FontWeight.w700, h: 1.2, ls: -1)),
-          Text('${inr(above)} above the top bid', textAlign: TextAlign.center, style: man(12)),
-          const SizedBox(height: 18),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: (_) => _pos.stop(),
-            onHorizontalDragUpdate: (d) {
-              var next = _pos.value - d.delta.dx * _tick / _px;
-              if (next < _min || next > _max) next = _pos.value - d.delta.dx * 0.3 * _tick / _px;
-              _pos.value = next;
-            },
-            onHorizontalDragEnd: (d) {
-              final v = -d.velocity.pixelsPerSecond.dx * _tick / _px;
-              _springTo(_snap(_pos.value + v * 0.3), velocity: v);
-            },
-            child: SizedBox(
-              height: 74,
-              child: AnimatedBuilder(
-                animation: _pos,
-                builder: (_, _) => CustomPaint(
-                  size: const Size(double.infinity, 74),
-                  painter: _Ruler(value: _pos.value, top: widget.topBid),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              for (final (i, a) in [100, 250, 500].indexed) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: Pressable(
-                    onTap: () => _springTo((_shown + a).clamp(_min, _max)),
-                    child: Container(
-                      height: 44,
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: PdpC.ink, width: 1)),
-                      alignment: Alignment.center,
-                      child: Text('+${inr(a)}', style: man(13, c: PdpC.ink, w: FontWeight.w700)),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 18),
+          PdpProductLine(photo: widget.l.thumb, title: widget.l.title, line: 'Like new, asking ${pdpRs(_ask)}'),
+          const SizedBox(height: 20),
+          Center(child: Text('Your bid', style: man(14))),
           Pressable(
-            onTap: () => _springTo(_min),
+            scale: 0.98,
+            onTap: () async {
+              final v = await widget.sheets.typeAmount(a, highest: h);
+              if (v != null && mounted) _to(v);
+            },
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('Jump to top bid · ${inr(_min)}', style: man(13, c: PdpC.ink, w: FontWeight.w700)),
-                const SizedBox(width: 4),
-                const VSvg('$pdpArt/ic_arrow_right_14.svg', size: 14, color: PdpC.ink),
+                Text(pdpRs(a), style: pdpAmount()),
+                const SizedBox(width: 8),
+                const _Pencil(),
               ],
             ),
           ),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            child: Text(caption, key: ValueKey(caption), textAlign: TextAlign.center, style: onest(14, c: PdpC.blue600)),
+          ),
+          const SizedBox(height: 16),
+          // Ruler: ₹100 per line, stops at the asking price.
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragStart: (_) => _pos.stop(),
+            onHorizontalDragUpdate: (d) => _pos.value = (_pos.value - d.delta.dx / _px * _step).clamp(_min.toDouble(), _ask.toDouble()),
+            onHorizontalDragEnd: (d) {
+              final v = -d.velocity.pixelsPerSecond.dx / _px * _step;
+              final sim = FrictionSimulation(0.12, _pos.value, v);
+              final end = (sim.finalX / _step).round() * _step;
+              _to(end.clamp(_min, _ask));
+            },
+            child: SizedBox(
+              height: 98,
+              child: AnimatedBuilder(
+                animation: _pos,
+                builder: (_, _) => CustomPaint(painter: _Ruler(value: _pos.value, highest: h, ask: _ask, min: _min, px: _px, step: _step)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              for (final inc in const [100, 500, 1000]) ...[
+                Expanded(
+                  child: Pressable(
+                    onTap: () => _to(a + inc),
+                    scale: 0.95,
+                    child: Container(
+                      height: 44,
+                      decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(22)),
+                      alignment: Alignment.center,
+                      child: Text('+${pdpRs(inc)}', style: onest(15)),
+                    ),
+                  ),
+                ),
+                if (inc != 1000) const SizedBox(width: 10),
+              ],
+            ],
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: a < h
+                ? Pressable(
+                    onTap: () => _to(h + 500),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text('Jump to ${pdpRs((h + 500).clamp(0, _ask))}', style: onest(14)),
+                      const SizedBox(width: 6),
+                      Transform.flip(flipX: true, child: const VSvg('$pdpV/ic_back.svg', size: 14, color: PdpC.ink)),
+                    ]),
+                  )
+                : Text(atAsk ? 'Buy it now and it’s yours, no waiting' : 'You pay only if Farhan picks your bid', style: man(14)),
+          ),
         ],
       ),
-      footer: PdpButton(
-        label: 'Continue',
-        onTap: () {
-          HapticFeedback.mediumImpact();
-          Navigator.of(context).pop(_shown);
-        },
+      footer: PdpButton(label: atAsk ? 'Buy now ${pdpRs(_ask)}' : 'Continue', onTap: () => Navigator.of(context).pop(a)),
+    );
+  }
+}
+
+class _Pencil extends StatelessWidget {
+  const _Pencil();
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+    width: 20,
+    height: 20,
+    child: CustomPaint(painter: _PencilPainter()),
+  );
+}
+
+class _PencilPainter extends CustomPainter {
+  const _PencilPainter();
+  @override
+  void paint(Canvas c, Size s) {
+    final p = Paint()
+      ..color = PdpC.text2
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeJoin = StrokeJoin.round;
+    final path = Path()
+      ..moveTo(4, 16)
+      ..lineTo(4.6, 12.6)
+      ..lineTo(13, 4.2)
+      ..lineTo(15.8, 7)
+      ..lineTo(7.4, 15.4)
+      ..close()
+      ..moveTo(11.4, 5.8)
+      ..lineTo(14.2, 8.6);
+    c.drawPath(path, p);
+  }
+
+  @override
+  bool shouldRepaint(_PencilPainter old) => false;
+}
+
+class _Ruler extends CustomPainter {
+  _Ruler({required this.value, required this.highest, required this.ask, required this.min, required this.px, required this.step});
+  final double value, px;
+  final int highest, ask, min, step;
+
+  @override
+  void paint(Canvas c, Size s) {
+    final cx = s.width / 2;
+    const tickTop = 30.0, tickBottom = 62.0;
+    final first = ((value - cx / px * step) / step).floor() * step;
+    final last = ((value + cx / px * step) / step).ceil() * step;
+    for (var v = first; v <= last; v += step) {
+      if (v < min || v > ask) continue;
+      final x = cx + (v - value) / step * px;
+      final fade = (1 - ((x - cx).abs() / cx)).clamp(0.0, 1.0);
+      final major = v % 500 == 0;
+      final isAsk = v == ask;
+      final paint = Paint()
+        ..color = (isAsk ? PdpC.blue : PdpC.ink).withValues(alpha: isAsk ? 1 : (major ? 0.55 : 0.22) * (0.35 + 0.65 * fade))
+        ..strokeWidth = isAsk ? 2 : 1.2
+        ..strokeCap = StrokeCap.round;
+      final h = isAsk ? 32.0 : (major ? 22.0 : 14.0);
+      c.drawLine(Offset(x, tickBottom - h), Offset(x, tickBottom), paint);
+      if (major && (x - cx).abs() > 26) {
+        _text(c, pdpRs(v), Offset(x, 8), man(11, c: PdpC.text2.withValues(alpha: 0.4 + 0.6 * fade)));
+      }
+      if (v == highest) _text(c, 'Highest', Offset(x, tickBottom + 12), onest(12, c: PdpC.ink));
+      if (isAsk) _text(c, 'Asking', Offset(x, tickBottom + 12), onest(12, c: PdpC.ink));
+    }
+    // Needle
+    final r = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, (tickTop + tickBottom) / 2 - 2), width: 4, height: 44), const Radius.circular(2));
+    c.drawRRect(r, Paint()..color = PdpC.blue);
+  }
+
+  void _text(Canvas c, String t, Offset center, TextStyle st) {
+    final tp = TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr)..layout();
+    tp.paint(c, Offset(center.dx - tp.width / 2, center.dy));
+  }
+
+  @override
+  bool shouldRepaint(_Ruler o) => o.value != value || o.highest != highest;
+}
+
+// ── 12 / 27 keypads ──────────────────────────────────────────────────────────
+
+class _Keypad extends StatelessWidget {
+  const _Keypad({required this.onKey});
+  final ValueChanged<String> onKey;
+  @override
+  Widget build(BuildContext context) {
+    Widget key(String k) => Expanded(
+      child: k.isEmpty
+          ? const SizedBox(height: 46)
+          : Pressable(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onKey(k);
+              },
+              scale: 0.94,
+              child: Container(
+                height: 46,
+                margin: const EdgeInsets.all(4),
+                decoration: BoxDecoration(color: k == '<' ? const Color(0x00000000) : PdpC.bg, borderRadius: BorderRadius.circular(10)),
+                alignment: Alignment.center,
+                child: k == '<' ? const _BackspaceGlyph() : Text(k, style: pjs(24, FontWeight.w500, h: 1.2)),
+              ),
+            ),
+    );
+    return Container(
+      color: PdpC.blue50,
+      padding: EdgeInsets.fromLTRB(4, 6, 4, 10 + MediaQuery.paddingOf(context).bottom * 0.6),
+      child: Column(
+        children: [
+          for (final row in const [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '<']]) Row(children: [for (final k in row) key(k)]),
+        ],
       ),
     );
   }
 }
 
-/// Ruler: a tick every ₹50, labels every ₹250 counted from the top bid, the top bid tick long and
-/// dark with "Top bid" under it, and the yellow needle fixed in the middle.
-class _Ruler extends CustomPainter {
-  _Ruler({required this.value, required this.top});
-  final double value;
-  final int top;
-
+class _BackspaceGlyph extends StatelessWidget {
+  const _BackspaceGlyph();
   @override
-  void paint(Canvas canvas, Size size) {
-    const px = 12.0, per = 50;
-    final cx = size.width / 2;
-    const tickTop = 22.0, tickH = 22.0;
-    final thin = Paint()
-      ..color = const Color(0xFFBDBDBD)
-      ..strokeWidth = 1;
-    final dark = Paint()
-      ..color = PdpC.ink
-      ..strokeWidth = 1.5;
-    // Ticks are counted from the top bid so it (and every ₹250 label) lands on a tick.
-    final first = top + ((value - cx / px * per - top) / per).floor() * per;
-    for (var v = first; v <= value + cx / px * per + per; v += per) {
-      final x = cx + (v - value) / per * px;
-      if (x < 0 || x > size.width) continue;
-      final isTop = v == top;
-      canvas.drawLine(Offset(x, tickTop), Offset(x, tickTop + tickH), isTop ? dark : thin);
-      // Labels every ₹250 from the top bid; the one under the needle is left out (it is the big readout).
-      if ((v - top) % 250 == 0 && (v - top).abs() <= 1000 && (x - cx).abs() > 30) {
-        final tp = TextPainter(
-          text: TextSpan(text: inr(v), style: man(11, c: isTop ? PdpC.ink : PdpC.text3, w: isTop ? FontWeight.w600 : FontWeight.w500)),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        tp.paint(canvas, Offset(x - tp.width / 2, 0));
-      }
-      if (isTop) {
-        final tp = TextPainter(text: TextSpan(text: 'Top bid', style: man(12)), textDirection: TextDirection.ltr)..layout();
-        tp.paint(canvas, Offset(x - tp.width / 2, tickTop + tickH + 10));
-      }
-    }
-    final needle = RRect.fromRectAndRadius(Rect.fromLTWH(cx - 2, tickTop - 4, 4, tickH + 8), const Radius.circular(2));
-    canvas.drawRRect(needle, Paint()..color = VC.yellow500);
+  Widget build(BuildContext context) => SizedBox(
+    width: 22,
+    height: 16,
+    child: DecoratedBox(
+      decoration: BoxDecoration(border: Border.all(color: PdpC.ink, width: 1.5), borderRadius: BorderRadius.circular(3)),
+      child: const Center(child: Text('×', style: TextStyle(fontSize: 12, height: 1, color: PdpC.ink))),
+    ),
+  );
+}
+
+class _TypeAmount extends StatefulWidget {
+  const _TypeAmount({required this.start, required this.highest, required this.ask});
+  final int start, highest, ask;
+  @override
+  State<_TypeAmount> createState() => _TypeAmountState();
+}
+
+class _TypeAmountState extends State<_TypeAmount> {
+  late String _v = '${widget.start}';
+  int get _n => int.tryParse(_v) ?? 0;
+  @override
+  Widget build(BuildContext context) {
+    final n = _n, h = widget.highest;
+    final cap = n >= widget.ask
+        ? 'That’s the asking price'
+        : n > h
+        ? '${pdpRs(n - h)} above the highest bid'
+        : 'Below the highest bid of ${pdpRs(h)}';
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PdpSheet(
+          title: 'Your bid',
+          bottom: 16,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Text(_v.isEmpty ? '₹' : pdpRs(n), style: pdpAmount()),
+                const SizedBox(width: 2),
+                const _Caret(),
+              ]),
+              Text(cap, style: onest(14, c: PdpC.blue600)),
+            ],
+          ),
+          footer: PdpButton(label: 'Done', enabled: n > 0, onTap: () => Navigator.of(context).pop(n.clamp(100, widget.ask))),
+        ),
+        _Keypad(
+          onKey: (k) => setState(() {
+            if (k == '<') {
+              if (_v.isNotEmpty) _v = _v.substring(0, _v.length - 1);
+            } else if (_v.length < 6) {
+              _v = _v == '0' ? k : _v + k;
+            }
+          }),
+        ),
+      ],
+    );
+  }
+}
+
+class _Caret extends StatefulWidget {
+  const _Caret();
+  @override
+  State<_Caret> createState() => _CaretState();
+}
+
+class _CaretState extends State<_Caret> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 530))..repeat(reverse: true);
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
   }
 
   @override
-  bool shouldRepaint(_Ruler old) => old.value != value || old.top != top;
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: _c.drive(CurveTween(curve: const Interval(0.4, 0.6))),
+    child: const SizedBox(width: 2, height: 46, child: ColoredBox(color: PdpC.blue)),
+  );
+}
+
+class _Pincode extends StatefulWidget {
+  const _Pincode();
+  @override
+  State<_Pincode> createState() => _PincodeState();
+}
+
+class _PincodeState extends State<_Pincode> {
+  String _v = '';
+
+  Future<void> _submit(String pin) async {
+    await Future<void>.delayed(const Duration(milliseconds: 220));
+    if (!mounted) return;
+    Navigator.of(context).pop(pin);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      PdpSheet(
+        title: 'Check your pincode',
+        subtitle: 'Bengaluru only, for now',
+        bottom: 16,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(52), border: Border.all(color: PdpC.blue, width: 1.5)),
+              child: Row(children: [
+                const VSvg('$pdpV/ic_pin.svg', size: 18, color: PdpC.ink),
+                const SizedBox(width: 10),
+                Text(_v.isEmpty ? '' : _v, style: man(16, c: PdpC.ink)),
+                const SizedBox(width: 2),
+                const SizedBox(height: 22, child: _Caret()),
+                const Spacer(),
+                Pressable(
+                  onTap: _v.length == 6 ? () => Navigator.of(context).pop(_v) : null,
+                  child: Text('Check', style: onest(14, c: _v.length == 6 ? PdpC.blue600 : PdpC.blue200)),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            Pressable(
+              onTap: () => Navigator.of(context).pop('560102'),
+              child: Row(children: [
+                const VSvg('$pdpV/ic_pin.svg', size: 16, color: PdpC.ink),
+                const SizedBox(width: 10),
+                Text('Use my current location', style: onest(14)),
+              ]),
+            ),
+          ],
+        ),
+      ),
+      _Keypad(
+        onKey: (k) => setState(() {
+          if (k == '<') {
+            if (_v.isNotEmpty) _v = _v.substring(0, _v.length - 1);
+          } else if (_v.length < 6) {
+            _v += k;
+            if (_v.length == 6) {
+              unawaited(_submit(_v));
+            }
+          }
+        }),
+      ),
+    ],
+  );
+}
+
+// ── 13 Deliver to ────────────────────────────────────────────────────────────
+
+class _DeliverTo extends StatefulWidget {
+  const _DeliverTo();
+  @override
+  State<_DeliverTo> createState() => _DeliverToState();
+}
+
+class _DeliverToState extends State<_DeliverTo> {
+  int _sel = 0;
+  @override
+  Widget build(BuildContext context) {
+    Widget radio(bool on) => AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: on ? PdpC.blue : PdpC.text3, width: on ? 6 : 1.5)),
+    );
+    Widget addr(int i, String art, String t, String l) => Pressable(
+      onTap: () => setState(() => _sel = i),
+      scale: 0.98,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(children: [
+          Art3d(art, size: 40),
+          const SizedBox(width: 14),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t, style: onest(16)), const SizedBox(height: 2), Text(l, style: man(14))])),
+          const SizedBox(width: 12),
+          radio(_sel == i),
+        ]),
+      ),
+    );
+    return PdpSheet(
+      title: 'Deliver to',
+      subtitle: 'Bengaluru only, for now',
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          addr(0, PdpArt.home, 'Home', '12, 4th Cross, HSR Layout, 560102'),
+          addr(1, PdpArt.package, 'Work', '3rd floor, 80 Feet Road, Koramangala, 560034'),
+          const PdpRule(pad: 10),
+          Pressable(
+            onTap: () async {
+              final ok = await pushPage<bool>(context, const AddAddressPage());
+              if (ok == true && context.mounted) Navigator.of(context).pop(true);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(children: [const VSvg('$pdpV/ic_plus.svg', size: 20, color: PdpC.ink), const SizedBox(width: 12), Text('Add a new address', style: onest(16))]),
+            ),
+          ),
+        ],
+      ),
+      footer: PdpButton(label: 'Deliver here', onTap: () => Navigator.of(context).pop(true)),
+    );
+  }
+}
+
+// ── 32 Condition ─────────────────────────────────────────────────────────────
+
+class _Condition extends StatelessWidget {
+  const _Condition();
+  @override
+  Widget build(BuildContext context) => PdpSheet(
+    title: 'Like new',
+    subtitle: 'Used a few times and kept with care',
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: SizedBox(
+            height: 206,
+            child: Stack(fit: StackFit.expand, children: [
+              Image.asset('$pdpV/scuff.jpg', fit: BoxFit.cover, alignment: const Alignment(0, -0.1)),
+              Center(
+                child: Container(
+                  width: 74,
+                  height: 74,
+                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: PdpC.bg, width: 2)),
+                ),
+              ),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text('One scuff on one leg', style: onest(16)),
+        Text('The only flaw Farhan reported, photo 4', style: man(14)),
+        const SizedBox(height: 4),
+        const PdpChecks(),
+        const PdpRule(pad: 12),
+        Text('Vingo’s scale', style: man(14)),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            for (final g in const ['New', 'Like new', 'Good', 'Fair']) ...[
+              Expanded(
+                child: Container(
+                  height: 40,
+                  decoration: BoxDecoration(color: g == 'Like new' ? PdpC.blue : PdpC.blue50, borderRadius: BorderRadius.circular(20)),
+                  alignment: Alignment.center,
+                  child: Text(g, style: onest(14, c: g == 'Like new' ? PdpC.bg : PdpC.ink)),
+                ),
+              ),
+              if (g != 'Fair') const SizedBox(width: 8),
+            ],
+          ],
+        ),
+      ],
+    ),
+    footer: PdpButton(label: 'Got it', onTap: () => closePdpSheet(context)),
+  );
+}
+
+// ── 40 Report listing ────────────────────────────────────────────────────────
+
+class _Report extends StatefulWidget {
+  const _Report();
+  @override
+  State<_Report> createState() => _ReportState();
+}
+
+class _ReportState extends State<_Report> {
+  int _sel = -1;
+  static const _reasons = ['It looks fake', 'The photos don’t match', 'The price is misleading', 'It’s a banned item', 'Something else'];
+  @override
+  Widget build(BuildContext context) => PdpSheet(
+    title: 'Report listing',
+    subtitle: 'Farhan won’t know it was you',
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < _reasons.length; i++)
+          Pressable(
+            onTap: () => setState(() => _sel = i),
+            scale: 0.99,
+            child: SizedBox(
+              height: 52,
+              child: Row(children: [
+                Expanded(child: Text(_reasons[i], style: onest(16))),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _sel == i ? PdpC.blue : PdpC.text3, width: _sel == i ? 6 : 1.5)),
+                ),
+              ]),
+            ),
+          ),
+        const SizedBox(height: 8),
+        Container(
+          height: 84,
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: PdpC.line, width: 1.5)),
+          child: EditableText(
+            controller: _note,
+            focusNode: _focus,
+            maxLines: 3,
+            style: man(15, c: PdpC.ink),
+            cursorColor: PdpC.blue,
+            backgroundCursorColor: PdpC.text3,
+          ),
+        ),
+      ],
+    ),
+    footer: PdpButton(label: 'Send report', enabled: _sel >= 0, onTap: () => Navigator.of(context).pop(true)),
+  );
+
+  final _note = _HintController('Tell us more, if you like');
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+}
+
+class _HintController extends TextEditingController {
+  _HintController(this.hint);
+  final String hint;
+  @override
+  TextSpan buildTextSpan({required BuildContext context, TextStyle? style, required bool withComposing}) =>
+      text.isEmpty ? TextSpan(text: hint, style: style?.copyWith(color: PdpC.text3)) : super.buildTextSpan(context: context, style: style, withComposing: withComposing);
 }
