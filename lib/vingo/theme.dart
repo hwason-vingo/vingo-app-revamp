@@ -141,6 +141,7 @@ abstract final class VFont {
 
   // Named text styles from Figma ("Title/Large", "Body/Small Strong", …)
   static TextStyle get titleLarge => pjs(24, FontWeight.w600, VC.ink, height: 1.2, ls: -0.48);
+  static TextStyle get bodyLarge => manrope(16, FontWeight.w500, VC.ink); // list-row label
   static TextStyle get bodySmallStrong => manrope(13, FontWeight.w700, VC.ink);
   static TextStyle get bodyMediumStrong => manrope(14, FontWeight.w700, VC.ink);
   static TextStyle get caption => manrope(12, FontWeight.w500, VC.text2);

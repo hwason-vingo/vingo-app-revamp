@@ -349,7 +349,7 @@ class _DarkModeRow extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Dark mode', style: VFont.bodyMediumStrong),
+                    Text('Dark mode', style: VFont.bodyLarge),
                     const SizedBox(height: 2),
                     Text(dark ? 'On' : 'Off', style: VFont.caption),
                   ],
