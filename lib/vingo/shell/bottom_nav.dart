@@ -23,8 +23,9 @@ const _items = [
 /// pill nav/height 60 with 4 px padding, items/slider 70 × 52, icon 22, label 11 (Home/Nav label),
 /// 20 px margin all round, clearance 100.
 ///
-/// A subtle white fade rises from the screen bottom to about the pill's middle so content
-/// scrolling under it stays quiet; nav and fade tuck away together while scrolling down
+/// A page-colour fade (Bottom nav spec "Fade") rises from the screen bottom to 24 px above
+/// the pill, so content scrolling under it drops back: almost gone below the pill's middle, half
+/// strength at its top edge, untouched above. Nav and fade tuck away together while scrolling down
 /// ([BottomNav.collapsed]) and return on scroll up.
 ///
 /// Motion: the chip glides between tabs on a spring and stretches slightly while it travels;
@@ -43,6 +44,9 @@ class BottomNav extends StatefulWidget {
 
   static const pillHeight = 60.0, bottomGap = 20.0;
   static const _pillH = pillHeight, _itemW = 70.0, _itemH = 52.0, _margin = 20.0, _gap = bottomGap;
+
+  /// How far the fade reaches above the pill.
+  static const fadeAbove = 24.0;
   static Color get selectedColor => VTheme.pick(const Color(0x33A9D1F9), const Color(0x33CBACF8)); // nav/item/selected/bg
 
   /// Events mode (Figma "Header & bottom nav · Events mode" 1763:1924): while the Home tab shows
@@ -189,20 +193,30 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            // Subtle white fade: screen bottom → the pill's middle (not over the whole nav).
+            // Page-colour fade: screen bottom → 24 px above the pill (nav/fade/*).
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              height: bottom + pillH * 0.55,
+              height: bottom + pillH + BottomNav.fadeAbove,
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
-                      colors: [VC.white.withAlpha(0xE6), VC.white.withAlpha(0x99), VC.white.withAlpha(0x00)],
-                      stops: [0, 0.45, 1],
+                      colors: [
+                        VC.white.withAlpha(0xF5),
+                        VC.white.withAlpha(0xE6),
+                        VC.white.withAlpha(0x80),
+                        VC.white.withAlpha(0x00),
+                      ],
+                      stops: [
+                        0,
+                        (bottom + pillH / 2) / (bottom + pillH + BottomNav.fadeAbove),
+                        (bottom + pillH) / (bottom + pillH + BottomNav.fadeAbove),
+                        1,
+                      ],
                     ),
                   ),
                 ),
