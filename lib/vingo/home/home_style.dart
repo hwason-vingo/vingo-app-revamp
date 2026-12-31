@@ -42,6 +42,10 @@ abstract final class HC {
   // Product card "% off" pill (930:983 Savings row)
   static Color get offPillBg => VTheme.pick(const Color(0xFFE3F5EA), const Color(0xFF0F2E1C)); // card/save/bg
 
+  // "Drop of the day" tag (04b): card/drop/bg, card/drop/fg
+  static Color get dropBg => VTheme.pick(const Color(0xFFFFF4BF), const Color(0xFF6143A3));
+  static Color get dropFg => VTheme.pick(const Color(0xFF1A1A1A), const Color(0xFFFFDA2A));
+
   // Semantic colours used by the rail card (04b) and catch-up cards (14) — vg/color/*
   static Color get textTertiary => VTheme.pick(const Color(0xFF8C8C8C), const Color(0xFF8E8E98)); // text/tertiary
   static Color get textTrust => VTheme.pick(const Color(0xFF00681C), const Color(0xFFA6F2C3)); // text/trust (Trending tab, Paid chip)

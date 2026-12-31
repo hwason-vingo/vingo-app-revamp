@@ -16,6 +16,7 @@ import 'events/events_data.dart';
 import 'events/previous_drop_page.dart';
 import 'home/catch_up.dart';
 import 'home/catch_up_demo.dart';
+import 'home/drop_tag_demo.dart';
 import 'bid/pdp_screen.dart';
 import 'pdp/general_pdp.dart';
 import 'pdp/pdp_pages.dart';
@@ -39,6 +40,7 @@ final Map<String, Widget Function(BuildContext)> debugPages = {
 final Map<String, Widget Function(BuildContext)> homeDebugPages = {
   'home-catchup-a': (_) => const CatchUpDemoPage(variant: CatchUpVariant.section),
   'home-catchup-b': (_) => const CatchUpDemoPage(variant: CatchUpVariant.bar),
+  'home-drop-tag': (_) => const DropTagDemoPage(),
 };
 final Map<String, Widget Function(BuildContext)> pdpDebugPages = {
   // Figma "Dev handoff PDP" 3077:26696 — see docs/VINGO_FINAL.md for the frame each one matches.

@@ -81,6 +81,7 @@ assets/vingo/{header,nav,common,home,events,bid,category}/   exported from Figma
 `previous-drop`, `pdp`, `pdp-winning`, `pdp-outbid`, `pdp-behind`, `custom-bid`, `how-bidding`, `reactions`,
 `reaction-burst`, `checkout`, `map-pin`, `address-details`, `review-bid`, `bid-live`,
 `home-catchup-a`, `home-catchup-b` (catch-up iterations A / B; add `&state=draft|paymentDue|paid`).
+`home-drop-tag` ("Drop of the day" tag on a rail card, Home handoff 04b; `RailItem.drop`).
 
 Make a wish (Orb row 01–13, all take `&dark=1`): `wish-idle`, `wish-typing`, `wish-typed`, `wish-gather`,
 `wish-understanding`, `wish-scanning`, `wish-matching`, `wish-done`, `wish-opening`, `wish-sheet-loading`,

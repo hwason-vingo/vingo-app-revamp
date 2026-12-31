@@ -239,7 +239,7 @@ abstract final class _R {
   static const guitar = RailItem(name: 'Acoustic cutaway guitar', photo: HA.guitar, seller: 'Meera', condition: 'Good', price: '₹6,500', was: '₹11,990');
   static const lens = RailItem(name: 'Telephoto zoom lens', photo: HA.lens, seller: 'Aditi', condition: 'Good', price: '₹62,000', was: '₹1,09,000');
   static const roadRunner = RailItem(name: 'Hot Wheels ’70 Road Runner', photo: HA.diecast, seller: 'Kabir', condition: 'Sealed', price: '₹450', was: '₹699');
-  static const datsun = RailItem(name: 'Hot Wheels Datsun 240Z', photo: HA.datsun, seller: 'Meera', condition: 'Sealed', price: '₹550', was: '₹799', likes: 2, wishlisted: true);
+  static const datsun = RailItem(name: 'Hot Wheels Datsun 240Z', photo: HA.datsun, seller: 'Meera', condition: 'Sealed', price: '₹550', was: '₹799', likes: 2, wishlisted: true, drop: true);
 }
 
 /// Mock rails (936:1181 / 936:1482): watches first, then speakers.

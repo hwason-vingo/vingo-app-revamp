@@ -14,6 +14,7 @@ import 'home_style.dart';
 /// * [likes] — wishlist count shown in the pill; `null` hides the pill (Wishlist count switch)
 /// * [wishlisted] — State=Wishlisted (filled red heart) · [sold] — State=Sold (faded photo, "Sold" tab)
 /// * [trending] — Trending badge switch · [verified] — Seller badge switch
+/// * [drop] — "Drop of the day" tag under the price; one item a day, never a whole rail
 @immutable
 class RailItem {
   const RailItem({
@@ -28,12 +29,13 @@ class RailItem {
     this.trending = true,
     this.verified = true,
     this.sold = false,
+    this.drop = false,
   });
 
   final String name, photo, seller, condition, price;
   final String? was;
   final int? likes;
-  final bool wishlisted, trending, verified, sold;
+  final bool wishlisted, trending, verified, sold, drop;
 }
 
 /// Home/Rail card (Figma 2056:3708, section "04b · App product card (rail)").
@@ -48,6 +50,8 @@ class RailItem {
 /// Dark (04b, 2695:11469): photo gets the veil/white-10 hairline; Trending tab and likes pill are the
 /// night/50 canvas; heart outline #F5F5F7, filled #F19B9A; the Verified tag keeps its blue with an
 /// inverse (#0F0F11) seal and label; the Sold scrim fades the photo toward the canvas.
+///
+/// With [RailItem.drop] the [DropTag] sits 6 px under the price and the card grows by [dropRow].
 ///
 /// Taps spring the card down ([Pressable]); the likes pill toggles the wishlist (count ±1, heart
 /// fills red with a pop cue). Reused by Categories (lib/vingo/category) — keep the API stable.
@@ -67,7 +71,7 @@ class RailCard extends StatelessWidget {
   /// Called with the new wishlist state when the likes pill is tapped.
   final ValueChanged<bool>? onWishlist;
 
-  static const double width = 148, photo = 148, height = 240;
+  static const double width = 148, photo = 148, height = 240, dropRow = 26;
 
   @override
   Widget build(BuildContext context) => fill
@@ -75,7 +79,7 @@ class RailCard extends StatelessWidget {
       : _card(context, width);
 
   Widget _card(BuildContext context, double width) {
-    final photo = photoSize ?? width, height = RailCard.height - RailCard.photo + photo;
+    final photo = photoSize ?? width, height = RailCard.height - RailCard.photo + photo + (item.drop ? dropRow : 0);
     final it = item;
     return Pressable(
       onTap: onTap ?? () => openGeneralPdp(context, title: it.name, subtitle: '${it.condition} · ${it.seller}', price: it.price, was: it.was ?? '', photo: it.photo),
@@ -156,9 +160,27 @@ class RailCard extends StatelessWidget {
                 ],
               ],
             ),
+            if (it.drop) ...[const SizedBox(height: 6), const DropTag()],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Drop of the day" tag (04b · Drop tag): 20 px pill, padding 8 / 3, Bold 11. Light: brand/yellow/100
+/// with ink; dark: deep/purple/800 with brand/yellow/500, so it stands off the canvas (the violet 950
+/// tint used for large surfaces disappears at this size).
+class DropTag extends StatelessWidget {
+  const DropTag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: HC.dropBg, borderRadius: BorderRadius.circular(999)),
+      child: Text('Drop of the day', style: VFont.pjs(11, FontWeight.w700, HC.dropFg)),
     );
   }
 }
