@@ -58,8 +58,11 @@ TextStyle pjs(double s, FontWeight w, {Color c = PdpC.ink, double? h, double? ls
 TextStyle man(double s, {Color c = PdpC.text2, double h = 1.4, FontWeight w = FontWeight.w500}) => VFont.manrope(s, w, c, height: h);
 TextStyle onest(double s, {Color c = PdpC.ink, double h = 1.2}) => VFont.onest(s, FontWeight.w600, c, height: h);
 
-/// Title/Small (18 semibold, −2 %) — section titles on the page.
-TextStyle get pdpTitleL => pjs(18, FontWeight.w600, h: 1.2, ls: -0.36);
+/// Section titles on the page (20 semibold, −2 %), matched to the Events PDP.
+TextStyle get pdpTitleL => pjs(20, FontWeight.w600, h: 1.2, ls: -0.4);
+
+/// Title/Large (24 semibold, −2 %) — product name and sheet titles.
+TextStyle get pdpTitleXL => pjs(24, FontWeight.w600, h: 1.2, ls: -0.48);
 
 /// Big amount (48 bold, −2 %): price, your bid.
 TextStyle pdpAmount([double s = 48]) => pjs(s, FontWeight.w700, h: 1.2, ls: -s * 0.02);
@@ -104,9 +107,9 @@ class PdpCircle extends StatelessWidget {
   );
 }
 
-/// 48 pill. Primary: blue with white Onest 16; secondary: blue-50 with ink.
+/// 56 pill (sheets and pages). Primary: blue with white Onest 16; secondary: blue-50 with ink.
 class PdpButton extends StatelessWidget {
-  const PdpButton({super.key, required this.label, required this.onTap, this.secondary = false, this.enabled = true, this.height = 48, this.fontSize = 15, this.icon});
+  const PdpButton({super.key, required this.label, required this.onTap, this.secondary = false, this.enabled = true, this.height = 56, this.fontSize = 16, this.icon});
   final String label;
   final VoidCallback onTap;
   final bool secondary, enabled;
@@ -152,10 +155,10 @@ class PdpButtonPair extends StatelessWidget {
   );
 }
 
-/// PDP/Slider (3312:14669): 48 high, knob 40, 4 inside. The knob follows the finger, the label
+/// PDP/Slider (3312:14669): 60 high, knob 52, 4 inside. The knob follows the finger, the label
 /// fades, a light tap from the phone at 82 %. Let go earlier and it springs back; a tap nudges it.
 class PdpSlider extends StatefulWidget {
-  const PdpSlider({super.key, required this.label, required this.onDone, this.height = 48});
+  const PdpSlider({super.key, required this.label, required this.onDone, this.height = 60});
   final String label;
   final Future<void> Function() onDone;
   final double height;
@@ -234,7 +237,7 @@ class _PdpSliderState extends State<PdpSlider> with SingleTickerProviderStateMix
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.only(right: 14),
-                          child: Text(widget.label, maxLines: 1, style: onest(15, c: PdpC.bg)),
+                          child: Text(widget.label, maxLines: 1, style: onest(16, c: PdpC.bg)),
                         ),
                       ),
                     ),
@@ -258,7 +261,7 @@ class _PdpSliderState extends State<PdpSlider> with SingleTickerProviderStateMix
                     child: Container(
                       decoration: const BoxDecoration(color: PdpC.bg, shape: BoxShape.circle),
                       alignment: Alignment.center,
-                      child: const VSvg('$pdpV/ic_slider_arrow.svg', size: 15.4, color: PdpC.ink),
+                      child: VSvg('$pdpV/ic_slider_arrow.svg', size: widget.height / 3, color: PdpC.ink),
                     ),
                   ),
                 ],
@@ -434,7 +437,7 @@ void closePdpSheet(BuildContext context) {
   }
 }
 
-/// Sheet layout: 8 top + 40 × 5 handle, header row 58 (14 top), 20 sides, 34 bottom. Header = title (18) + subtitle (13) and a 32 blue-50
+/// Sheet layout: 8 top + 40 × 5 handle, header row 58 (14 top), 20 sides, 34 bottom. Header = title (24) + subtitle (13) and a 36 blue-50
 /// close button; [body] scrolls when the sheet hits its max height; [footer] stays pinned.
 class PdpSheet extends StatelessWidget {
   const PdpSheet({super.key, this.title, this.subtitle, required this.body, this.footer, this.headerGap = 12, this.bottom = 34, this.subtitleColor});
@@ -459,11 +462,11 @@ class PdpSheet extends StatelessWidget {
             children: [
               Expanded(
                 child: title == null
-                    ? const SizedBox(height: 32)
+                    ? const SizedBox(height: 36)
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(title!, style: pdpTitleL),
+                          Text(title!, style: pdpTitleXL),
                           if (subtitle != null) ...[
                             const SizedBox(height: 2),
                             Text(subtitle!, style: man(13, c: subtitleColor ?? PdpC.text2)),
@@ -472,7 +475,7 @@ class PdpSheet extends StatelessWidget {
                       ),
               ),
               const SizedBox(width: 8),
-              PdpCircle(icon: '$pdpA/ic_close.svg', size: 32, iconSize: 14.4, onTap: () => closePdpSheet(context)),
+              PdpCircle(icon: '$pdpA/ic_close.svg', size: 36, iconSize: 16.2, onTap: () => closePdpSheet(context)),
             ],
           ),
           Flexible(
