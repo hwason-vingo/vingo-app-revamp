@@ -148,88 +148,6 @@ class PdpSheets {
     note: 'One open bid each. No timer.',
   );
 
-  /// 27 Check your pincode → 28 / 29.
-  Future<void> pincode() async {
-    final pin = await _open<String>(const _Pincode());
-    if (pin != null) await pincodeResult(pin);
-  }
-
-  /// 28 We deliver to … / 29 We don’t deliver there yet.
-  Future<void> pincodeResult(String pin) {
-    final ok = pin.startsWith('56');
-    Widget field(BuildContext c) => Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(52), border: Border.all(color: PdpC.line, width: 1.5)),
-      child: Row(children: [
-        const VSvg('$pdpV/ic_pin.svg', size: 18, color: PdpC.ink),
-        const SizedBox(width: 10),
-        Expanded(child: Text(pin, style: man(16, c: PdpC.ink, w: FontWeight.w500))),
-        Pressable(
-          onTap: () {
-            closePdpSheet(c);
-            unawaited(pincode());
-          },
-          child: Text('Change', style: onest(14, c: PdpC.blue600)),
-        ),
-      ]),
-    );
-    if (!ok) {
-      return _open<void>(
-        Builder(
-          builder: (c) => PdpSheet(
-            title: 'We don’t deliver there yet',
-            body: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                field(c),
-                const SizedBox(height: 20),
-                Row(children: [
-                  const Art3d(PdpArt.stateLocation, size: 56),
-                  const SizedBox(width: 22),
-                  Expanded(child: Text('Vingo delivers only in Bengaluru for now. We can tell you when we reach $pin.', style: man(15))),
-                ]),
-              ],
-            ),
-            footer: PdpButton(label: 'Tell me', onTap: () {
-              closePdpSheet(c);
-              showPdpToast(context, 'We’ll tell you when we reach $pin');
-            }),
-          ),
-        ),
-      );
-    }
-    return _open<void>(
-      Builder(
-        builder: (c) => PdpSheet(
-          title: 'We deliver to $pin',
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              field(c),
-              const SizedBox(height: 18),
-              Row(children: [
-                const Art3d(PdpArt.truck, size: 56),
-                const SizedBox(width: 14),
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Sat, 2 Jan', style: pjs(30, FontWeight.w600, h: 1.2, ls: -0.6)),
-                  Text('₹249 Free if you buy today', style: man(14)),
-                ]),
-              ]),
-              const PdpRule(pad: 16),
-              const PdpSteps(gap: 14, steps: [
-                (PdpArt.package, 'We collect it from Farhan', 'Fri, 1 Jan'),
-                (PdpArt.shield, 'Vingo checks it', 'Fri, 1 Jan'),
-                (PdpArt.home, 'You open it at your door', 'Sat, 2 Jan'),
-              ]),
-            ],
-          ),
-          footer: PdpButton(label: 'Got it', onTap: () => closePdpSheet(c)),
-        ),
-      ),
-    );
-  }
-
   /// 30 Vingo checks it first.
   Future<void> vingoChecks() => _open<void>(
     Builder(
@@ -327,40 +245,6 @@ class PdpSheets {
           ),
         );
       },
-    ),
-  );
-
-  /// 35 Reviews.
-  Future<void> reviews({required VoidCallback onProfile}) => _open<void>(
-    Builder(
-      builder: (c) => PdpSheet(
-        title: 'Reviews',
-        subtitle: 'For Farhan',
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(children: [
-              Text('4.8', style: pjs(56, FontWeight.w700, h: 1.2, ls: -1.1)),
-              const SizedBox(width: 14),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const PdpStars(size: 18), const SizedBox(height: 6), Text('11 reviews from buyers', style: man(14))]),
-            ]),
-            const SizedBox(height: 14),
-            const PdpReviewList(),
-          ],
-        ),
-        footer: PdpButtonPair(
-          secondary: 'Ask Farhan',
-          onSecondary: () {
-            closePdpSheet(c);
-            unawaited(askFarhan());
-          },
-          primary: 'See profile',
-          onPrimary: () {
-            closePdpSheet(c);
-            onProfile();
-          },
-        ),
-      ),
     ),
   );
 
@@ -892,8 +776,8 @@ class _Ruler extends CustomPainter {
 
 // ── 12 / 27 keypads ──────────────────────────────────────────────────────────
 
-class _Keypad extends StatelessWidget {
-  const _Keypad({required this.onKey});
+class PdpKeypad extends StatelessWidget {
+  const PdpKeypad({super.key, required this.onKey});
   final ValueChanged<String> onKey;
   @override
   Widget build(BuildContext context) {
@@ -971,14 +855,14 @@ class _TypeAmountState extends State<_TypeAmount> {
               Row(children: [
                 Text(_v.isEmpty ? '₹' : pdpRs(n), style: pdpAmount()),
                 const SizedBox(width: 2),
-                const _Caret(),
+                const PdpCaret(),
               ]),
               Text(cap, style: onest(14, c: PdpC.blue600)),
             ],
           ),
           footer: PdpButton(label: 'Done', enabled: n > 0, onTap: () => Navigator.of(context).pop(n.clamp(100, widget.ask))),
         ),
-        _Keypad(
+        PdpKeypad(
           onKey: (k) => setState(() {
             if (k == '<') {
               if (_v.isNotEmpty) _v = _v.substring(0, _v.length - 1);
@@ -992,13 +876,14 @@ class _TypeAmountState extends State<_TypeAmount> {
   }
 }
 
-class _Caret extends StatefulWidget {
-  const _Caret();
+class PdpCaret extends StatefulWidget {
+  const PdpCaret({super.key, this.height = 46});
+  final double height;
   @override
-  State<_Caret> createState() => _CaretState();
+  State<PdpCaret> createState() => _PdpCaretState();
 }
 
-class _CaretState extends State<_Caret> with SingleTickerProviderStateMixin {
+class _PdpCaretState extends State<PdpCaret> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 530))..repeat(reverse: true);
   @override
   void dispose() {
@@ -1009,79 +894,7 @@ class _CaretState extends State<_Caret> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) => FadeTransition(
     opacity: _c.drive(CurveTween(curve: const Interval(0.4, 0.6))),
-    child: const SizedBox(width: 2, height: 46, child: ColoredBox(color: PdpC.blue)),
-  );
-}
-
-class _Pincode extends StatefulWidget {
-  const _Pincode();
-  @override
-  State<_Pincode> createState() => _PincodeState();
-}
-
-class _PincodeState extends State<_Pincode> {
-  String _v = '';
-
-  Future<void> _submit(String pin) async {
-    await Future<void>.delayed(const Duration(milliseconds: 220));
-    if (!mounted) return;
-    Navigator.of(context).pop(pin);
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      PdpSheet(
-        title: 'Check your pincode',
-        subtitle: 'Bengaluru only, for now',
-        bottom: 16,
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              height: 52,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(52), border: Border.all(color: PdpC.blue, width: 1.5)),
-              child: Row(children: [
-                const VSvg('$pdpV/ic_pin.svg', size: 18, color: PdpC.ink),
-                const SizedBox(width: 10),
-                Text(_v.isEmpty ? '' : _v, style: man(16, c: PdpC.ink)),
-                const SizedBox(width: 2),
-                const SizedBox(height: 22, child: _Caret()),
-                const Spacer(),
-                Pressable(
-                  onTap: _v.length == 6 ? () => Navigator.of(context).pop(_v) : null,
-                  child: Text('Check', style: onest(14, c: _v.length == 6 ? PdpC.blue600 : PdpC.blue200)),
-                ),
-              ]),
-            ),
-            const SizedBox(height: 16),
-            Pressable(
-              onTap: () => Navigator.of(context).pop('560102'),
-              child: Row(children: [
-                const VSvg('$pdpV/ic_pin.svg', size: 16, color: PdpC.ink),
-                const SizedBox(width: 10),
-                Text('Use my current location', style: onest(14)),
-              ]),
-            ),
-          ],
-        ),
-      ),
-      _Keypad(
-        onKey: (k) => setState(() {
-          if (k == '<') {
-            if (_v.isNotEmpty) _v = _v.substring(0, _v.length - 1);
-          } else if (_v.length < 6) {
-            _v += k;
-            if (_v.length == 6) {
-              unawaited(_submit(_v));
-            }
-          }
-        }),
-      ),
-    ],
+    child: SizedBox(width: 2, height: widget.height, child: const ColoredBox(color: PdpC.blue)),
   );
 }
 

@@ -419,7 +419,7 @@ class _ReviewBidPageState extends State<PdpReviewBidPage> {
                 const PdpRow(lead: Art3d(PdpArt.truck, size: 44), gap: 14, title: 'At your door 2 days after you pay', line: 'Vingo checks it before it comes to you'),
                 const PdpRule(),
                 money('Your bid', pdpRs(_a)),
-                money('Delivery', '₹249 Free'),
+                const PdpFreeDelivery(),
                 money('Total if it’s picked', pdpRs(_a), total: true),
                 const PdpRule(),
                 const PdpRow(lead: Art3d(PdpArt.shield, size: 44), gap: 14, title: 'Nothing is charged now', line: 'If Farhan picks your bid, you have 48 hours to pay. You can withdraw until then.'),
@@ -633,7 +633,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 ),
                 const PdpRule(),
                 money('Price', pdpRs(widget.amount)),
-                money('Delivery', '₹249 Free'),
+                const PdpFreeDelivery(),
                 money('You pay', pdpRs(widget.amount), total: true),
                 const PdpRule(),
                 const PdpRow(lead: Art3d(PdpArt.returns, size: 44), gap: 14, title: 'Not as described? Reject it', line: 'Full refund if you reject it at your door'),
@@ -804,6 +804,25 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
       decoration: BoxDecoration(color: on ? PdpC.blue : PdpC.blue50, borderRadius: BorderRadius.circular(20)),
       alignment: Alignment.center,
       child: Text(t, style: onest(14, c: on ? PdpC.bg : PdpC.ink)),
+    ),
+  );
+}
+
+/// Delivery line on Review your bid (15) and Checkout (42): struck ₹249, then "Free" in bold blue.
+class PdpFreeDelivery extends StatelessWidget {
+  const PdpFreeDelivery({super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(child: Text('Delivery', style: man(15, c: PdpC.text2))),
+        Text('₹249', style: man(15, c: PdpC.ink).copyWith(decoration: TextDecoration.lineThrough, decorationColor: PdpC.ink)),
+        Text(' ', style: onest(15)),
+        Text('Free', style: onest(18, c: PdpC.blue600)),
+      ],
     ),
   );
 }

@@ -76,5 +76,13 @@ const pdpReviews = [
   ('Meera', 'Bought filters', 'All six, no scratches.', '$pdpV/meera.jpg'),
 ];
 
+/// Seller’s reviews carousel on the page (Figma 02 / 35): name, line, quote, photo or initial + colour.
+const pdpSellerReviews = [
+  ('Dev', 'bought a gimbal', 'Balanced it for me before it shipped.', '$pdpV/dev.jpg', Color(0x00000000)),
+  ('Meera', 'bought filters', 'All six, no scratches.', '$pdpV/meera.jpg', Color(0x00000000)),
+  ('Ravi', 'bought a tripod', 'Exactly what the photos showed.', '', Color(0xFF9EE5BF)),
+  ('Anita', 'bought a lens', 'Packed well, came on time.', '', Color(0xFFD4C2FA)),
+];
+
 /// Bid standing on the page (Figma 01 / 17 / 18 / 23, PDP/Bid card states).
 enum PdpStanding { none, leading, outbid, picked, noBids }

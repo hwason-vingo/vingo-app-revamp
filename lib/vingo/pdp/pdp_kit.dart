@@ -701,3 +701,76 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
     ),
   );
 }
+
+/// A white box with a thin outline and Figma-style inner shadows painted under its content
+/// (PDP/Bid card: 1.5 brand/blue/200 + inset 0 0 22 #C2E5FF 75 %; review cards: 1 #CDEAFF +
+/// inset 0 −1 2 #83CAFE 35 %, inset 0 0 30 #C1E5FF 62 %).
+class PdpGlowBox extends StatelessWidget {
+  const PdpGlowBox({
+    super.key,
+    required this.radius,
+    required this.line,
+    required this.lineWidth,
+    required this.glows,
+    required this.child,
+    this.padding = EdgeInsets.zero,
+    this.width,
+    this.height,
+  });
+  final double radius, lineWidth;
+  final Color line;
+  final List<BoxShadow> glows;
+  final EdgeInsets padding;
+  final double? width, height;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    height: height,
+    child: CustomPaint(
+      painter: _GlowPainter(radius, line, lineWidth, glows),
+      child: Padding(padding: padding, child: child),
+    ),
+  );
+}
+
+class _GlowPainter extends CustomPainter {
+  _GlowPainter(this.radius, this.line, this.lineWidth, this.glows);
+  final double radius, lineWidth;
+  final Color line;
+  final List<BoxShadow> glows;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rr = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
+    canvas.drawRRect(rr, Paint()..color = PdpC.bg);
+    for (final g in glows) {
+      canvas.save();
+      canvas.clipRRect(rr);
+      final pad = g.blurRadius * 2 + g.offset.distance + 4;
+      final hole = rr.deflate(g.spreadRadius).shift(g.offset);
+      final path = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect((Offset.zero & size).inflate(pad))
+        ..addRRect(hole);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = g.color
+          ..maskFilter = g.blurRadius > 0 ? MaskFilter.blur(BlurStyle.normal, g.blurRadius / 2) : null,
+      );
+      canvas.restore();
+    }
+    canvas.drawRRect(
+      rr.deflate(lineWidth / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = lineWidth
+        ..color = line,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GlowPainter o) => o.radius != radius || o.line != line || o.glows != glows;
+}

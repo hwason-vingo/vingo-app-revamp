@@ -117,9 +117,9 @@ Deep links `?page=`: `pdp-general`, `pdp-general-product`, `pdp-scrolled` (white
 `pdp-saved` (07), `pdp-sold`, `pdp-no-bids`, `pdp-you-lead`, `pdp-you-outbid`, `pdp-bid-picked`, `pdp-photos`,
 `pdp-photos-scuff` (04/05), `pdp-video` (06), `pdp-place-bid` (09–11), `pdp-type` (12), `pdp-deliver-to` (13),
 `pdp-add-address` (14), `pdp-review-bid` (15), `pdp-bid-placed` (16), `pdp-your-bid`, `pdp-your-bid-outbid` (19/20),
-`pdp-withdraw` (21), `pdp-picked` (22), `pdp-lost` (24), `pdp-bids` (25), `pdp-how-bidding` (26), `pdp-pincode`,
-`pdp-pincode-ok`, `pdp-pincode-no` (27–29), `pdp-checks` (30), `pdp-reject` (31), `pdp-condition` (32),
-`pdp-details` (33), `pdp-paying` (34), `pdp-reviews` (35), `pdp-seller`, `pdp-seller-reviews` (36/37),
+`pdp-withdraw` (21), `pdp-picked` (22), `pdp-lost` (24), `pdp-bids` (25), `pdp-how-bidding` (26), `pdp-pincode`
+(27, field in place + keypad), `pdp-pincode-ok`, `pdp-pincode-no` (28/29, answer in the delivery row), `pdp-checks` (30), `pdp-reject` (31), `pdp-condition` (32),
+`pdp-details` (33), `pdp-paying` (34), `pdp-reviews` (35, Seller’s reviews swiped), `pdp-seller`, `pdp-seller-reviews` (36/37),
 `pdp-verified` (38), `pdp-ask` (39), `pdp-report`, `pdp-report-sent` (40/41), `pdp-checkout` (42), `pdp-pay-with` (43),
 `pdp-order-placed` (44), `pdp-payment-failed` (45).
 
@@ -127,7 +127,8 @@ Flows (tap map): Slide to bid → Place a bid → Continue → Deliver to (only 
 (Edit reopens Place a bid) → slide → Your bid is in → Back to the drone (you're leading; simulated outbid ~9 s later).
 At the asking price the sheet offers Buy now → Checkout → Change → Pay with; slide → It's yours → Go home.
 Bid card → All bids / How bidding works / Your bid (Raise → Place a bid; Withdraw → confirm) / Picked (slide to pay).
-Photo → viewer; video → player; Like new → Condition; Check pincode → keypad → result; rows → Vingo checks /
+Photo → viewer; video → player; Like new → Condition; Pincode → field opens in place with the number keypad → Check → answer in the same row (Bengaluru note only for
+out-of-city pincodes); Seller’s reviews swipe card by card; rows → Vingo checks /
 Reject it / Paying; seller → profile (verified seal → 38, Ask → 39 → WhatsApp); Report listing → 40 → 41.
 
 End of bid / upcoming drops (section 06): `bagged-it` (won · paid), `won-pay` (won · Pay now over the PDP),
