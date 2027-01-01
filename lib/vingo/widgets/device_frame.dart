@@ -18,6 +18,8 @@ class DeviceFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!kIsWeb) return child;
     final size = MediaQuery.sizeOf(context);
+    // Opened in a phone's browser (or added to its Home Screen): fill the real screen, no frame.
+    if (!bare && size.shortestSide < 500) return child;
     final scale = [1.0, (size.height - 40) / VFrame.height, (size.width - 40) / VFrame.width].reduce((a, b) => a < b ? a : b);
     final screen = SizedBox(
       width: VFrame.width,
