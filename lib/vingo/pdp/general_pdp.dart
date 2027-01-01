@@ -404,8 +404,8 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
   void _maybeClosePin(Offset p) {
     final box = _bidKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
-    final t = box.localToGlobal(Offset.zero).dy + box.size.height + 40; // delivery row top
-    if (p.dy < t || p.dy > t + 124) _closePin();
+    final t = box.localToGlobal(Offset.zero).dy + box.size.height + 16; // delivery row top
+    if (p.dy < t || p.dy > t + 112) _closePin();
   }
 
   Widget _scrollView(double top) => SingleChildScrollView(
@@ -417,13 +417,13 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
       children: [
         _hero(),
         _nameBlock(),
-        const SizedBox(height: 24),
+        const SizedBox(height: 14),
         Padding(
           key: _bidKey,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: widget.sold ? _SoldCard() : _BidCard(standing: _standing, mine: _myBid, top: _top, onTap: _bidCard),
         ),
-        const SizedBox(height: 40),
+        const SizedBox(height: 16),
         _Delivery(
           pin: _pin,
           typed: _pinV,
@@ -433,27 +433,27 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
           onChecks: _s.vingoChecks,
           onReject: _s.reject,
         ),
-        const SizedBox(height: 40),
+        const SizedBox(height: 32),
         _Video(onTap: () => fadePage(context, const VideoPage())),
-        const SizedBox(height: 40),
+        const SizedBox(height: 32),
         const _SpecTiles(),
-        const SizedBox(height: 40),
+        const SizedBox(height: 32),
         _Scuff(onTap: _s.condition),
-        const SizedBox(height: 40),
+        const SizedBox(height: 32),
         _DetailsBlock(onAll: _s.details),
-        const SizedBox(height: 40),
+        const SizedBox(height: 32),
         _PayingBlock(onTap: _s.paying),
-        const SizedBox(height: 40),
+        const SizedBox(height: 32),
         _SellerBlock(onSeller: _seller, onSeal: _s.verified, onAsk: _s.askFarhan),
-        const SizedBox(height: 40),
+        const SizedBox(height: 32),
         _ReviewsBlock(key: _reviewsKey, controller: _reviews),
-        const SizedBox(height: 40),
+        const SizedBox(height: 32),
         _Rail(title: 'More from Farhan', items: pdpMoreFromFarhan, size: 112, onAll: _seller, onItem: _openItem, showOff: false),
-        const SizedBox(height: 40),
+        const SizedBox(height: 32),
         _Rail(title: 'Similar items', items: pdpSimilar, size: 148, onAll: () {}, onItem: _openItem),
-        const SizedBox(height: 40),
+        const SizedBox(height: 32),
         const _Questions(),
-        const SizedBox(height: 40),
+        const SizedBox(height: 32),
         _ReportRow(onTap: () async {
           final sent = await _s.report();
           if (sent == true && mounted) await _s.reportSent();
@@ -468,7 +468,7 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
   Widget _header(double top) => ValueListenableBuilder<double>(
     valueListenable: _scrolled,
     builder: (_, off, _) {
-      final w = ((off - 380) / 60).clamp(0.0, 1.0); // photo bottom ≈ 464 − header
+      final w = ((off - 470) / 60).clamp(0.0, 1.0); // photo bottom ≈ 550 − header
       return Container(
         padding: EdgeInsets.only(top: top + 7, left: 16, right: 16, bottom: 14),
         decoration: BoxDecoration(
@@ -524,7 +524,7 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
     child: ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: SizedBox(
-        height: 352,
+        height: 438,
         child: Stack(
           children: [
             PageView.builder(
@@ -547,48 +547,44 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
   );
 
   Widget _nameBlock() => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+    padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: Text(_l.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: pjs(32, FontWeight.w600, h: 1.2, ls: -0.64))),
-            const SizedBox(width: 10),
-            Pressable(
-              onTap: _s.condition,
-              child: Row(
-                children: [
-                  const Art3d(PdpArt.check, size: 20),
-                  const SizedBox(width: 5),
-                  Text(_l.condition, style: onest(16)),
-                  const SizedBox(width: 5),
-                  const VSvg('$pdpV/ic_chev14.svg', size: 14, color: PdpC.ink),
-                ],
+            Expanded(child: Text(_l.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: pjs(20, FontWeight.w600, h: 1.2, ls: -0.4))),
+            const SizedBox(width: 16),
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Pressable(
+                onTap: _s.condition,
+                child: Row(
+                  children: [
+                    const Art3d(PdpArt.check, size: 18),
+                    const SizedBox(width: 4),
+                    Text(_l.condition, style: onest(13)),
+                    const SizedBox(width: 4),
+                    const VSvg('$pdpV/ic_chev14.svg', size: 12, color: PdpC.ink),
+                  ],
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 6),
         Row(
           children: [
-            Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(pdpRs(_l.price), style: pdpAmount()))),
-            const SizedBox(width: 14),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(color: PdpC.blue, borderRadius: BorderRadius.circular(18)),
-              child: Text('${_l.off}% off', style: onest(18, c: PdpC.bg)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(pdpRs(_l.was), style: man(16, h: 22 / 16).copyWith(decoration: TextDecoration.lineThrough, decorationColor: PdpC.text2)),
+            Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(pdpRs(_l.price), style: pdpAmount(26)))),
             const SizedBox(width: 8),
-            Text('You save ${pdpRs(_l.save)}', style: onest(16, c: PdpC.blue600)),
+            Text(pdpRs(_l.was), style: man(13).copyWith(decoration: TextDecoration.lineThrough, decorationColor: PdpC.text2)),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(color: PdpC.blue, borderRadius: BorderRadius.circular(18)),
+              child: Text('${_l.off}% off', style: onest(13, c: PdpC.bg)),
+            ),
           ],
         ),
       ],
@@ -610,10 +606,10 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
             scale: 0.96,
             child: Container(
               width: 110,
-              height: 60,
-              decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(30)),
+              height: 48,
+              decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(24)),
               alignment: Alignment.center,
-              child: Text('Buy now', style: onest(16)),
+              child: Text('Buy now', style: onest(15)),
             ),
           ),
           const SizedBox(width: 10),
@@ -627,13 +623,13 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
         duration: const Duration(milliseconds: 300),
         opacity: _loading ? 0 : 1,
         child: Container(
-          padding: EdgeInsets.fromLTRB(16, 30, 16, (safe > 0 ? safe : 34) .toDouble()),
+          padding: EdgeInsets.fromLTRB(16, 24, 16, (safe > 0 ? safe : 34).toDouble()),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.bottomCenter,
               end: Alignment.topCenter,
-              stops: [0, 0.6, 0.85, 1],
-              colors: [Color(0xF5FFFFFF), Color(0xE6FFFFFF), Color(0x80FFFFFF), Color(0x00FFFFFF)],
+              stops: [0, 0.7, 1],
+              colors: [PdpC.bg, PdpC.bg, Color(0x00FFFFFF)],
             ),
           ),
           child: AnimatedSwitcher(duration: const Duration(milliseconds: 260), child: KeyedSubtree(key: ValueKey('${widget.sold}$_standing'), child: bar)),
@@ -785,19 +781,19 @@ class _BidCard extends StatelessWidget {
   final VoidCallback onTap;
 
   Widget _avatars(List<(String, Color, Color)> a) => SizedBox(
-    height: 28,
-    width: 28 + 20.0 * (a.length - 1),
+    height: 24,
+    width: 24 + 17.14 * (a.length - 1),
     child: Stack(
       children: [
         for (var i = 0; i < a.length; i++)
           Positioned(
-            left: 20.0 * i,
+            left: 17.14 * i,
             child: Container(
-              width: 28,
-              height: 28,
+              width: 24,
+              height: 24,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: PdpC.bg, width: 2),
+                border: Border.all(color: PdpC.bg, width: 1.7),
                 gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a[i].$2, a[i].$3]),
               ),
               alignment: Alignment.center,
@@ -815,9 +811,9 @@ class _BidCard extends StatelessWidget {
     const p = ('P', Color(0xFFFFF4BF), Color(0xFFFFDA2A));
     const y = ('Y', Color(0xFF83CAFE), Color(0xFF31A7FE));
     final (art, avatars, title, line, link) = switch (standing) {
-      PdpStanding.none => (PdpArt.gavel, [r, v, p], '6 bids placed', 'Rohan is leading at ${pdpRs(pdpHighest)}', 'View bids'),
-      PdpStanding.leading => (PdpArt.gavel, [y, r, v], 'You’re leading', '${pdpRs(mine)}, the highest of 7', 'Your bid'),
-      PdpStanding.outbid => (PdpArt.gavel, [r, y, v], 'You’re ${pdpRs(top - mine)} behind', 'Rohan is leading at ${pdpRs(top)}', 'Your bid'),
+      PdpStanding.none => (PdpArt.gavel, [r, v, p], '6 bids placed', 'Rohan is leading at ${pdpRs(pdpHighest)}', ''),
+      PdpStanding.leading => (PdpArt.gavel, [y, r, v], 'You’re leading', '${pdpRs(mine)}, the highest of 7', ''),
+      PdpStanding.outbid => (PdpArt.gavel, [r, y, v], 'You’re ${pdpRs(top - mine)} behind', 'Rohan is leading at ${pdpRs(top)}', ''),
       PdpStanding.picked => (PdpArt.handshake, <(String, Color, Color)>[], 'Farhan picked your bid', '${pdpRs(mine)}, pay within 48 hours', 'Your bid'),
       PdpStanding.noBids => (PdpArt.gavel, <(String, Color, Color)>[], 'No bids yet', 'Yours can be the first', 'How it works'),
     };
@@ -834,22 +830,21 @@ class _BidCard extends StatelessWidget {
           child: Row(
             key: ValueKey(standing),
             children: [
-              Art3d(art, size: 52),
+              Art3d(art, size: 36),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (avatars.isNotEmpty) ...[_avatars(avatars), const SizedBox(height: 6)],
-                    Text(title, maxLines: 1, style: onest(16)),
-                    Text(line, maxLines: 1, style: man(14)),
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: onest(14)),
+                    Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: man(12)),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(link, style: onest(14)),
-              const SizedBox(width: 4),
+              if (avatars.isNotEmpty) ...[const SizedBox(width: 10), _avatars(avatars)],
+              const SizedBox(width: 10),
+              if (link.isNotEmpty) ...[Text(link, style: onest(13)), const SizedBox(width: 4)],
               const VSvg('$pdpV/ic_chev14.svg', size: 14, color: PdpC.ink),
             ],
           ),
@@ -870,30 +865,30 @@ class _SoldCard extends StatelessWidget {
   Widget build(BuildContext context) => _BidBox(
     child: Row(
       children: [
-        const Art3d(PdpArt.stateGone, size: 52),
+        const Art3d(PdpArt.stateGone, size: 36),
         const SizedBox(width: 10),
         Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text('This one is sold', style: onest(16)), Text('There are more like it below', style: man(14))],
+          children: [Text('This one is sold', style: onest(14)), Text('There are more like it below', style: man(12))],
         ),
       ],
     ),
   );
 }
 
-/// PDP/Bid card frame: white, 1.5 brand/blue/200 outline, r32, soft blue glow inside.
+/// PDP/Bid card frame: 64 high, white, 1 brand/blue/200 outline, r20, inset 0 0 14 #C2E5FF @75 %.
 class _BidBox extends StatelessWidget {
   const _BidBox({required this.child});
   final Widget child;
   @override
   Widget build(BuildContext context) => PdpGlowBox(
-    height: 116,
-    radius: 32,
+    height: 64,
+    radius: 20,
     line: PdpC.blue200,
-    lineWidth: 1.5,
-    glows: const [BoxShadow(color: Color(0xBFC2E5FF), blurRadius: 22)],
-    padding: const EdgeInsets.fromLTRB(16, 16, 20, 16),
+    lineWidth: 1,
+    glows: const [BoxShadow(color: Color(0xBFC2E5FF), blurRadius: 14)],
+    padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
     child: child,
   );
 }
@@ -928,11 +923,11 @@ class _Delivery extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: no
           ? [
-              Text('Only in Bengaluru', style: onest(18, h: 22 / 18)),
-              const SizedBox(height: 3),
+              Text('Only in Bengaluru', style: onest(15)),
+              const SizedBox(height: 1),
               Pressable(
                 onTap: () => HapticFeedback.lightImpact(),
-                child: Text('Tell me when you’re here', style: onest(14, c: PdpC.blue600)),
+                child: Text('Tell me when you’re here', style: onest(12, c: PdpC.blue600)),
               ),
             ]
           : [
@@ -940,18 +935,18 @@ class _Delivery extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Text('₹249', style: man(14, h: 20 / 14).copyWith(decoration: TextDecoration.lineThrough, decorationColor: PdpC.text2)),
+                  Text('₹249', style: man(13).copyWith(decoration: TextDecoration.lineThrough, decorationColor: PdpC.text2)),
                   const SizedBox(width: 7),
                   Text.rich(
                     TextSpan(children: [
-                      TextSpan(text: 'Free', style: onest(18, h: 22 / 18, c: PdpC.blue600)),
-                      TextSpan(text: ' delivery', style: onest(18, h: 22 / 18)),
+                      TextSpan(text: 'Free', style: onest(15, c: PdpC.blue600)),
+                      TextSpan(text: ' delivery', style: onest(15)),
                     ]),
                   ),
                 ],
               ),
-              const SizedBox(height: 3),
-              Text(pin == PdpPin.deliver ? 'Sat, 2 Jan to HSR Layout' : 'Sat, 2 Jan if you buy today', style: man(14, h: 20 / 14)),
+              const SizedBox(height: 1),
+              Text(pin == PdpPin.deliver ? 'Sat, 2 Jan to HSR Layout' : 'Sat, 2 Jan if you buy today', style: man(12)),
             ],
     );
     final typing = pin == PdpPin.typing;
@@ -966,11 +961,11 @@ class _Delivery extends StatelessWidget {
               SizedBox(
                 height: 56,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 6, right: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Row(
                     children: [
-                      const Art3d(PdpArt.truck, size: 52),
-                      const SizedBox(width: 16),
+                      const Art3d(PdpArt.truck, size: 36),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 200),
@@ -985,18 +980,18 @@ class _Delivery extends StatelessWidget {
                             ? const SizedBox.shrink()
                             : Padding(
                                 key: ValueKey(checked),
-                                padding: const EdgeInsets.only(left: 16),
+                                padding: const EdgeInsets.only(left: 12),
                                 child: Pressable(
                                   onTap: onPincode,
                                   scale: 0.95,
                                   child: Container(
-                                    height: 42,
-                                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                                    height: 32,
+                                    padding: const EdgeInsets.only(left: 10, right: 12),
                                     decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(42)),
                                     child: Row(children: [
-                                      const VSvg('$pdpV/ic_pin.svg', size: 16, color: PdpC.ink),
+                                      const VSvg('$pdpV/ic_pin.svg', size: 14, color: PdpC.ink),
                                       const SizedBox(width: 4),
-                                      Text(checked.isEmpty ? 'Pincode' : checked, style: onest(14)),
+                                      Text(checked.isEmpty ? 'Pincode' : checked, style: onest(13)),
                                     ]),
                                   ),
                                 ),
@@ -1014,22 +1009,22 @@ class _Delivery extends StatelessWidget {
                 child: !typing
                     ? const SizedBox(width: double.infinity)
                     : Padding(
-                        padding: const EdgeInsets.only(top: 12),
+                        padding: const EdgeInsets.only(top: 10),
                         child: Container(
-                          height: 56,
-                          padding: const EdgeInsets.only(left: 18, right: 8),
+                          height: 46,
+                          padding: const EdgeInsets.only(left: 14, right: 6),
                           decoration: BoxDecoration(
                             color: PdpC.bg,
                             borderRadius: BorderRadius.circular(28),
-                            border: Border.all(color: PdpC.blue, width: 2),
+                            border: Border.all(color: PdpC.blue, width: 1.5),
                           ),
                           child: Row(
                             children: [
                               const VSvg('$pdpV/ic_pin.svg', size: 16, color: PdpC.ink),
                               const SizedBox(width: 10),
-                              Text(typed, style: onest(18, h: 22 / 18)),
+                              Text(typed, style: onest(15)),
                               const SizedBox(width: 2),
-                              const PdpCaret(height: 22),
+                              const PdpCaret(height: 18),
                               const Spacer(),
                               Pressable(
                                 onTap: onCheck,
@@ -1038,11 +1033,11 @@ class _Delivery extends StatelessWidget {
                                   duration: const Duration(milliseconds: 160),
                                   opacity: typed.length == 6 || typed.isEmpty ? 1 : 0.9,
                                   child: Container(
-                                    height: 40,
-                                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                                    height: 34,
+                                    padding: const EdgeInsets.symmetric(horizontal: 14),
                                     decoration: BoxDecoration(color: PdpC.blue, borderRadius: BorderRadius.circular(20)),
                                     alignment: Alignment.center,
-                                    child: Text('Check', style: onest(14, c: PdpC.bg)),
+                                    child: Text('Check', style: onest(13, c: PdpC.bg)),
                                   ),
                                 ),
                               ),
@@ -1055,13 +1050,13 @@ class _Delivery extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PdpRow(lead: const PdpArtTile(PdpArt.shield), gap: 14, title: 'Vingo checks it first', line: 'On Fri, 1 Jan, before it comes to you', trailing: _chev, onTap: onChecks),
-              const SizedBox(height: 14),
-              PdpRow(lead: const PdpArtTile(PdpArt.returns), gap: 14, title: 'Not as described? Reject it', line: 'Full refund if you reject it at your door', trailing: _chev, onTap: onReject),
+              PdpRow(lead: const PdpArtTile(PdpArt.shield, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Vingo checks it first', line: 'On Fri, 1 Jan, before it comes to you', trailing: _chev, onTap: onChecks),
+              const SizedBox(height: 11),
+              PdpRow(lead: const PdpArtTile(PdpArt.returns, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Not as described? Reject it', line: 'Full refund if you reject it at your door', trailing: _chev, onTap: onReject),
             ],
           ),
         ),
@@ -1069,7 +1064,7 @@ class _Delivery extends StatelessWidget {
     );
   }
 
-  static const _chev = VSvg('$pdpV/ic_chev18.svg', size: 18, color: PdpC.ink);
+  static const _chev = VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink);
 }
 
 class _Video extends StatelessWidget {
@@ -1095,11 +1090,11 @@ class _Video extends StatelessWidget {
                   const _InnerGlow(radius: 28),
                   Center(
                     child: Container(
-                      width: 72,
-                      height: 72,
+                      width: 52,
+                      height: 52,
                       decoration: const BoxDecoration(color: Color(0xDBFFFFFF), shape: BoxShape.circle),
                       alignment: Alignment.center,
-                      child: const Padding(padding: EdgeInsets.only(left: 3), child: VSvg('$pdpV/ic_play.svg', size: 29, color: PdpC.ink)),
+                      child: const Padding(padding: EdgeInsets.only(left: 2), child: VSvg('$pdpV/ic_play.svg', size: 21, color: PdpC.ink)),
                     ),
                   ),
                 ],
@@ -1108,18 +1103,18 @@ class _Video extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(20, 11, 20, 0),
+          child: SizedBox(height: 55, child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [Text('See it fly', style: pdpTitleL), const SizedBox(height: 2), Text('One video of the whole drone, 0:24', style: man(15, h: 21 / 15))],
+                  children: [Text('See it fly', style: pdpTitleL), const SizedBox(height: 2), Text('One video of the whole drone, 0:24', style: man(13))],
                 ),
               ),
               const VSvg('$pdpV/ic_sound.svg', size: 22, color: PdpC.ink),
             ],
-          ),
+          )),
         ),
       ],
     ),
@@ -1136,18 +1131,18 @@ class _SpecTiles extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 60,
-            height: 60,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: PdpC.tint),
+              borderRadius: BorderRadius.circular(16.1),
+              border: Border.all(color: PdpC.tint, width: 0.73),
               gradient: const LinearGradient(begin: Alignment(-0.3, -1), end: Alignment(0.3, 1), colors: [PdpC.tint, PdpC.blue50]),
             ),
             alignment: Alignment.center,
-            child: VSvg(icon, size: 28, color: PdpC.ink),
+            child: VSvg(icon, size: 20.5, color: PdpC.ink),
           ),
-          const SizedBox(height: 10),
-          Text(v, style: onest(14)),
+          const SizedBox(height: 8),
+          Text(v, style: onest(13)),
           Text(l, style: man(12)),
         ],
       ),
@@ -1188,11 +1183,11 @@ class _Scuff extends StatelessWidget {
             left: 80,
             top: 80,
             child: Container(
-              width: 26,
-              height: 26,
-              decoration: BoxDecoration(color: PdpC.blue, shape: BoxShape.circle, border: Border.all(color: PdpC.bg, width: 2)),
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(color: PdpC.blue, shape: BoxShape.circle, border: Border.all(color: PdpC.bg, width: 1.54)),
               alignment: Alignment.center,
-              child: const VSvg('$pdpV/ic_tick.svg', size: 13),
+              child: const VSvg('$pdpV/ic_tick.svg', size: 10),
             ),
           ),
         ],
@@ -1204,10 +1199,10 @@ class _Scuff extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       photo,
-      const SizedBox(height: 10),
-      Text(t, style: onest(15)),
+      const SizedBox(height: 8),
+      Text(t, style: onest(14)),
       const SizedBox(height: 1),
-      Text(l, style: man(13)),
+      Text(l, style: man(12)),
     ],
   );
 
@@ -1304,29 +1299,29 @@ class _Scuff extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(20, 11, 20, 0),
+          child: SizedBox(height: 55, child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [Text('One scuff on one leg', style: pdpTitleL), const SizedBox(height: 2), Text('The only flaw Farhan reported', style: man(15, h: 21 / 15))],
+                  children: [Text('One scuff on one leg', style: pdpTitleL), const SizedBox(height: 2), Text('The only flaw Farhan reported', style: man(13))],
                 ),
               ),
-              const SizedBox(width: 8),
-              const VSvg('$pdpV/ic_chev18.svg', size: 18, color: PdpC.ink),
+              const SizedBox(width: 6),
+              const VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink),
             ],
-          ),
+          )),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: _check(_photo('$pdpV/check_camera.jpg'), 'Camera', 'Clear, steady')),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(child: _check(_photo('$pdpV/hero.jpg', scale: 2.9412, dx: -1.7941, dy: -0.6765), 'Motors', 'All four smooth')),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(child: _check(_photo('$pdpV/check_batteries.jpg', scale: 2.2727, dx: -0.2273, dy: -1.0909), 'Batteries', 'Both hold charge')),
             ],
           ),
@@ -1357,7 +1352,7 @@ class _DetailsBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget cell(String l, String v) => Expanded(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(l, style: man(13)), const SizedBox(height: 1), Text(v, style: onest(15))]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(l, style: man(12)), const SizedBox(height: 1), Text(v, style: onest(14))]),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1371,8 +1366,8 @@ class _DetailsBlock extends StatelessWidget {
           Row(children: [cell('Bought', 'January 2026'), const SizedBox(width: 16), cell('Warranty', 'Until January 2027')]),
           const SizedBox(height: 16),
           Row(children: [cell('Repairs', 'None'), const SizedBox(width: 16), cell('In the box', 'Controller, 2 batteries')]),
-          const SizedBox(height: 18),
-          PdpButton(label: 'See all details', secondary: true, height: 48, onTap: onAll),
+          const SizedBox(height: 14),
+          PdpButton(label: 'See all details', secondary: true, height: 40, fontSize: 14, onTap: onAll),
         ],
       ),
     );
@@ -1393,33 +1388,33 @@ class _SellerBlock extends StatelessWidget {
           scale: 0.98,
           child: Row(
             children: [
-              ClipOval(child: Image.asset('$pdpV/farhan.jpg', width: 60, height: 60, fit: BoxFit.cover)),
-              const SizedBox(width: 14),
+              ClipOval(child: Image.asset('$pdpV/farhan.jpg', width: 44, height: 44, fit: BoxFit.cover)),
+              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(children: [
                       Text('Farhan', style: pdpTitleL),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 5),
                       Pressable(onTap: onSeal, child: const VSvg('$pdpV/ic_seal.svg', size: 20)),
                     ]),
                     const SizedBox(height: 2),
-                    Text('KYC and phone verified', style: man(14)),
+                    Text('KYC and phone verified', style: man(13)),
                   ],
                 ),
               ),
-              const VSvg('$pdpV/ic_chev18.svg', size: 18, color: PdpC.ink),
+              const VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink),
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        const PdpSellerStats(),
         const SizedBox(height: 12),
-        Text('“31 flights. Never crashed.”', style: onest(17)),
+        const PdpSellerStats(),
+        const SizedBox(height: 9),
+        Text('“31 flights. Never crashed.”', style: onest(15)),
         const SizedBox(height: 2),
-        Text('Selling because the trip is over.', style: man(14)),
-        const SizedBox(height: 16),
+        Text('Selling because the trip is over.', style: man(13)),
+        const SizedBox(height: 12),
         PdpAskRow(onAsk: onAsk),
       ],
     ),
@@ -1432,7 +1427,7 @@ class _ReviewsBlock extends StatelessWidget {
   const _ReviewsBlock({super.key, required this.controller});
   final ScrollController controller;
 
-  static const _w = 300.0, _gap = 10.0, _left = 16.0;
+  static const _w = 300.0, _gap = 8.0, _left = 16.0;
 
   /// Scroll offset that centres card [i] on a 402 screen (card 0 stays at the margin).
   static double snapFor(int i, [double view = 402]) => i == 0 ? 0 : _left + i * (_w + _gap) - (view - _w) / 2;
@@ -1444,7 +1439,7 @@ class _ReviewsBlock extends StatelessWidget {
       Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Text('Seller’s reviews', style: pdpTitleL)),
       const SizedBox(height: 14),
       SizedBox(
-        height: 158,
+        height: 136,
         child: LayoutBuilder(
           builder: (_, c) => ListView.separated(
             controller: controller,
@@ -1457,36 +1452,36 @@ class _ReviewsBlock extends StatelessWidget {
               final r = pdpSellerReviews[i];
               return PdpGlowBox(
                 width: _w,
-                radius: 28,
+                radius: 20,
                 line: PdpC.cardLine,
                 lineWidth: 1,
                 glows: const [
                   BoxShadow(color: Color(0x5983CAFE), blurRadius: 2, offset: Offset(0, -1)),
                   BoxShadow(color: Color(0x9EC1E5FF), blurRadius: 30),
                 ],
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+                padding: const EdgeInsets.fromLTRB(17, 14, 17, 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const PdpStars(),
-                    const SizedBox(height: 10),
-                    SizedBox(height: 48, child: Text(r.$3, maxLines: 2, style: pjs(18, FontWeight.w600, h: 24 / 18, ls: -0.36))),
+                    const SizedBox(height: 8),
+                    SizedBox(height: 40, child: Text(r.$3, maxLines: 2, style: pjs(15, FontWeight.w600, h: 20 / 15, ls: -0.36))),
                     const Spacer(),
                     Row(children: [
                       if (r.$4.isNotEmpty)
-                        ClipOval(child: Image.asset(r.$4, width: 32, height: 32, fit: BoxFit.cover))
+                        ClipOval(child: Image.asset(r.$4, width: 26, height: 26, fit: BoxFit.cover))
                       else
                         Container(
-                          width: 32,
-                          height: 32,
+                          width: 26,
+                          height: 26,
                           decoration: BoxDecoration(color: r.$5, shape: BoxShape.circle),
                           alignment: Alignment.center,
-                          child: Text(r.$1[0], style: onest(15)),
+                          child: Text(r.$1[0], style: onest(12)),
                         ),
-                      const SizedBox(width: 8),
-                      Text(r.$1, style: onest(14)),
-                      const SizedBox(width: 8),
-                      Text(r.$2, style: man(13)),
+                      const SizedBox(width: 6),
+                      Text(r.$1, style: onest(13)),
+                      const SizedBox(width: 6),
+                      Text(r.$2, style: man(12)),
                     ]),
                   ],
                 ),
@@ -1547,10 +1542,10 @@ class _PayingBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Paying and refunds', style: pdpTitleL),
-        const SizedBox(height: 16),
-        PdpRow(lead: const PdpArtTile(PdpArt.securePay), gap: 14, title: 'Pay online', line: 'At checkout, or within 48 hours if your bid is accepted', trailing: _Delivery._chev, onTap: onTap),
-        const SizedBox(height: 16),
-        PdpRow(lead: const PdpArtTile(PdpArt.returns), gap: 14, title: 'Refunds', line: '2–3 business days to UPI or wallet, 5–7 to card or net banking', trailing: _Delivery._chev, onTap: onTap),
+        const SizedBox(height: 12),
+        PdpRow(lead: const PdpArtTile(PdpArt.securePay, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Pay online', line: 'At checkout, or within 48 hours if your bid is accepted', trailing: _Delivery._chev, onTap: onTap),
+        const SizedBox(height: 12),
+        PdpRow(lead: const PdpArtTile(PdpArt.returns, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Refunds', line: '2–3 business days to UPI or wallet, 5–7 to card or net banking', trailing: _Delivery._chev, onTap: onTap),
       ],
     ),
   );
@@ -1566,7 +1561,7 @@ class _SectionHead extends StatelessWidget {
     child: Row(
       children: [
         Expanded(child: Text(title, style: pdpTitleL)),
-        Pressable(onTap: onLink, child: Text(link, style: onest(14, c: PdpC.text2))),
+        Pressable(onTap: onLink, child: Text(link, style: onest(13, c: PdpC.text2))),
       ],
     ),
   );
@@ -1587,13 +1582,13 @@ class _Rail extends StatelessWidget {
       _SectionHead(title: title, link: 'See all', onLink: onAll),
       const SizedBox(height: 14),
       SizedBox(
-        height: size + 48,
+        height: size + 44,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           itemCount: items.length,
-          separatorBuilder: (_, _) => SizedBox(width: size > 120 ? 12 : 12),
+          separatorBuilder: (_, _) => SizedBox(width: size > 120 ? 9 : 8),
           itemBuilder: (_, i) {
             final it = items[i];
             return Pressable(
@@ -1604,12 +1599,13 @@ class _Rail extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.asset(it.$4, width: size, height: size, fit: BoxFit.cover)),
-                    const SizedBox(height: 8),
-                    Text(it.$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: size > 120 ? man(14, c: PdpC.ink) : onest(13)),
+                    ClipRRect(borderRadius: BorderRadius.circular(28), child: Image.asset(it.$4, width: size, height: size, fit: BoxFit.cover)),
+                    const SizedBox(height: 6),
+                    Text(it.$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: size > 120 ? man(13, c: PdpC.ink) : onest(12)),
+                    SizedBox(height: size > 120 ? 2 : 1),
                     Row(children: [
-                      Text(pdpRs(it.$2), style: onest(size > 120 ? 16 : 15)),
-                      if (showOff) ...[const SizedBox(width: 6), Text(it.$3, style: onest(11, c: PdpC.blue600))],
+                      Text(pdpRs(it.$2), style: pjs(14, FontWeight.w700, h: 1.26)),
+                      if (showOff) ...[const SizedBox(width: 5), Text(it.$3, style: onest(12, c: PdpC.blue600))],
                     ]),
                   ],
                 ),
@@ -1644,21 +1640,21 @@ class _QuestionsState extends State<_Questions> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Questions', style: pdpTitleL),
-        const SizedBox(height: 6),
+        const SizedBox(height: 3),
         for (var i = 0; i < _qs.length; i++) ...[
           Pressable(
             scale: 1,
             onTap: () => setState(() => _open = _open == i ? -1 : i),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: 11),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(children: [
-                    Expanded(child: Text(_qs[i].$1, style: onest(15))),
+                    Expanded(child: Text(_qs[i].$1, style: onest(14))),
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),
-                      child: VSvg(_open == i ? '$pdpV/ic_minus.svg' : '$pdpV/ic_plus.svg', key: ValueKey(_open == i), size: 18, color: PdpC.ink),
+                      child: VSvg(_open == i ? '$pdpV/ic_minus.svg' : '$pdpV/ic_plus.svg', key: ValueKey(_open == i), size: 16, color: PdpC.ink),
                     ),
                   ]),
                   AnimatedSize(
@@ -1666,14 +1662,14 @@ class _QuestionsState extends State<_Questions> {
                     curve: Curves.easeOutCubic,
                     alignment: Alignment.topCenter,
                     child: _open == i
-                        ? Padding(padding: const EdgeInsets.only(top: 8), child: Text(_qs[i].$2, style: man(14)))
+                        ? Padding(padding: const EdgeInsets.only(top: 5), child: Text(_qs[i].$2, style: man(13)))
                         : const SizedBox(width: double.infinity),
                   ),
                 ],
               ),
             ),
           ),
-          if (i < _qs.length - 1) const SizedBox(height: 1, child: ColoredBox(color: PdpC.line)),
+          if (i < _qs.length - 1) const SizedBox(height: 1, child: ColoredBox(color: Color(0xFFEBEBEB))),
         ],
       ],
     ),
@@ -1690,10 +1686,10 @@ class _ReportRow extends StatelessWidget {
       children: [
         Pressable(
           onTap: onTap,
-          child: Row(children: [const VSvg('$pdpV/ic_flag.svg', size: 16, color: PdpC.text2), const SizedBox(width: 6), Text('Report listing', style: man(14))]),
+          child: Row(children: [const VSvg('$pdpV/ic_flag.svg', size: 16, color: PdpC.text2), const SizedBox(width: 5), Text('Report listing', style: man(13))]),
         ),
         const Spacer(),
-        Text('VNG-47820', style: man(13)),
+        Text('VNG-47820', style: man(12)),
       ],
     ),
   );

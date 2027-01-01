@@ -30,7 +30,7 @@ class _Top extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title!, style: line == null ? pjs(20, FontWeight.w600, h: 1.2, ls: -0.4) : onest(16)),
+                  Text(title!, style: line == null ? pjs(22, FontWeight.w600, h: 1.2, ls: -0.44) : onest(15)),
                   if (line != null) Text(line!, style: man(13)),
                 ],
               ),
@@ -294,59 +294,59 @@ class _AddAddressPageState extends State<AddAddressPage> {
               Pressable(
                 onTap: () => _fields[0].$3.text = '560102',
                 child: Row(children: [
-                  const Art3d(PdpArt.pin, size: 44),
-                  const SizedBox(width: 14),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Use my current location', style: onest(16)), Text('Or fill it in below', style: man(14))])),
-                  const VSvg('$pdpV/ic_chev18.svg', size: 18, color: PdpC.ink),
+                  const Art3d(PdpArt.pin, size: 32),
+                  const SizedBox(width: 11),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Use my current location', style: onest(14)), Text('Or fill it in below', style: man(13))])),
+                  const VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink),
                 ]),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
               for (var i = 0; i < _fields.length; i++) ...[
-                Text(_fields[i].$1, style: onest(13)),
-                const SizedBox(height: 8),
+                Text(_fields[i].$1, style: onest(12)),
+                const SizedBox(height: 6),
                 Container(
-                  height: 52,
+                  height: 46,
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: _focus[i].hasFocus ? PdpC.blue : PdpC.line, width: 1.5),
                   ),
                   alignment: Alignment.centerLeft,
                   child: EditableText(
                     controller: _fields[i].$3,
                     focusNode: _focus[i],
-                    style: man(16, c: PdpC.ink),
+                    style: man(14, c: PdpC.ink),
                     cursorColor: PdpC.blue,
                     backgroundCursorColor: PdpC.text3,
                     keyboardType: i == 0 || i == 3 ? TextInputType.number : TextInputType.text,
                   ),
                 ),
                 if (_fields[i].$3.text.isEmpty && !_focus[i].hasFocus)
-                  Transform.translate(offset: const Offset(19, -37), child: IgnorePointer(child: Text(_fields[i].$2, style: man(16, c: PdpC.text3))))
+                  Transform.translate(offset: const Offset(19, -33), child: IgnorePointer(child: Text(_fields[i].$2, style: man(14, c: PdpC.text3))))
                 else
                   const SizedBox(height: 0),
-                SizedBox(height: _fields[i].$3.text.isEmpty && !_focus[i].hasFocus ? 0 : 18),
+                SizedBox(height: _fields[i].$3.text.isEmpty && !_focus[i].hasFocus ? 0 : 14),
               ],
-              Text('Save as', style: onest(13)),
-              const SizedBox(height: 10),
+              Text('Save as', style: onest(12)),
+              const SizedBox(height: 6),
               Row(children: [
                 for (var i = 0; i < 3; i++) ...[
                   Pressable(
                     onTap: () => setState(() => _as = i),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
-                      height: 40,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      height: 34,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
                       decoration: BoxDecoration(
                         color: i == _as ? PdpC.tint : PdpC.blue50,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: i == _as ? PdpC.blue : const Color(0x00000000), width: 1.5),
                       ),
                       alignment: Alignment.center,
-                      child: Text(const ['Home', 'Work', 'Other'][i], style: onest(14)),
+                      child: Text(const ['Home', 'Work', 'Other'][i], style: onest(13)),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                 ],
               ]),
             ],
@@ -378,10 +378,10 @@ class _ReviewBidPageState extends State<PdpReviewBidPage> {
   Widget build(BuildContext context) {
     final l = widget.listing;
     Widget money(String a, String b, {bool total = false}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: EdgeInsets.symmetric(vertical: total ? 9 : 5),
       child: Row(children: [
-        Expanded(child: Text(a, style: total ? onest(16) : man(15, c: PdpC.text2))),
-        Text(b, style: total ? pjs(22, FontWeight.w700, h: 1.2) : onest(15)),
+        Expanded(child: Text(a, style: total ? onest(14) : man(13, c: PdpC.text2))),
+        Text(b, style: total ? pjs(18, FontWeight.w700, h: 1.2, ls: -0.36) : pjs(14, FontWeight.w600, h: 17 / 14)),
       ]),
     );
     return _page(
@@ -395,34 +395,34 @@ class _ReviewBidPageState extends State<PdpReviewBidPage> {
               physics: const BouncingScrollPhysics(),
               children: [
                 PdpProductLine(photo: l.thumb, title: l.title, line: 'Like new, asking ${pdpRs(l.price)}'),
-                const SizedBox(height: 18),
-                Text('Your bid', style: man(14)),
+                const SizedBox(height: 14),
+                Text('Your bid', style: man(13)),
                 Row(children: [
-                  Expanded(child: AnimatedSwitcher(duration: const Duration(milliseconds: 200), layoutBuilder: (c, p) => Stack(alignment: Alignment.centerLeft, children: [...p, ?c]), child: Text(pdpRs(_a), key: ValueKey(_a), style: pdpAmount()))),
+                  Expanded(child: AnimatedSwitcher(duration: const Duration(milliseconds: 200), layoutBuilder: (c, p) => Stack(alignment: Alignment.centerLeft, children: [...p, ?c]), child: Text(pdpRs(_a), key: ValueKey(_a), style: pjs(32, FontWeight.w700, h: 39 / 32, ls: -0.96)))),
                   Pressable(
                     onTap: () async {
                       final v = await widget.onEdit(_a);
                       if (v != null && mounted) setState(() => _a = v.clamp(100, l.price - 100));
                     },
                     child: Container(
-                      height: 36,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(18)),
+                      height: 34,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(17)),
                       alignment: Alignment.center,
-                      child: Text('Edit', style: onest(14)),
+                      child: Text('Edit', style: onest(13)),
                     ),
                   ),
                 ]),
                 const PdpRule(),
-                const PdpRow(lead: Art3d(PdpArt.home, size: 44), gap: 14, title: 'Home', line: '12, 4th Cross, HSR Layout, 560102', trailing: VSvg('$pdpV/ic_chev18.svg', size: 18, color: PdpC.ink)),
-                const SizedBox(height: 16),
-                const PdpRow(lead: Art3d(PdpArt.truck, size: 44), gap: 14, title: 'At your door 2 days after you pay', line: 'Vingo checks it before it comes to you'),
+                const PdpRow(lead: Art3d(PdpArt.home, size: 32), gap: 11, title: 'Home', line: '12, 4th Cross, HSR Layout, 560102', trailing: VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink)),
+                const SizedBox(height: 12),
+                const PdpRow(lead: Art3d(PdpArt.truck, size: 32), gap: 11, title: 'At your door 2 days after you pay', line: 'Vingo checks it before it comes to you'),
                 const PdpRule(),
                 money('Your bid', pdpRs(_a)),
                 const PdpFreeDelivery(),
                 money('Total if it’s picked', pdpRs(_a), total: true),
                 const PdpRule(),
-                const PdpRow(lead: Art3d(PdpArt.shield, size: 44), gap: 14, title: 'Nothing is charged now', line: 'If Farhan picks your bid, you have 48 hours to pay. You can withdraw until then.'),
+                const PdpRow(lead: Art3d(PdpArt.shield, size: 32), gap: 11, title: 'Nothing is charged now', line: 'If Farhan picks your bid, you have 48 hours to pay. You can withdraw until then.'),
               ],
             ),
           ),
@@ -489,18 +489,18 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
                 child: AnimatedBuilder(
                   animation: _c,
                   builder: (_, c) => Transform.scale(scale: Curves.elasticOut.transform((_c.value / 0.7).clamp(0.0, 1.0)), child: c),
-                  child: const Art3d(PdpArt.check, size: 80),
+                  child: const Art3d(PdpArt.check, size: 64),
                 ),
               ),
               const SizedBox(height: 14),
-              _in(0.15, Text(widget.title, style: pjs(34, FontWeight.w600, h: 1.2, ls: -0.68))),
-              _in(0.2, Text(widget.line, style: man(16))),
-              const SizedBox(height: 22),
+              _in(0.15, Text(widget.title, style: pjs(26, FontWeight.w600, h: 1.2, ls: -0.52))),
+              _in(0.2, Text(widget.line, style: man(14))),
+              const SizedBox(height: 18),
               _in(0.28, PdpProductLine(photo: widget.l.thumb, title: widget.l.title, line: widget.productLine)),
               const PdpRule(),
-              _in(0.36, Text('What happens next', style: pjs(20, FontWeight.w600, h: 1.2, ls: -0.4))),
-              const SizedBox(height: 16),
-              _in(0.42, PdpSteps(steps: widget.steps, gap: 16)),
+              _in(0.36, Text('What happens next', style: pdpTitleL)),
+              const SizedBox(height: 12),
+              _in(0.42, PdpSteps(steps: widget.steps)),
             ],
           ),
         ),
@@ -602,10 +602,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final l = widget.listing;
     final m = _methods[_m];
     Widget money(String a, String b, {bool total = false}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: EdgeInsets.symmetric(vertical: total ? 9 : 5),
       child: Row(children: [
-        Expanded(child: Text(a, style: total ? onest(16) : man(15, c: PdpC.text2))),
-        Text(b, style: total ? pjs(22, FontWeight.w700, h: 1.2) : onest(15)),
+        Expanded(child: Text(a, style: total ? onest(14) : man(13, c: PdpC.text2))),
+        Text(b, style: total ? pjs(18, FontWeight.w700, h: 1.2, ls: -0.36) : pjs(14, FontWeight.w600, h: 17 / 14)),
       ]),
     );
     return _page(
@@ -620,23 +620,23 @@ class _CheckoutPageState extends State<CheckoutPage> {
               children: [
                 PdpProductLine(photo: l.thumb, title: l.title, line: 'Like new, from Farhan'),
                 const PdpRule(),
-                const PdpRow(lead: Art3d(PdpArt.home, size: 44), gap: 14, title: 'Home', line: '12, 4th Cross, HSR Layout, 560102'),
-                const SizedBox(height: 14),
-                const PdpRow(lead: Art3d(PdpArt.truck, size: 44), gap: 14, title: 'Sat, 2 Jan', line: 'Vingo checks it on Fri, 1 Jan'),
-                const SizedBox(height: 14),
+                const PdpRow(lead: Art3d(PdpArt.home, size: 32), gap: 11, title: 'Home', line: '12, 4th Cross, HSR Layout, 560102'),
+                const SizedBox(height: 12),
+                const PdpRow(lead: Art3d(PdpArt.truck, size: 32), gap: 11, title: 'Sat, 2 Jan', line: 'Vingo checks it on Fri, 1 Jan'),
+                const SizedBox(height: 12),
                 PdpRow(
-                  lead: const Art3d(PdpArt.securePay, size: 44),
-                  gap: 14,
+                  lead: const Art3d(PdpArt.securePay, size: 32),
+                  gap: 11,
                   title: m.$1,
                   line: m.$3,
-                  trailing: Pressable(onTap: _change, child: Text('Change', style: onest(14, c: PdpC.blue600))),
+                  trailing: Pressable(onTap: _change, child: Text('Change', style: onest(13, c: PdpC.blue600))),
                 ),
                 const PdpRule(),
                 money('Price', pdpRs(widget.amount)),
                 const PdpFreeDelivery(),
                 money('You pay', pdpRs(widget.amount), total: true),
                 const PdpRule(),
-                const PdpRow(lead: Art3d(PdpArt.returns, size: 44), gap: 14, title: 'Not as described? Reject it', line: 'Full refund if you reject it at your door'),
+                const PdpRow(lead: Art3d(PdpArt.returns, size: 32), gap: 11, title: 'Not as described? Reject it', line: 'Full refund if you reject it at your door'),
               ],
             ),
           ),
@@ -672,33 +672,33 @@ class _PayWithPageState extends State<PayWithPage> {
                   onTap: () => setState(() => _m = i),
                   scale: 0.99,
                   child: SizedBox(
-                    height: 58,
+                    height: 56,
                     child: Row(children: [
                       Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(14)),
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(14.3)),
                         alignment: Alignment.center,
-                        child: VSvg(_icons[i], size: 20, color: PdpC.ink),
+                        child: VSvg(_icons[i], size: 18, color: PdpC.ink),
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: 11),
                       Expanded(
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(_methods[i].$1, style: onest(16)),
+                          Text(_methods[i].$1, style: onest(14)),
                           if (_methods[i].$2.isNotEmpty) Text(_methods[i].$2, style: man(13)),
                         ]),
                       ),
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _m == i ? PdpC.blue : PdpC.text3, width: _m == i ? 6 : 1.5)),
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _m == i ? PdpC.blue : PdpC.text3, width: _m == i ? 5.5 : 1.5)),
                       ),
                     ]),
                   ),
                 ),
               const SizedBox(height: 12),
-              Text('No cash on delivery.', style: man(14)),
+              Text('No cash on delivery.', style: man(12)),
             ],
           ),
         ),
@@ -739,31 +739,31 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(children: [
-                ClipOval(child: Image.asset('$pdpV/farhan.jpg', width: 86, height: 86, fit: BoxFit.cover)),
-                const SizedBox(width: 14),
+                ClipOval(child: Image.asset('$pdpV/farhan.jpg', width: 72, height: 72, fit: BoxFit.cover)),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Text('Farhan', style: pjs(28, FontWeight.w600, h: 1.2, ls: -0.56)),
+                      Text('Farhan', style: pjs(22, FontWeight.w600, h: 1.2, ls: -0.44)),
                       const SizedBox(width: 6),
-                      Pressable(onTap: widget.onVerified, child: const VSvg('$pdpV/ic_seal.svg', size: 22)),
+                      Pressable(onTap: widget.onVerified, child: const VSvg('$pdpV/ic_seal.svg', size: 18)),
                     ]),
-                    Text('KYC and phone verified', style: man(14)),
-                    Text('2 months on Vingo', style: man(14)),
+                    Text('KYC and phone verified', style: man(13)),
+                    Text('2 months on Vingo', style: man(13)),
                   ]),
                 ),
               ]),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
               const PdpSellerStats(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 14),
               PdpAskRow(onAsk: widget.onAsk),
-              const SizedBox(height: 22),
+              const SizedBox(height: 18),
               Row(children: [
                 _tab('Selling 4', !_reviews, () => setState(() => _reviews = false)),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 _tab('Reviews 11', _reviews, () => setState(() => _reviews = true)),
               ]),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 260),
                 child: _reviews
@@ -773,16 +773,16 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
                         crossAxisCount: 2,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        mainAxisSpacing: 16,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 175 / 228,
+                        mainAxisSpacing: 14,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 176 / 220,
                         children: [
                           for (final it in _items)
                             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               AspectRatio(aspectRatio: 1, child: ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.asset(it.$4, fit: BoxFit.cover))),
-                              const SizedBox(height: 10),
-                              Text(it.$1, maxLines: 1, style: man(14, c: PdpC.ink)),
-                              Row(children: [Text(pdpRs(it.$2), style: onest(17)), const SizedBox(width: 6), Text(it.$3, style: onest(11, c: PdpC.blue600))]),
+                              const SizedBox(height: 6),
+                              Text(it.$1, maxLines: 1, style: man(13, c: PdpC.ink)),
+                              Row(children: [Text(pdpRs(it.$2), style: pjs(14, FontWeight.w700, h: 1.26)), const SizedBox(width: 6), Text(it.$3, style: onest(12, c: PdpC.blue600))]),
                             ]),
                         ],
                       ),
@@ -799,11 +799,11 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
     onTap: onTap,
     child: AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(color: on ? PdpC.blue : PdpC.blue50, borderRadius: BorderRadius.circular(20)),
+      height: 34,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(color: on ? PdpC.blue : PdpC.blue50, borderRadius: BorderRadius.circular(17)),
       alignment: Alignment.center,
-      child: Text(t, style: onest(14, c: on ? PdpC.bg : PdpC.ink)),
+      child: Text(t, style: onest(13, c: on ? PdpC.bg : PdpC.ink)),
     ),
   );
 }
@@ -813,15 +813,15 @@ class PdpFreeDelivery extends StatelessWidget {
   const PdpFreeDelivery({super.key});
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
+    padding: const EdgeInsets.symmetric(vertical: 5),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Expanded(child: Text('Delivery', style: man(15, c: PdpC.text2))),
-        Text('₹249', style: man(15, c: PdpC.ink).copyWith(decoration: TextDecoration.lineThrough, decorationColor: PdpC.ink)),
-        Text(' ', style: onest(15)),
-        Text('Free', style: onest(18, c: PdpC.blue600)),
+        Expanded(child: Text('Delivery', style: man(13, c: PdpC.text2))),
+        Text('₹249', style: pjs(13, FontWeight.w500, h: 18 / 13).copyWith(decoration: TextDecoration.lineThrough, decorationColor: PdpC.ink)),
+        Text(' ', style: onest(13)),
+        Text('Free', style: onest(15, c: PdpC.blue600)),
       ],
     ),
   );

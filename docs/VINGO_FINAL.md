@@ -110,10 +110,10 @@ light colours (`PdpC` in `pdp_kit.dart`) and stay light in dark mode.
 
 Files: `general_pdp.dart` (page, header, bottom bar, states, flows), `pdp_sheets.dart` (`PdpSheets`: every popup),
 `pdp_pages.dart` (photos, video, add an address, review your bid, bid placed, checkout, pay with, it's yours, seller
-profile), `pdp_model.dart` (demo listing, bids, reviews), `pdp_kit.dart` (tokens, buttons, slider — knob 52, haptic
+profile), `pdp_model.dart` (demo listing, bids, reviews), `pdp_kit.dart` (tokens, buttons, slider — 48 high, knob 40, haptic
 at 82 % — and the sheet route: 32 corners, 40 × 5 handle, 20 side padding, 45 % ink scrim, closes by X / swipe / tap outside).
 
-Deep links `?page=`: `pdp-general`, `pdp-general-product`, `pdp-scrolled` (white header), `pdp-loading` (47),
+Deep links `?page=`: `pdp-general`, `pdp-general-product`, `pdp-scrolled` (white header), `pdp-at&y=<px>` (any scroll position, QA), `pdp-loading` (47),
 `pdp-saved` (07), `pdp-sold`, `pdp-no-bids`, `pdp-you-lead`, `pdp-you-outbid`, `pdp-bid-picked`, `pdp-photos`,
 `pdp-photos-scuff` (04/05), `pdp-video` (06), `pdp-place-bid` (09–11), `pdp-type` (12), `pdp-deliver-to` (13),
 `pdp-add-address` (14), `pdp-review-bid` (15), `pdp-bid-placed` (16), `pdp-your-bid`, `pdp-your-bid-outbid` (19/20),

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'bid/checkout/checkout_flow.dart';
 import 'category/category_debug.dart';
@@ -48,6 +49,8 @@ final Map<String, Widget Function(BuildContext)> pdpDebugPages = {
   'pdp-general-product': (_) => const GeneralPdpScreen(
     title: 'Sony WH-1000XM4', price: '₹14,500', was: '₹24,990', photo: 'assets/vingo/home/photo_speakers.jpg'),
   'pdp-scrolled': (_) => const GeneralPdpScreen(scrollTo: 560),
+  // Any scroll position of the full page for QA: ?page=pdp-at&y=1500
+  'pdp-at': (_) => GeneralPdpScreen(scrollTo: double.tryParse(kIsWeb ? Uri.base.queryParameters['y'] ?? '' : '') ?? 0, simulate: false),
   'pdp-photos': (_) => PhotoViewerPage(photos: const PdpListing().photos),
   'pdp-photos-scuff': (_) => PhotoViewerPage(photos: const PdpListing().photos, initial: 3),
   'pdp-video': (_) => const VideoPage(),
