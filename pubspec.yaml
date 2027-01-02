@@ -32,6 +32,7 @@ flutter:
     - assets/vingo/home/
     - assets/vingo/events/
     - assets/vingo/bid/
+    - assets/vingo/bids/
     # Categories (Figma "Dev handoff · Categories")
     - assets/vingo/category/
     - assets/vingo/chips/
