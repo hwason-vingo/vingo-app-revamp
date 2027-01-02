@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../theme.dart';
 import '../widgets/primitives.dart';
 import 'pdp_kit.dart';
 import 'pdp_model.dart';
@@ -357,7 +358,7 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
     final mq = MediaQuery.of(context);
     final top = mq.padding.top;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: PdpC.ui,
       child: ColoredBox(
         color: PdpC.bg,
         child: Stack(
@@ -534,6 +535,19 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
             child: Image.asset(_l.photos[i].asset, fit: BoxFit.cover),
           ),
         ),
+        // Dark only: veil/canvas-72 → 0 over the top 24 % so the status bar and header read.
+        if (VTheme.dark)
+          const Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: 96,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xB80F0F11), Color(0x000F0F11)])),
+              ),
+            ),
+          ),
         Positioned(left: 0, right: 0, bottom: 14, child: Center(child: _Dots(n: _l.photos.length, i: _page))),
       ],
     ),
@@ -555,11 +569,11 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
                 onTap: _s.condition,
                 child: Row(
                   children: [
-                    const Art3d(PdpArt.check, size: 18),
+                    Art3d(PdpArt.check, size: 18),
                     const SizedBox(width: 4),
                     Text(_l.condition, style: onest(13)),
                     const SizedBox(width: 4),
-                    const VSvg('$pdpV/ic_chev14.svg', size: 12, color: PdpC.ink),
+                    VSvg('$pdpV/ic_chev14.svg', size: 12, color: PdpC.ink),
                   ],
                 ),
               ),
@@ -576,7 +590,7 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
               decoration: BoxDecoration(color: PdpC.blue, borderRadius: BorderRadius.circular(18)),
-              child: Text('${_l.off}% off', style: onest(13, c: PdpC.bg)),
+              child: Text('${_l.off}% off', style: onest(13, c: PdpC.onColour)),
             ),
           ],
         ),
@@ -617,12 +631,12 @@ class _GeneralPdpScreenState extends State<GeneralPdpScreen> {
         opacity: _loading ? 0 : 1,
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 19),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.bottomCenter,
               end: Alignment.topCenter,
               stops: [0, 0.7, 1],
-              colors: [PdpC.bg, PdpC.bg, Color(0x00FFFFFF)],
+              colors: [PdpC.bg, PdpC.bg, PdpC.bg.withValues(alpha: 0)],
             ),
           ),
           child: AnimatedSwitcher(duration: const Duration(milliseconds: 260), child: KeyedSubtree(key: ValueKey('${widget.sold}$_standing'), child: bar)),
@@ -677,10 +691,10 @@ class _HeartPill extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 13),
       decoration: BoxDecoration(
-        color: frosted ? const Color(0xC7FFFFFF) : PdpC.blue50,
+        color: frosted ? PdpC.frost : PdpC.blue50,
         borderRadius: BorderRadius.circular(40),
-        border: frosted ? Border.all(color: PdpC.bg) : null,
-        boxShadow: frosted ? const [BoxShadow(color: Color(0x14000000), offset: Offset(0, 4), blurRadius: 14)] : null,
+        border: frosted ? Border.all(color: PdpC.frostLine) : null,
+        boxShadow: frosted ? [BoxShadow(color: PdpC.frostShadow, offset: const Offset(0, 4), blurRadius: 14)] : null,
       ),
       child: Row(
         children: [
@@ -698,7 +712,7 @@ class _HeartPill extends StatelessWidget {
             builder: (_, s, c) => Transform.scale(scale: s, child: c),
             child: saved
                 ? const VSvg('$pdpV/ic_heart.svg', size: 18, color: Color(0xFFF2364B))
-                : const VSvg('$pdpV/ic_heart.svg', size: 18, color: PdpC.ink),
+                : VSvg('$pdpV/ic_heart.svg', size: 18, color: PdpC.ink),
           ),
         ],
       ),
@@ -749,7 +763,7 @@ class _SavedToastState extends State<_SavedToast> with SingleTickerProviderState
             child: Container(
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              color: const Color(0xE6FFFFFF),
+              color: PdpC.pick(const Color(0xE6FFFFFF), const Color(0xE61A1A1D)),
               child: Row(
                 children: [
                   const VSvg('$pdpV/ic_heart.svg', size: 16, color: Color(0xFFF2364B)),
@@ -787,7 +801,7 @@ class _BidCard extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: PdpC.bg, width: 2),
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a[i].$2, a[i].$3]),
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: PdpC.avatar(a[i].$2, a[i].$3), stops: PdpC.avatarStops()),
               ),
               alignment: Alignment.center,
               child: Text(a[i].$1, style: VFontOnestBold.s11),
@@ -838,7 +852,7 @@ class _BidCard extends StatelessWidget {
               if (avatars.isNotEmpty) ...[const SizedBox(width: 10), _avatars(avatars)],
               const SizedBox(width: 10),
               if (link.isNotEmpty) ...[Text(link, style: onest(13)), const SizedBox(width: 4)],
-              const VSvg('$pdpV/ic_chev14.svg', size: 14, color: PdpC.ink),
+              VSvg('$pdpV/ic_chev14.svg', size: 14, color: PdpC.ink),
             ],
           ),
         ),
@@ -849,7 +863,7 @@ class _BidCard extends StatelessWidget {
 
 /// Small bold initials in the bid avatars (Onest Bold 11).
 abstract final class VFontOnestBold {
-  static final s11 = onest(12.83, h: 1.35).copyWith(fontWeight: FontWeight.w700);
+  static TextStyle get s11 => onest(12.83, h: 1.35).copyWith(fontWeight: FontWeight.w700);
 }
 
 /// 46 Sold: the bid card says it's gone.
@@ -858,7 +872,7 @@ class _SoldCard extends StatelessWidget {
   Widget build(BuildContext context) => _BidBox(
     child: Row(
       children: [
-        const Art3d(PdpArt.stateGone, size: 36),
+        Art3d(PdpArt.stateGone, size: 36),
         const SizedBox(width: 10),
         Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -880,7 +894,7 @@ class _BidBox extends StatelessWidget {
     radius: 20,
     line: PdpC.blue200,
     lineWidth: 1,
-    glows: const [BoxShadow(color: Color(0xBFC2E5FF), blurRadius: 14)],
+    glows: [BoxShadow(color: PdpC.pick(const Color(0xBFC2E5FF), const Color(0x8C345288)), blurRadius: 14)],
     padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
     child: child,
   );
@@ -957,33 +971,33 @@ class _Delivery extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Row(
                     children: [
-                      const Art3d(PdpArt.truck, size: 36),
+                      Art3d(PdpArt.truck, size: 36),
                       const SizedBox(width: 12),
                       Expanded(
                         child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
+                          duration: Duration(milliseconds: 200),
                           layoutBuilder: (c, prev) => Stack(alignment: Alignment.centerLeft, children: [...prev, ?c]),
                           child: text,
                         ),
                       ),
                       AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 200),
+                        duration: Duration(milliseconds: 200),
                         transitionBuilder: (c, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: 0.9, end: 1.0).animate(a), child: c)),
                         child: typing
-                            ? const SizedBox.shrink()
+                            ? SizedBox.shrink()
                             : Padding(
                                 key: ValueKey(checked),
-                                padding: const EdgeInsets.only(left: 12),
+                                padding: EdgeInsets.only(left: 12),
                                 child: Pressable(
                                   onTap: onPincode,
                                   scale: 0.95,
                                   child: Container(
                                     height: 32,
-                                    padding: const EdgeInsets.only(left: 10, right: 12),
+                                    padding: EdgeInsets.only(left: 10, right: 12),
                                     decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(42)),
                                     child: Row(children: [
-                                      const VSvg('$pdpV/ic_pin.svg', size: 14, color: PdpC.ink),
-                                      const SizedBox(width: 4),
+                                      VSvg('$pdpV/ic_pin.svg', size: 14, color: PdpC.ink),
+                                      SizedBox(width: 4),
                                       Text(checked.isEmpty ? 'Pincode' : checked, style: onest(13)),
                                     ]),
                                   ),
@@ -1000,12 +1014,12 @@ class _Delivery extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 alignment: Alignment.topCenter,
                 child: !typing
-                    ? const SizedBox(width: double.infinity)
+                    ? SizedBox(width: double.infinity)
                     : Padding(
-                        padding: const EdgeInsets.only(top: 10),
+                        padding: EdgeInsets.only(top: 10),
                         child: Container(
                           height: 46,
-                          padding: const EdgeInsets.only(left: 14, right: 6),
+                          padding: EdgeInsets.only(left: 14, right: 6),
                           decoration: BoxDecoration(
                             color: PdpC.bg,
                             borderRadius: BorderRadius.circular(28),
@@ -1013,24 +1027,24 @@ class _Delivery extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              const VSvg('$pdpV/ic_pin.svg', size: 16, color: PdpC.ink),
-                              const SizedBox(width: 10),
+                              VSvg('$pdpV/ic_pin.svg', size: 16, color: PdpC.ink),
+                              SizedBox(width: 10),
                               Text(typed, style: onest(15)),
-                              const SizedBox(width: 2),
-                              const PdpCaret(height: 18),
-                              const Spacer(),
+                              SizedBox(width: 2),
+                              PdpCaret(height: 18),
+                              Spacer(),
                               Pressable(
                                 onTap: onCheck,
                                 scale: 0.95,
                                 child: AnimatedOpacity(
-                                  duration: const Duration(milliseconds: 160),
+                                  duration: Duration(milliseconds: 160),
                                   opacity: typed.length == 6 || typed.isEmpty ? 1 : 0.9,
                                   child: Container(
                                     height: 34,
-                                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                                    padding: EdgeInsets.symmetric(horizontal: 14),
                                     decoration: BoxDecoration(color: PdpC.blue, borderRadius: BorderRadius.circular(20)),
                                     alignment: Alignment.center,
-                                    child: Text('Check', style: onest(13, c: PdpC.bg)),
+                                    child: Text('Check', style: onest(13, c: PdpC.onColour)),
                                   ),
                                 ),
                               ),
@@ -1043,13 +1057,13 @@ class _Delivery extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+          padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PdpRow(lead: const PdpArtTile(PdpArt.shield, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Vingo checks it first', line: 'On Fri, 1 Jan, before it comes to you', trailing: _chev, onTap: onChecks),
-              const SizedBox(height: 11),
-              PdpRow(lead: const PdpArtTile(PdpArt.returns, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Not as described? Reject it', line: 'Full refund if you reject it at your door', trailing: _chev, onTap: onReject),
+              PdpRow(lead: PdpArtTile(PdpArt.shield, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Vingo checks it first', line: 'On Fri, 1 Jan, before it comes to you', trailing: _chev, onTap: onChecks),
+              SizedBox(height: 11),
+              PdpRow(lead: PdpArtTile(PdpArt.returns, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Not as described? Reject it', line: 'Full refund if you reject it at your door', trailing: _chev, onTap: onReject),
             ],
           ),
         ),
@@ -1057,7 +1071,7 @@ class _Delivery extends StatelessWidget {
     );
   }
 
-  static const _chev = VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink);
+  static Widget get _chev => VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink);
 }
 
 class _Video extends StatelessWidget {
@@ -1087,7 +1101,7 @@ class _Video extends StatelessWidget {
                       height: 52,
                       decoration: const BoxDecoration(color: Color(0xDBFFFFFF), shape: BoxShape.circle),
                       alignment: Alignment.center,
-                      child: const Padding(padding: EdgeInsets.only(left: 2), child: VSvg('$pdpV/ic_play.svg', size: 21, color: PdpC.ink)),
+                      child: Padding(padding: EdgeInsets.only(left: 2), child: VSvg('$pdpV/ic_play.svg', size: 21, color: VC.onLightColour)),
                     ),
                   ),
                 ],
@@ -1105,7 +1119,7 @@ class _Video extends StatelessWidget {
                   children: [Text('See it fly', style: pdpTitleL), const SizedBox(height: 2), Text('One video of the whole drone, 0:24', style: man(13))],
                 ),
               ),
-              const VSvg('$pdpV/ic_sound.svg', size: 22, color: PdpC.ink),
+              VSvg('$pdpV/ic_sound.svg', size: 22, color: PdpC.ink),
             ],
           )),
         ),
@@ -1128,8 +1142,8 @@ class _SpecTiles extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16.1),
-              border: Border.all(color: PdpC.tint, width: 0.73),
-              gradient: const LinearGradient(begin: Alignment(-0.3, -1), end: Alignment(0.3, 1), colors: [PdpC.tint, PdpC.blue50]),
+              border: Border.all(color: PdpC.artLine, width: 0.73),
+              gradient: LinearGradient(begin: Alignment(-0.3, -1), end: Alignment(0.3, 1), colors: PdpC.artWash, stops: PdpC.artWashStops),
             ),
             alignment: Alignment.center,
             child: VSvg(icon, size: 20.5, color: PdpC.ink),
@@ -1227,7 +1241,7 @@ class _Scuff extends StatelessWidget {
                         child: Container(
                           width: 44,
                           height: 44,
-                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: PdpC.bg, width: 2)),
+                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: PdpC.onColour, width: 2)),
                         ),
                       ),
                       // Magnifier: the same photo at 1150, centred on the scuff.
@@ -1240,7 +1254,7 @@ class _Scuff extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: PdpC.bg,
-                            border: Border.all(color: PdpC.bg, width: 4),
+                            border: Border.all(color: PdpC.onColour, width: 4),
                             boxShadow: _lift,
                           ),
                           child: ClipOval(
@@ -1262,7 +1276,7 @@ class _Scuff extends StatelessWidget {
                           height: 108,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: PdpC.bg, width: 3),
+                            border: Border.all(color: PdpC.onColour, width: 3),
                             boxShadow: _lift,
                           ),
                           child: ClipRRect(
@@ -1302,7 +1316,7 @@ class _Scuff extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              const VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink),
+              VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink),
             ],
           )),
         ),
@@ -1332,7 +1346,7 @@ class _PointerPainter extends CustomPainter {
     Offset(0, size.height),
     Offset(size.width, 0),
     Paint()
-      ..color = PdpC.bg
+      ..color = PdpC.onColour
       ..strokeWidth = 2,
   );
   @override
@@ -1397,7 +1411,7 @@ class _SellerBlock extends StatelessWidget {
                   ],
                 ),
               ),
-              const VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink),
+              VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink),
             ],
           ),
         ),
@@ -1536,9 +1550,9 @@ class _PayingBlock extends StatelessWidget {
       children: [
         Text('Paying and refunds', style: pdpTitleL),
         const SizedBox(height: 12),
-        PdpRow(lead: const PdpArtTile(PdpArt.securePay, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Pay online', line: 'At checkout, or within 48 hours if your bid is accepted', trailing: _Delivery._chev, onTap: onTap),
+        PdpRow(lead: PdpArtTile(PdpArt.securePay, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Pay online', line: 'At checkout, or within 48 hours if your bid is accepted', trailing: _Delivery._chev, onTap: onTap),
         const SizedBox(height: 12),
-        PdpRow(lead: const PdpArtTile(PdpArt.returns, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Refunds', line: '2–3 business days to UPI or wallet, 5–7 to card or net banking', trailing: _Delivery._chev, onTap: onTap),
+        PdpRow(lead: PdpArtTile(PdpArt.returns, size: 40, art: 25.7, radius: 14.3), gap: 11, titleSize: 14, lineSize: 13, title: 'Refunds', line: '2–3 business days to UPI or wallet, 5–7 to card or net banking', trailing: _Delivery._chev, onTap: onTap),
       ],
     ),
   );
@@ -1679,7 +1693,7 @@ class _ReportRow extends StatelessWidget {
       children: [
         Pressable(
           onTap: onTap,
-          child: Row(children: [const VSvg('$pdpV/ic_flag.svg', size: 16, color: PdpC.text2), const SizedBox(width: 5), Text('Report listing', style: man(13))]),
+          child: Row(children: [VSvg('$pdpV/ic_flag.svg', size: 16, color: PdpC.text2), const SizedBox(width: 5), Text('Report listing', style: man(13))]),
         ),
         const Spacer(),
         Text('VNG-47820', style: man(12)),

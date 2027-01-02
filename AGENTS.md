@@ -23,7 +23,8 @@ Only the **Dev handoff** pages are final; every other page is exploration and mu
 | Dev handoff · Final homepage | 714:15 | `lib/vingo/home`, `lib/vingo/shell` |
 | Dev handoff - Final Events | 1327:16078 | `lib/vingo/events`, `lib/vingo/bid` |
 | Dev handoff · Categories | 2056:3709 | `lib/vingo/category` |
-| Dev handoff PDP (light only, mock) | 3077:26696 | `lib/vingo/pdp` |
+| Dev handoff PDP (light, mock) | 3077:26696 | `lib/vingo/pdp` |
+| Dev handoff · PDP dark mode | 3376:10899 | `lib/vingo/pdp` (PdpC / PdpArt dark values) |
 
 **Pixel fidelity is the point.** Every size, colour, radius, font, shadow and motion timing comes from those pages.
 When a page gains new frames, build them here, on `main`.

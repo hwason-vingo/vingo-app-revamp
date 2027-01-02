@@ -85,7 +85,7 @@ class PdpSheets {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              const Art3d(PdpArt.stateBid, size: 44),
+              Art3d(PdpArt.stateBid, size: 44),
               const SizedBox(width: 14),
               Expanded(child: Text('You weren’t charged. Here are a few like it.', style: man(13))),
             ]),
@@ -124,7 +124,7 @@ class PdpSheets {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _AmountCard(top: 'Highest bid', amount: pdpHighest, bottom: 'Rohan, 2 min ago', art: PdpArt.gavel),
+            _AmountCard(top: 'Highest bid', amount: pdpHighest, bottom: 'Rohan, 2 min ago', art: PdpArt.gavel),
             const SizedBox(height: 6),
             for (var i = 1; i < pdpBids.length; i++) _BidRow(rank: i + 1, bid: pdpBids[i]),
             const SizedBox(height: 14),
@@ -157,14 +157,14 @@ class PdpSheets {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final r in const [
+            for (final r in [
               ('It’s the same drone', 'Model, colour and parts match the listing'),
               ('The flaws match', 'One scuff on one leg, nothing new'),
               ('It works as listed', 'Camera, motors and both batteries'),
               ('Everything is in the box', 'Controller and 2 batteries'),
             ])
-              Padding(padding: const EdgeInsets.only(bottom: 12), child: PdpRow(lead: const PdpTick(size: 20), gap: 9, title: r.$1, line: r.$2)),
-            const SizedBox(height: 14),
+              Padding(padding: EdgeInsets.only(bottom: 12), child: PdpRow(lead: PdpTick(size: 20), gap: 9, title: r.$1, line: r.$2)),
+            SizedBox(height: 14),
             Text('If something doesn’t match, we tell you and you get a full refund.', style: man(12)),
           ],
         ),
@@ -176,7 +176,7 @@ class PdpSheets {
   /// 31 Not as described? Reject it.
   Future<void> reject() => _info(
     title: 'Not as described? Reject it',
-    steps: const [
+    steps: [
       (PdpArt.package, 'Open it at your door', 'Take your time and look it over'),
       (PdpArt.returns, 'Hand it back if it’s not right', 'Tell the delivery person why'),
       (PdpArt.securePay, 'Get a full refund', '2–3 business days to UPI or wallet, 5–7 to card or net banking'),
@@ -187,7 +187,7 @@ class PdpSheets {
   /// 34 Paying.
   Future<void> paying() => _info(
     title: 'Paying',
-    steps: const [
+    steps: [
       (PdpArt.securePay, 'UPI, card, net banking or wallet', 'No cash on delivery'),
       (PdpArt.gavel, 'Bidding is free', 'Pay within 48 hours if your bid is picked'),
       (PdpArt.returns, 'Refunds go back the same way', '2–3 business days to UPI or wallet, 5–7 to card or net banking'),
@@ -298,7 +298,7 @@ class PdpSheets {
                       decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(22)),
                       child: Row(children: [
                         Expanded(child: Text(q, style: onest(14))),
-                        Transform.rotate(angle: 2.356, child: const VSvg('$pdpV/ic_back.svg', size: 13, color: PdpC.ink)),
+                        Transform.rotate(angle: 2.356, child: VSvg('$pdpV/ic_back.svg', size: 13, color: PdpC.ink)),
                       ]),
                     ),
                   ),
@@ -322,7 +322,7 @@ class PdpSheets {
       builder: (c) => PdpSheet(
         title: 'Thanks, we’ll check it',
         body: Row(children: [
-          const Art3d(PdpArt.check, size: 48),
+          Art3d(PdpArt.check, size: 48),
           const SizedBox(width: 11),
           Expanded(child: Text('Our team looks at every report. We’ll message you when it’s done.', style: man(13))),
         ]),
@@ -338,7 +338,7 @@ class PdpSheets {
       builder: (c) => PdpSheet(
         title: 'Payment didn’t go through',
         body: Row(children: [
-          const Art3d(PdpArt.statePayment, size: 44),
+          Art3d(PdpArt.statePayment, size: 44),
           const SizedBox(width: 15),
           Expanded(
             child: Text('You weren’t charged. If money left your account, it comes back in 2–3 business days to UPI or wallet, 5–7 to card or net banking.', style: man(13)),
@@ -402,7 +402,7 @@ class PdpAskRow extends StatelessWidget {
           height: 40,
           padding: const EdgeInsets.symmetric(horizontal: 17),
           decoration: BoxDecoration(color: PdpC.blue50, borderRadius: BorderRadius.circular(20)),
-          child: Row(children: [const VSvg('$pdpV/ic_whatsapp.svg', size: 20, color: PdpC.ink), const SizedBox(width: 6), Text('Ask Farhan', style: onest(14))]),
+          child: Row(children: [VSvg('$pdpV/ic_whatsapp.svg', size: 20, color: PdpC.ink), const SizedBox(width: 6), Text('Ask Farhan', style: onest(14))]),
         ),
       ),
       const SizedBox(width: 9),
@@ -460,8 +460,8 @@ class _AmountCard extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(20, 11, 16, 12),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: const Color(0xFFC4E6FF)),
-      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [PdpC.tint, PdpC.blue50]),
+      border: Border.all(color: PdpC.pick(const Color(0xFFC4E6FF), const Color(0x2E98B0D6))),
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: PdpC.artWash, stops: PdpC.artWashStops),
     ),
     child: Row(
       children: [
@@ -496,7 +496,7 @@ class _BidRow extends StatelessWidget {
         Container(
           width: 32,
           height: 32,
-          decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [bid.a, bid.b])),
+          decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: PdpC.avatar(bid.a, bid.b), stops: PdpC.avatarStops())),
           alignment: Alignment.center,
           child: Text(bid.initial, style: onest(bid.you ? 10 : 12)),
         ),
@@ -510,7 +510,7 @@ class _BidRow extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: bid.you ? 0 : 0),
       padding: EdgeInsets.symmetric(horizontal: bid.you ? 14 : 0),
       decoration: bid.you
-          ? BoxDecoration(color: const Color(0xFFF2F9FF), borderRadius: BorderRadius.circular(20), border: Border.all(color: PdpC.tint))
+          ? BoxDecoration(color: PdpC.pick(const Color(0xFFF2F9FF), const Color(0xFF1A243D)), borderRadius: BorderRadius.circular(20), border: Border.all(color: PdpC.pick(PdpC.tint, const Color(0xFF243C5E))))
           : null,
       child: row,
     );
@@ -689,7 +689,7 @@ class _PlaceBidState extends State<_PlaceBid> with SingleTickerProviderStateMixi
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text('Jump to ${pdpRs((h + 500).clamp(0, _ask))}', style: onest(13)),
                       const SizedBox(width: 6),
-                      Transform.flip(flipX: true, child: const VSvg('$pdpV/ic_back.svg', size: 14, color: PdpC.ink)),
+                      Transform.flip(flipX: true, child: VSvg('$pdpV/ic_back.svg', size: 14, color: PdpC.ink)),
                     ]),
                   )
                 : Text(atAsk ? 'Buy it now and it’s yours, no waiting' : 'You pay only if Farhan picks your bid', style: man(13)),
@@ -774,7 +774,7 @@ class _Ruler extends CustomPainter {
     // Needle: 6 × 40, white 2 ring and a soft blue glow.
     final r = RRect.fromRectAndRadius(Rect.fromLTWH(cx - 3, tickTop, 6, tickBottom - tickTop + 4), const Radius.circular(6));
     c.drawRRect(r.inflate(6), Paint()..color = const Color(0x8031A7FE)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-    c.drawRRect(r.inflate(2), Paint()..color = PdpC.bg);
+    c.drawRRect(r.inflate(2), Paint()..color = PdpC.sheet);
     c.drawRRect(r, Paint()..color = PdpC.blue);
   }
 
@@ -806,7 +806,7 @@ class PdpKeypad extends StatelessWidget {
               child: Container(
                 height: 46,
                 margin: const EdgeInsets.all(4),
-                decoration: BoxDecoration(color: k == '<' ? const Color(0x00000000) : PdpC.bg, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: k == '<' ? const Color(0x00000000) : PdpC.key, borderRadius: BorderRadius.circular(10)),
                 alignment: Alignment.center,
                 child: k == '<' ? const _BackspaceGlyph() : Text(k, style: pjs(24, FontWeight.w500, h: 1.2)),
               ),
@@ -832,7 +832,7 @@ class _BackspaceGlyph extends StatelessWidget {
     height: 16,
     child: DecoratedBox(
       decoration: BoxDecoration(border: Border.all(color: PdpC.ink, width: 1.5), borderRadius: BorderRadius.circular(3)),
-      child: const Center(child: Text('×', style: TextStyle(fontSize: 12, height: 1, color: PdpC.ink))),
+      child: Center(child: Text('×', style: TextStyle(fontSize: 12, height: 1, color: PdpC.ink))),
     ),
   );
 }
@@ -959,7 +959,7 @@ class _DeliverToState extends State<_DeliverTo> {
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(children: [const SizedBox(width: 10), const VSvg('$pdpV/ic_plus.svg', size: 18, color: PdpC.ink), const SizedBox(width: 10), Text('Add a new address', style: onest(14))]),
+              child: Row(children: [const SizedBox(width: 10), VSvg('$pdpV/ic_plus.svg', size: 18, color: PdpC.ink), const SizedBox(width: 10), Text('Add a new address', style: onest(14))]),
             ),
           ),
         ],
@@ -994,7 +994,7 @@ class _Condition extends StatelessWidget {
                   Positioned(
                     left: x + 94,
                     top: 128,
-                    child: Container(width: 44, height: 44, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: PdpC.bg, width: 2))),
+                    child: Container(width: 44, height: 44, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: PdpC.onColour, width: 2))),
                   ),
                   Positioned(
                     left: x + 188,
@@ -1005,7 +1005,7 @@ class _Condition extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: PdpC.bg,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: PdpC.bg, width: 4),
+                        border: Border.all(color: PdpC.onColour, width: 4),
                         boxShadow: const [BoxShadow(color: Color(0x380D2640), blurRadius: 24, offset: Offset(0, 8))],
                       ),
                       child: ClipRRect(
@@ -1039,7 +1039,7 @@ class _Condition extends StatelessWidget {
                   height: 34,
                   decoration: BoxDecoration(color: g == 'Like new' ? PdpC.blue : PdpC.blue50, borderRadius: BorderRadius.circular(17)),
                   alignment: Alignment.center,
-                  child: Text(g, style: onest(13, c: g == 'Like new' ? PdpC.bg : PdpC.ink)),
+                  child: Text(g, style: onest(13, c: g == 'Like new' ? PdpC.onColour : PdpC.ink)),
                 ),
               ),
               if (g != 'Fair') const SizedBox(width: 5),
@@ -1133,7 +1133,7 @@ class _LinePainter extends CustomPainter {
     Offset(0, size.height),
     Offset(size.width, 0),
     Paint()
-      ..color = PdpC.bg
+      ..color = PdpC.onColour
       ..strokeWidth = 2,
   );
   @override

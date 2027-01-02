@@ -9,54 +9,93 @@ import '../widgets/primitives.dart';
 /// pinned light tokens, text styles, the bottom-sheet route and sheet scaffold, buttons, the
 /// slider and small rows.
 ///
-/// Light only. The handoff has no dark frame, so every colour here is a const Figma light value
-/// (not a VC getter) and the pages keep their light look when the app is in dark mode.
+/// Light and dark: the light values are the Dev handoff PDP (3077:26696), the dark values the
+/// "Dev handoff · PDP dark mode" page (3376:10899). Each token follows [VTheme.mode].
 
-// ── Pinned light tokens (Figma vg/color/* light values) ────────────────────
 abstract final class PdpC {
-  static const bg = Color(0xFFFFFFFF); // bg/primary
-  static const ink = Color(0xFF1A1A1A); // text/primary
-  static const text2 = Color(0xFF5E5E5E); // text/secondary
-  static const text3 = Color(0xFF8C8C8C);
-  static const blue = Color(0xFF31A7FE); // brand/blue/500, surface/block/blue
-  static const blue600 = Color(0xFF2889D0); // brand/blue/600 (saving, links)
-  static const blue200 = Color(0xFF83CAFE); // brand/blue/200
-  static const tint = Color(0xFFC1E5FF); // surface/tint/blue
-  static const blue50 = Color(0xFFE6F1FF); // tint/blue-50 (secondary buttons, close)
-  static const cardLine = Color(0xFFCDEAFF); // review card border
-  static const wash = Color(0xFFCCEAFF); // bid card wash (top)
-  static const line = Color(0xFFEDEDED);
+  static T _p<T>(T l, T d) => VTheme.pick(l, d);
+  static T pick<T>(T l, T d) => VTheme.pick(l, d);
+  static Color get bg => _p(const Color(0xFFFFFFFF), const Color(0xFF0F0F11)); // bg/primary
+  static Color get sheet => _p(const Color(0xFFFFFFFF), const Color(0xFF1A1A1D)); // sheet/bg
+  static Color get ink => _p(const Color(0xFF1A1A1A), const Color(0xFFF5F5F7)); // text/primary
+  static Color get text2 => _p(const Color(0xFF5E5E5E), const Color(0xFFB4B4BD)); // text/secondary
+  static Color get text3 => _p(const Color(0xFF8C8C8C), const Color(0xFF8E8E98)); // text/tertiary
+  static const onColour = Color(0xFFFFFFFF); // text/on-colour (white on blue, on photos)
+  static const blue = Color(0xFF31A7FE); // brand/blue/500, surface/block/blue (unchanged)
+  static Color get blue600 => _p(const Color(0xFF2889D0), const Color(0xFF9DC1FF)); // saving, links → accent/blue
+  static Color get blue200 => _p(const Color(0xFF83CAFE), const Color(0xFF466AA4)); // brand/blue/200 → deep-blue/700
+  static Color get tint => _p(const Color(0xFFC1E5FF), const Color(0xFF1A243D)); // surface/tint/blue
+  static Color get blue50 => _p(const Color(0xFFE6F1FF), const Color(0xFF1A243D)); // secondary buttons, close
+  static Color get cardLine => _p(const Color(0xFFCDEAFF), const Color(0xFF466AA4)); // card border → deep-blue/700
+  static Color get wash => _p(const Color(0xFFCCEAFF), const Color(0xFF1A1A1D)); // bid card wash
+  static Color get line => _p(const Color(0xFFEDEDED), const Color(0xFF2E2E33)); // border/subtle
   static const dot = Color(0x331A1A1A);
   static const star = Color(0xFFFFB800);
-  static const scrim = Color(0x731A1A1A); // bg/inverse @ 45 %
-  static const skeleton = Color(0xFFE6F1FF);
+  static Color get scrim => _p(const Color(0x731A1A1A), const Color(0xA3000000)); // bg/scrim
+  static Color get skeleton => _p(const Color(0xFFE6F1FF), const Color(0xFF29292D));
+  static Color get grabber => _p(const Color(0xFF1A1A1A), const Color(0xFF5C5C66)); // sheet/grabber
+  static Color get key => _p(const Color(0xFFFFFFFF), const Color(0xFF243C5E)); // keypad key → deep-blue/900
+  static Color get frost => _p(const Color(0xC7FFFFFF), const Color(0xB80F0F11)); // header circles → veil/canvas-72
+  static Color get frostLine => _p(const Color(0xFFFFFFFF), const Color(0x1AFFFFFF)); // veil/white-10
+  static Color get frostShadow => _p(const Color(0x14000000), const Color(0x66000000));
+  static Color get card => _p(const Color(0xFFFFFFFF), const Color(0xFF1A1A1D)); // boxed cards → bg/secondary
+
+  /// Blue wash behind 3D art: tint → blue-50 in light; the deep-blue ramp in dark
+  /// (start/blue, deep-blue 950 / 900 / 700 at 0 / 30 / 65 / 100 %).
+  static List<Color> get artWash => _p(
+    [tint, blue50],
+    const [Color(0xFF10151B), Color(0xFF1A243D), Color(0xFF243C5E), Color(0xFF466AA4)],
+  );
+  static List<double>? get artWashStops => _p(null, const [0, 0.3, 0.65, 1]);
+  static Color get artLine => _p(tint, const Color(0x1F98B0D6));
+
+  /// Avatar gradient: the light pair, or in dark the matching deep ramp.
+  static List<Color> avatar(Color a, Color b) {
+    if (!VTheme.dark) return [a, b];
+    return switch (b.toARGB32()) {
+      0xFF0ACE82 => const [Color(0xFF0A1B11), Color(0xFF0F2E1C), Color(0xFF164C28), Color(0xFF1C8B46)],
+      0xFFA875F4 => const [Color(0xFF181121), Color(0xFF271C3A), Color(0xFF3D2C63), Color(0xFF6B50BB)],
+      0xFFFFDA2A => const [Color(0xFF17180A), Color(0xFF2A240C), Color(0xFF5D530E), Color(0xFF7D6912)],
+      // Pink and orange have no PDP dark frame; same ramp shape on the deep-pink / deep-orange hues.
+      0xFFF472B6 => const [Color(0xFF1F0F13), Color(0xFF38191F), Color(0xFF5E2634), Color(0xFFA13A5E)],
+      0xFFFF9447 => const [Color(0xFF1F140A), Color(0xFF3A2410), Color(0xFF6B3F14), Color(0xFFA85E1C)],
+      _ => const [Color(0xFF10151B), Color(0xFF1A243D), Color(0xFF243C5E), Color(0xFF466AA4)],
+    };
+  }
+
+  static List<double>? avatarStops() => _p(null, const [0, 0.3, 0.65, 1]);
+
+  /// Status bar icons: dark on the light page, light on the dark page.
+  static SystemUiOverlayStyle get ui => _p(SystemUiOverlayStyle.dark, SystemUiOverlayStyle.light);
 }
 
 const pdpA = 'assets/vingo/pdp';
 const pdpV = 'assets/vingo/pdp/v3';
 
-/// Vingo 3D / Light (soft glow set) used on the PDP.
+/// Vingo 3D / Light (soft glow set) used on the PDP; Vingo 3D / Dark in dark mode.
 abstract final class PdpArt {
-  static const gavel = '$pdpV/i3d_gavel.png';
-  static const check = '$pdpV/i3d_check.png';
-  static const truck = '$pdpV/i3d_truck.png';
-  static const shield = '$pdpV/i3d_shield.png';
-  static const returns = '$pdpV/i3d_returns.png';
-  static const securePay = '$pdpV/i3d_securepay.png';
-  static const home = '$pdpV/i3d_home.png';
-  static const package = '$pdpV/i3d_package.png';
-  static const pin = '$pdpV/i3d_pin.png';
-  static const handshake = '$pdpV/i3d_handshake.png';
-  static const stateGone = 'assets/vingo/states/3d_gone.png';
-  static const stateAlert = 'assets/vingo/states/3d_alert.png';
-  static const stateBid = 'assets/vingo/states/3d_bid.png';
-  static const stateLocation = 'assets/vingo/states/3d_location.png';
-  static const statePayment = 'assets/vingo/states/3d_payment.png';
+  static String _v(String n) => VTheme.dark ? '$pdpV/i3d_${n}_dark.png' : '$pdpV/i3d_$n.png';
+  static String _s(String n) => VTheme.dark ? 'assets/vingo/states/3d_${n}_dark.png' : 'assets/vingo/states/3d_$n.png';
+  static String get gavel => _v('gavel');
+  static String get check => _v('check');
+  static String get truck => _v('truck');
+  static String get shield => _v('shield');
+  static String get returns => _v('returns');
+  static String get securePay => _v('securepay');
+  static String get home => _v('home');
+  static String get package => _v('package');
+  static String get pin => _v('pin');
+  static String get handshake => _v('handshake');
+  static String get stateGone => _s('gone');
+  static String get stateAlert => _s('alert');
+  static String get stateBid => _s('bid');
+  static const stateLocation = 'assets/vingo/states/3d_location.png'; // no dark variant in the handoff
+  static String get statePayment => _s('payment');
 }
 
-TextStyle pjs(double s, FontWeight w, {Color c = PdpC.ink, double? h, double? ls}) => VFont.pjs(s, w, c, height: h, ls: ls);
-TextStyle man(double s, {Color c = PdpC.text2, double h = 1.4, FontWeight w = FontWeight.w500}) => VFont.manrope(s, w, c, height: h);
-TextStyle onest(double s, {Color c = PdpC.ink, double h = 1.2}) => VFont.onest(s, FontWeight.w600, c, height: h);
+TextStyle pjs(double s, FontWeight w, {Color? c, double? h, double? ls}) => VFont.pjs(s, w, c ?? PdpC.ink, height: h, ls: ls);
+TextStyle man(double s, {Color? c, double h = 1.4, FontWeight w = FontWeight.w500}) => VFont.manrope(s, w, c ?? PdpC.text2, height: h);
+TextStyle onest(double s, {Color? c, double h = 1.2}) => VFont.onest(s, FontWeight.w600, c ?? PdpC.ink, height: h);
 
 /// Section titles on the page (20 semibold, −2 %), matched to the Events PDP.
 TextStyle get pdpTitleL => pjs(20, FontWeight.w600, h: 1.2, ls: -0.4);
@@ -96,10 +135,10 @@ class PdpCircle extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: frosted ? const Color(0xC7FFFFFF) : PdpC.blue50,
+        color: frosted ? PdpC.frost : PdpC.blue50,
         shape: BoxShape.circle,
-        border: frosted ? Border.all(color: PdpC.bg) : null,
-        boxShadow: frosted ? const [BoxShadow(color: Color(0x14000000), offset: Offset(0, 4), blurRadius: 14)] : null,
+        border: frosted ? Border.all(color: PdpC.frostLine) : null,
+        boxShadow: frosted ? [BoxShadow(color: PdpC.frostShadow, offset: const Offset(0, 4), blurRadius: 14)] : null,
       ),
       alignment: Alignment.center,
       child: VSvg(icon, size: iconSize, color: PdpC.ink),
@@ -131,8 +170,8 @@ class PdpButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[VSvg(icon!, size: 20, color: secondary ? PdpC.ink : PdpC.bg), const SizedBox(width: 8)],
-            Text(label, style: onest(fontSize, c: secondary ? PdpC.ink : PdpC.bg)),
+            if (icon != null) ...[VSvg(icon!, size: 20, color: secondary ? PdpC.ink : PdpC.onColour), const SizedBox(width: 8)],
+            Text(label, style: onest(fontSize, c: secondary ? PdpC.ink : PdpC.onColour)),
           ],
         ),
       ),
@@ -237,7 +276,7 @@ class _PdpSliderState extends State<PdpSlider> with SingleTickerProviderStateMix
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.only(right: 14),
-                          child: Text(widget.label, maxLines: 1, style: onest(16, c: PdpC.bg)),
+                          child: Text(widget.label, maxLines: 1, style: onest(16, c: PdpC.onColour)),
                         ),
                       ),
                     ),
@@ -259,9 +298,9 @@ class _PdpSliderState extends State<PdpSlider> with SingleTickerProviderStateMix
                     width: _knob,
                     height: _knob,
                     child: Container(
-                      decoration: const BoxDecoration(color: PdpC.bg, shape: BoxShape.circle),
+                      decoration: const BoxDecoration(color: PdpC.onColour, shape: BoxShape.circle),
                       alignment: Alignment.center,
-                      child: VSvg('$pdpV/ic_slider_arrow.svg', size: widget.height / 3, color: PdpC.ink),
+                      child: VSvg('$pdpV/ic_slider_arrow.svg', size: widget.height / 3, color: VC.onLightColour),
                     ),
                   ),
                 ],
@@ -347,7 +386,7 @@ class _SheetHostState extends State<_SheetHost> with SingleTickerProviderStateMi
     final mq = MediaQuery.of(context);
     final maxH = mq.size.height - 88; // tall sheets stop 88 below the top of the screen
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: PdpC.ui,
       child: AnimatedBuilder(
         animation: Listenable.merge([_pos, _drag]),
         builder: (context, child) {
@@ -361,7 +400,7 @@ class _SheetHostState extends State<_SheetHost> with SingleTickerProviderStateMi
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: _close,
-                  child: Opacity(opacity: scrim, child: const ColoredBox(color: PdpC.scrim)),
+                  child: Opacity(opacity: scrim, child: ColoredBox(color: PdpC.scrim)),
                 ),
               ),
               Positioned(left: 0, right: 0, bottom: 0, child: Transform.translate(offset: Offset(0, dy), child: child)),
@@ -387,15 +426,15 @@ class _SheetHostState extends State<_SheetHost> with SingleTickerProviderStateMi
             key: _key,
             constraints: BoxConstraints(maxHeight: maxH),
             child: Container(
-              decoration: const BoxDecoration(
-                color: PdpC.bg,
+              decoration: BoxDecoration(
+                color: PdpC.sheet,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
               ),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   // Extra white below so the spring overshoot never shows a gap.
-                  const Positioned(left: 0, right: 0, bottom: -60, height: 60, child: ColoredBox(color: PdpC.bg)),
+                  Positioned(left: 0, right: 0, bottom: -60, height: 60, child: ColoredBox(color: PdpC.sheet)),
                   MediaQuery.removePadding(context: context, removeTop: true, child: _SheetClose(onClose: _close, child: widget.child)),
                   Positioned(
                     left: 0,
@@ -405,7 +444,7 @@ class _SheetHostState extends State<_SheetHost> with SingleTickerProviderStateMi
                       child: Container(
                         width: 40,
                         height: 5,
-                        decoration: BoxDecoration(color: PdpC.ink, borderRadius: BorderRadius.circular(3)),
+                        decoration: BoxDecoration(color: PdpC.grabber, borderRadius: BorderRadius.circular(3)),
                       ),
                     ),
                   ),
@@ -511,9 +550,9 @@ class PdpArtDisc extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       shape: BoxShape.circle,
-      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [PdpC.tint, PdpC.blue50]),
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: PdpC.artWash, stops: PdpC.artWashStops),
     ),
     alignment: Alignment.center,
     child: Art3d(asset, size: size * 0.615),
@@ -531,8 +570,8 @@ class PdpArtTile extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: PdpC.tint, width: 0.71),
-      gradient: const LinearGradient(begin: Alignment(-0.3, -1), end: Alignment(0.3, 1), colors: [PdpC.tint, PdpC.blue50]),
+      border: Border.all(color: PdpC.artLine, width: 0.71),
+      gradient: LinearGradient(begin: Alignment(-0.3, -1), end: Alignment(0.3, 1), colors: PdpC.artWash, stops: PdpC.artWashStops),
     ),
     alignment: Alignment.center,
     child: Art3d(asset, size: art),
@@ -548,7 +587,7 @@ class PdpSteps extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     children: [
       // 2 surface/tint/blue connector behind the discs (17 from the left, 18 below the top).
-      const Positioned(left: 17, top: 18, bottom: 18, width: 2, child: DecoratedBox(decoration: BoxDecoration(color: PdpC.tint, borderRadius: BorderRadius.all(Radius.circular(4))))),
+      Positioned(left: 17, top: 18, bottom: 18, width: 2, child: DecoratedBox(decoration: BoxDecoration(color: PdpC.tint, borderRadius: BorderRadius.all(Radius.circular(4))))),
       Column(
         children: [
           for (var i = 0; i < steps.length; i++)
@@ -604,7 +643,7 @@ class PdpTick extends StatelessWidget {
     height: size,
     decoration: const BoxDecoration(color: PdpC.blue, shape: BoxShape.circle),
     alignment: Alignment.center,
-    child: VSvg('$pdpV/ic_tick.svg', size: size / 2, color: PdpC.bg),
+    child: VSvg('$pdpV/ic_tick.svg', size: size / 2, color: PdpC.onColour),
   );
 }
 
@@ -627,7 +666,7 @@ class PdpRule extends StatelessWidget {
   final double pad;
   @override
   Widget build(BuildContext context) =>
-      Padding(padding: EdgeInsets.symmetric(vertical: pad), child: const SizedBox(height: 1, child: ColoredBox(color: PdpC.line)));
+      Padding(padding: EdgeInsets.symmetric(vertical: pad), child: SizedBox(height: 1, child: ColoredBox(color: PdpC.line)));
 }
 
 /// 48 product thumb + name + line (sheet headers: Place a bid, Withdraw, Ask Farhan…).
@@ -703,7 +742,7 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(color: PdpC.ink, borderRadius: BorderRadius.circular(14)),
-            child: Text(widget.text, style: man(13, c: PdpC.bg, w: FontWeight.w600)),
+            child: Text(widget.text, style: man(13, c: PdpC.onColour, w: FontWeight.w600)),
           ),
         ),
       ),
@@ -753,7 +792,7 @@ class _GlowPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rr = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
-    canvas.drawRRect(rr, Paint()..color = PdpC.bg);
+    canvas.drawRRect(rr, Paint()..color = PdpC.card);
     for (final g in glows) {
       canvas.save();
       canvas.clipRRect(rr);

@@ -44,7 +44,7 @@ class _Top extends StatelessWidget {
 }
 
 Widget _page({required Widget child, Widget? bottom}) => AnnotatedRegion<SystemUiOverlayStyle>(
-  value: SystemUiOverlayStyle.dark,
+  value: PdpC.ui,
   child: ColoredBox(
     color: PdpC.bg,
     child: Builder(
@@ -103,7 +103,7 @@ class _PhotoViewerPageState extends State<PhotoViewerPage> {
                           child: Container(
                             width: 130,
                             height: 130,
-                            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: PdpC.bg, width: 2)),
+                            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: PdpC.onColour, width: 2)),
                           ),
                         ),
                     ]),
@@ -212,8 +212,8 @@ class _VideoPageState extends State<VideoPage> with SingleTickerProviderStateMix
                   decoration: const BoxDecoration(color: PdpC.blue, shape: BoxShape.circle),
                   alignment: Alignment.center,
                   child: _t.isAnimating
-                      ? Row(mainAxisSize: MainAxisSize.min, children: [for (var i = 0; i < 2; i++) Container(width: 5, height: 18, margin: const EdgeInsets.symmetric(horizontal: 2.5), decoration: BoxDecoration(color: PdpC.bg, borderRadius: BorderRadius.circular(2)))])
-                      : const Padding(padding: EdgeInsets.only(left: 3), child: VSvg('$pdpV/ic_play.svg', size: 22, color: PdpC.bg)),
+                      ? Row(mainAxisSize: MainAxisSize.min, children: [for (var i = 0; i < 2; i++) Container(width: 5, height: 18, margin: const EdgeInsets.symmetric(horizontal: 2.5), decoration: BoxDecoration(color: PdpC.onColour, borderRadius: BorderRadius.circular(2)))])
+                      : const Padding(padding: EdgeInsets.only(left: 3), child: VSvg('$pdpV/ic_play.svg', size: 22, color: PdpC.onColour)),
                 ),
               ),
               const Spacer(),
@@ -238,7 +238,7 @@ class _RoundIcon extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 44,
     height: 44,
-    decoration: const BoxDecoration(color: PdpC.blue50, shape: BoxShape.circle),
+    decoration: BoxDecoration(color: PdpC.blue50, shape: BoxShape.circle),
     alignment: Alignment.center,
     child: VSvg(icon, size: 18, color: PdpC.ink),
   );
@@ -294,10 +294,10 @@ class _AddAddressPageState extends State<AddAddressPage> {
               Pressable(
                 onTap: () => _fields[0].$3.text = '560102',
                 child: Row(children: [
-                  const Art3d(PdpArt.pin, size: 32),
+                  Art3d(PdpArt.pin, size: 32),
                   const SizedBox(width: 11),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Use my current location', style: onest(14)), Text('Or fill it in below', style: man(13))])),
-                  const VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink),
+                  VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink),
                 ]),
               ),
               const SizedBox(height: 14),
@@ -414,15 +414,15 @@ class _ReviewBidPageState extends State<PdpReviewBidPage> {
                   ),
                 ]),
                 const PdpRule(),
-                const PdpRow(lead: Art3d(PdpArt.home, size: 32), gap: 11, title: 'Home', line: '12, 4th Cross, HSR Layout, 560102', trailing: VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink)),
+                PdpRow(lead: Art3d(PdpArt.home, size: 32), gap: 11, title: 'Home', line: '12, 4th Cross, HSR Layout, 560102', trailing: VSvg('$pdpV/ic_chev18.svg', size: 16, color: PdpC.ink)),
                 const SizedBox(height: 12),
-                const PdpRow(lead: Art3d(PdpArt.truck, size: 32), gap: 11, title: 'At your door 2 days after you pay', line: 'Vingo checks it before it comes to you'),
+                PdpRow(lead: Art3d(PdpArt.truck, size: 32), gap: 11, title: 'At your door 2 days after you pay', line: 'Vingo checks it before it comes to you'),
                 const PdpRule(),
                 money('Your bid', pdpRs(_a)),
                 const PdpFreeDelivery(),
                 money('Total if it’s picked', pdpRs(_a), total: true),
                 const PdpRule(),
-                const PdpRow(lead: Art3d(PdpArt.shield, size: 32), gap: 11, title: 'Nothing is charged now', line: 'If Farhan picks your bid, you have 48 hours to pay. You can withdraw until then.'),
+                PdpRow(lead: Art3d(PdpArt.shield, size: 32), gap: 11, title: 'Nothing is charged now', line: 'If Farhan picks your bid, you have 48 hours to pay. You can withdraw until then.'),
               ],
             ),
           ),
@@ -489,7 +489,7 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
                 child: AnimatedBuilder(
                   animation: _c,
                   builder: (_, c) => Transform.scale(scale: Curves.elasticOut.transform((_c.value / 0.7).clamp(0.0, 1.0)), child: c),
-                  child: const Art3d(PdpArt.check, size: 64),
+                  child: Art3d(PdpArt.check, size: 64),
                 ),
               ),
               const SizedBox(height: 14),
@@ -497,9 +497,9 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
               _in(0.2, Text(widget.line, style: man(14))),
               const SizedBox(height: 18),
               _in(0.28, PdpProductLine(photo: widget.l.thumb, title: widget.l.title, line: widget.productLine)),
-              const PdpRule(),
+              PdpRule(),
               _in(0.36, Text('What happens next', style: pdpTitleL)),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               _in(0.42, PdpSteps(steps: widget.steps)),
             ],
           ),
@@ -508,7 +508,7 @@ class _DoneState extends State<_Done> with SingleTickerProviderStateMixin {
     ),
     bottom: Row(children: [
       Expanded(flex: 4, child: PdpButton(label: widget.secondary.$1, secondary: true, onTap: () => Navigator.of(context).pop(widget.secondary.$2))),
-      const SizedBox(width: 10),
+      SizedBox(width: 10),
       Expanded(flex: 6, child: PdpButton(label: widget.primary.$1, onTap: () => Navigator.of(context).pop(widget.primary.$2))),
     ]),
   );
@@ -526,7 +526,7 @@ class BidPlacedPage extends StatelessWidget {
     line: highest ? '${pdpRs(amount)}, the highest of 7' : '${pdpRs(amount)}, one of 7 bids',
     l: listing,
     productLine: 'Like new, from Farhan',
-    steps: const [
+    steps: [
       (PdpArt.handshake, 'Farhan picks one bid', 'We’ll tell you either way'),
       (PdpArt.securePay, 'You pay if it’s yours', 'Within 48 hours'),
       (PdpArt.shield, 'Vingo checks it', 'Before it comes to you'),
@@ -548,7 +548,7 @@ class OrderPlacedPage extends StatelessWidget {
     line: '${pdpRs(amount)} paid. At your door Sat, 2 Jan.',
     l: listing,
     productLine: 'Like new, from Farhan',
-    steps: const [
+    steps: [
       (PdpArt.package, 'We collect it from Farhan', 'Fri, 1 Jan'),
       (PdpArt.shield, 'Vingo checks it', 'Fri, 1 Jan'),
       (PdpArt.home, 'You check it at your door', 'Sat, 2 Jan'),
@@ -620,12 +620,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
               children: [
                 PdpProductLine(photo: l.thumb, title: l.title, line: 'Like new, from Farhan'),
                 const PdpRule(),
-                const PdpRow(lead: Art3d(PdpArt.home, size: 32), gap: 11, title: 'Home', line: '12, 4th Cross, HSR Layout, 560102'),
+                PdpRow(lead: Art3d(PdpArt.home, size: 32), gap: 11, title: 'Home', line: '12, 4th Cross, HSR Layout, 560102'),
                 const SizedBox(height: 12),
-                const PdpRow(lead: Art3d(PdpArt.truck, size: 32), gap: 11, title: 'Sat, 2 Jan', line: 'Vingo checks it on Fri, 1 Jan'),
+                PdpRow(lead: Art3d(PdpArt.truck, size: 32), gap: 11, title: 'Sat, 2 Jan', line: 'Vingo checks it on Fri, 1 Jan'),
                 const SizedBox(height: 12),
                 PdpRow(
-                  lead: const Art3d(PdpArt.securePay, size: 32),
+                  lead: Art3d(PdpArt.securePay, size: 32),
                   gap: 11,
                   title: m.$1,
                   line: m.$3,
@@ -636,7 +636,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 const PdpFreeDelivery(),
                 money('You pay', pdpRs(widget.amount), total: true),
                 const PdpRule(),
-                const PdpRow(lead: Art3d(PdpArt.returns, size: 32), gap: 11, title: 'Not as described? Reject it', line: 'Full refund if you reject it at your door'),
+                PdpRow(lead: Art3d(PdpArt.returns, size: 32), gap: 11, title: 'Not as described? Reject it', line: 'Full refund if you reject it at your door'),
               ],
             ),
           ),
@@ -803,7 +803,7 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(color: on ? PdpC.blue : PdpC.blue50, borderRadius: BorderRadius.circular(17)),
       alignment: Alignment.center,
-      child: Text(t, style: onest(13, c: on ? PdpC.bg : PdpC.ink)),
+      child: Text(t, style: onest(13, c: on ? PdpC.onColour : PdpC.ink)),
     ),
   );
 }
