@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'bid/checkout/checkout_flow.dart';
+import 'bids/bids_debug.dart';
 import 'category/category_debug.dart';
 import 'bid/checkout/co_address_details.dart';
 import 'bid/checkout/co_bid_live.dart';
@@ -35,6 +36,7 @@ final Map<String, Widget Function(BuildContext)> debugPages = {
   ...statesDebugPages,
   ...wishDebugPages,
   ...pdpDebugPages,
+  ...bidsDebugPages, // Bids (MOCK, not final): bids/bids_debug.dart
 };
 
 // Filled in by each area (keep these as the only edits to this file).

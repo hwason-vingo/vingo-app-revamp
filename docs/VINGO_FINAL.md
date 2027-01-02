@@ -235,3 +235,44 @@ only with `?page=state-<id>` (add `&dark=1` for the Dark-mode page). Reusable pi
 Demo behaviour: "Try again" shows Loading for at least 600 ms and the state stays (the request fails again);
 Inline retry and photo fallbacks load on retry; Load more turns into "Couldn’t load more" after 10 s; Back
 online hides after 2 s and comes back; Checking payment cannot be dismissed for 60 s.
+
+## Bids — MOCK, NOT FINAL (Figma "Bids" 3379:2372)
+
+Not a Dev handoff page: the user made an exception to "only Dev handoff pages get built" for this flow. Built from
+page "Bids" 3379:2372 (NOT the older "Bids" page 2349:206), frames List 2, Flow 2, Wait 1–6, Bid 1–6, Away 1–5,
+Pay 1–4, Order 1–7 only (Bids 1, Bids A–H, List 1, List 3, Flow 1, Flow 3 are left out). Code in `lib/vingo/bids/`,
+assets in `assets/vingo/bids/`. Replaces the Bids tab placeholder (`?tab=bids`). Light only (const colours in `BC` /
+`BidTone`, stays light in dark mode, as the PDP mock).
+
+Everything is scripted locally: no real payments, pushes or bidding. Before launch, "Someone bid …", the seller's
+replies, list statuses and the pay-by countdown must come from real data; ₹249 delivery / ₹199 check / 15 min /
+9 pm / "Tuesday" are design placeholders. Payment is one button tap (the user's call), unlike slide-to-pay elsewhere.
+
+Files: `bids_kit.dart` (tones, card shell with inner glow, wave slider, thinking bars, header), `bids_thread.dart`
+(message types + bubbles), `bids_chat.dart` (the chat + script + message bar), `bids_order.dart` (payment, paying,
+It's yours), `bids_list.dart` (the tab), `bids_debug.dart` (deep links, lock-screen alerts).
+
+Tap path: Bids tab → PS5 row (Farhan thinking) → outbid, amber card → Send bid → agreed, green pay card with live
+11:42 → Pay now → payment → Pay ₹35,500 → Paying → It's yours → back in the chat, "Arrives Tuesday" → tap the
+delivery card (mock driver) → on its way → tap → at your door → Looks good → delivered + stars (Something's wrong →
+quality card). From `bids-chat-first-bid`: Send → sent → reading → thinking → typing → ₹38,500 counter. Slider at
+the far right = take the seller's price. Typed messages get simple scripted replies. Under 2:00 the card and page
+turn rose; at 0:00 blue with ₹249 + ₹199 and "I'll hold it till 9 pm". `bids-chat-pay-fails`: the next payment
+fails and the chat shows the rose Try again card.
+
+Deep links `?page=`:
+- List: `bids` (3402:763), `bids-outbid-away` (3423:1541), `bids-pay-now` (3423:1653), `bids-last-minutes`
+  (3423:1767), `bids-found-home` (3423:1881), `bids-empty` (3423:2029)
+- Chat: `bids-chat-first-bid` (3402:1470), `-counter` (3402:1558), `-outbid` (3402:1652), `-agreed` (3402:1741),
+  `-last-minutes` (3410:1152), `-hold-ended` (3402:1791), `-paid` (3402:1839), `-thread` (3403:1879)
+- Waiting: `bids-chat-sent` (3419:1602), `-reading` (3419:1730), `-thinking` (3419:1858), `-typing` (3419:1986),
+  `-away` (3419:2104), `-no-reply` (3423:2136)
+- Bidding: `bids-chat-sliding` (3419:2321), `-at-ask` (3419:2540), `-too-low` (3419:2761), `-price-drop`
+  (3419:2984), `-final-price` (3419:3164), `-offline` (3419:3278)
+- Away: `bids-alert-outbid` (3420:1480), `bids-chat-back-in-chat` (3420:1708), `-back-in-front` (3420:1840),
+  `-found-home` (3420:1986), `-meera` (3420:2199)
+- Alerts / problems: `bids-alert-agreed` (3420:2302), `bids-alert-two-minutes` (3420:2424), `bids-chat-pay-failed`
+  (3420:2903), `bids-chat-quality` (3420:3089), `bids-chat-pay-fails`
+- Order: `bids-chat-address` (3427:1824), `bids-payment` (3427:1889), `bids-paying` (3427:2005), `bids-its-yours`
+  (3427:2128), `bids-chat-on-its-way` (3427:2327), `bids-chat-at-door` (3427:2425), `bids-chat-delivered` (3427:2534)
+- `bids-chat-from-list`: the chat the PS5 row opens.

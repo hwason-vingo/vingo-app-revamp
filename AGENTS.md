@@ -25,6 +25,11 @@ Only the **Dev handoff** pages are final; every other page is exploration and mu
 | Dev handoff · Categories | 2056:3709 | `lib/vingo/category` |
 | Dev handoff PDP (light, mock) | 3077:26696 | `lib/vingo/pdp` |
 | Dev handoff · PDP dark mode | 3376:10899 | `lib/vingo/pdp` (PdpC / PdpArt dark values) |
+| **MOCK, not final:** Bids (not a Dev handoff page) | 3379:2372 | `lib/vingo/bids` |
+
+The Bids row is an exception the user made to "only Dev handoff pages get built": page "Bids" 3379:2372 (not the
+older page also named "Bids", 2349:206), frames List 2, Flow 2, Wait 1–6, Bid 1–6, Away 1–5, Pay 1–4, Order 1–7 only.
+It is a scripted mock (no real payments, pushes or bidding), light only, and replaced once a Dev handoff page exists.
 
 **Pixel fidelity is the point.** Every size, colour, radius, font, shadow and motion timing comes from those pages.
 When a page gains new frames, build them here, on `main`.
@@ -41,6 +46,7 @@ vingo/home/            homepage sections
 vingo/events/          Events hub, drops, previous drops, coming soon, end of bid
 vingo/bid/             live-drop PDP, bid bar, leaderboard, sheets, checkout flow
 vingo/category/        category screens (Dev handoff · Categories)
+vingo/bids/            Bids tab + one chat per product (MOCK, not final — Figma "Bids" 3379:2372)
 vingo/debug_routes.dart ?page=<id> deep links used for QA screenshots
 ```
 
