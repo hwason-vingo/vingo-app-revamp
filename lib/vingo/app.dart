@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:flutter/services.dart' show SystemChrome;
 import 'package:material_ui/material_ui.dart' show MaterialApp, ThemeData, PageTransitionsTheme, Colors, ColorScheme, NoSplash;
+import 'bids/bids_list.dart';
 import 'package:flutter/widgets.dart';
 
 import 'debug_routes.dart';
@@ -23,6 +24,7 @@ import 'widgets/primitives.dart';
 ///   ?hub=events | wish          open Home with that hub selected (`coming` = old alias of wish)
 ///   ?category=3                 open Home with that category tab selected
 ///   ?tab=explore[&cat=N]        open the Explore tab (N = 0 Electronics … 16 Beauty; default 1 Collectibles)
+///   ?tab=bids                   open the Bids tab (MOCK, see lib/vingo/bids)
 ///   ?tab=user                   open the User tab (Profile placeholder with the Dark mode switch)
 ///   ?page=`id`                  push a registered inner page on top (see debug_routes.dart)
 ///   &dark=1                     start in dark mode (add to any of the above)
@@ -204,6 +206,7 @@ class _VingoRootState extends State<VingoRoot> {
   late NavTab _tab = _lastTab ??
       switch (widget.params['tab']) {
         'explore' => NavTab.explore,
+        'bids' => NavTab.bids,
         'user' => NavTab.profile,
         _ => NavTab.home,
       };
@@ -241,7 +244,7 @@ class _VingoRootState extends State<VingoRoot> {
                 HomeFeed(initialHub: hub, initialCategory: category),
                 ExploreScreen(initial: int.tryParse(p['cat'] ?? '')),
                 const _TabPlaceholder(title: 'Sell', line: 'Instant price. Free pickup.'),
-                const _TabPlaceholder(title: 'Bids', line: 'Your live bids and wins show up here.'),
+                const BidsListScreen(), // MOCK, not final (Figma "Bids" 3379:2372)
                 const _ProfileTab(),
               ],
             ),
@@ -267,7 +270,7 @@ class _VingoRootState extends State<VingoRoot> {
   }
 }
 
-/// Sell / Bids / User are outside this handoff; they get a calm placeholder so the nav is testable.
+/// Sell / User are outside this handoff; they get a calm placeholder so the nav is testable.
 class _TabPlaceholder extends StatelessWidget {
   const _TabPlaceholder({required this.title, required this.line});
   final String title, line;
